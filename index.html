@@ -1,0 +1,3171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>ULTRA PRO MAX | 3D Science Lab</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#080d19;--panel:#111b2e;--panel2:#192740;
+--text:#f0f5ff;--muted:#91a2bd;--accent:#7288ff;
+--border:rgba(255,255,255,.09)
+}
+body.light{--bg:#edf2fa;--panel:#fff;--panel2:#e7edf7;--text:#17233d;--muted:#687993;--border:#dce4f0}
+body{font-family:Inter,system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+button,input,select{font:inherit}
+button{cursor:pointer;transition:all .18s ease}
+button:focus-visible,input:focus-visible{outline:2px solid #8db5ff;outline-offset:3px}
+::selection{background:rgba(113,143,255,.35);color:inherit}
+.app{display:grid;grid-template-columns:235px 1fr;min-height:100vh}
+.sidebar{background:var(--panel);border-right:1px solid var(--border);padding:22px 15px;display:flex;flex-direction:column;gap:25px;z-index:20}
+.brand{font-size:19px;font-weight:900;display:flex;align-items:center;gap:10px;letter-spacing:.4px}
+.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#617aff,#ba59ff);display:grid;place-items:center;font-size:23px;color:#fff;box-shadow:0 6px 18px rgba(97,122,255,.35)}
+.nav-label{font-size:10px;letter-spacing:2px;color:var(--muted);margin:8px 12px;font-weight:800}
+.nav{display:grid;gap:5px}
+.nav button{border:0;background:none;color:var(--muted);padding:12px;border-radius:10px;text-align:left;font-weight:500}
+.nav button:hover,.nav button.active{background:linear-gradient(110deg,#627dff,#9868f4);color:white;box-shadow:0 4px 14px rgba(98,125,255,.28)}
+.main{padding:24px 28px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:12px}
+h1{font-size:clamp(21px,3vw,29px)}
+.muted{color:var(--muted);font-size:12px;margin-top:5px}
+.btn{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px 14px}
+.btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+.primary{background:linear-gradient(120deg,#627dff,#a15bff);color:white;border:0;box-shadow:0 4px 15px rgba(98,125,255,.3)}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:17px}
+.page{display:none;animation:fade .25s}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.labgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
+.labcard{cursor:pointer;transition:.2s}
+.labcard:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 10px 25px rgba(0,0,0,.2)}
+.labcard .emoji{font-size:30px;margin-bottom:12px}
+.labcard h3{font-size:15px}
+.labcard p{color:var(--muted);font-size:11px;line-height:1.6;margin-top:7px}
+.hero{background:linear-gradient(115deg,#182e57,#352052);padding:30px;border-radius:19px;color:#fff;box-shadow:0 12px 32px rgba(10,18,38,.35)}
+.hero h2{font-size:clamp(25px,4vw,40px);margin-top:12px}
+.hero p{color:#c5d0ec;font-size:13px;margin-top:10px;line-height:1.7;max-width:550px}
+.pill{display:inline-block;background:#40d6a225;color:#42dfaa;padding:6px 10px;border-radius:30px;font-size:10px;font-weight:700;letter-spacing:.6px}
+.viewer{height:min(64vh,570px);min-height:360px;background:radial-gradient(ellipse at center,#162644,#040811 80%);border:1px solid var(--border);border-radius:17px;overflow:hidden;position:relative;box-shadow:inset 0 0 40px rgba(0,0,0,.6)}
+.viewer canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none;-webkit-user-select:none;user-select:none}.viewer canvas:active{cursor:grabbing}
+.viewer{touch-action:pan-y}.controls input[type=range]{min-height:30px;touch-action:pan-x}.control button,.control input,.experiment-select button,.class-filter button{touch-action:manipulation}
+@media(max-width:700px){.viewer{min-height:300px;height:52vh}.viewer-footer{font-size:9px}.controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.control{padding:11px}.viewer-actions button{padding:8px;font-size:10px}}
+.viewer-label{position:absolute;left:15px;top:15px;pointer-events:none;background:rgba(8,13,25,.55);backdrop-filter:blur(6px);padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.08)}
+.viewer-label strong{font-size:14px;color:#fff}
+.viewer-label p{font-size:10px;color:#9baed0;margin-top:3px}
+.viewer-actions{position:absolute;right:12px;top:12px;display:flex;gap:6px;z-index:2}
+.viewer-actions button{background:#111c31dd;backdrop-filter:blur(6px);color:white;border:1px solid #ffffff25;border-radius:8px;padding:8px 11px;font-size:11px}
+.viewer-actions button:hover{background:#23365bdd}
+.viewer-footer{position:absolute;bottom:12px;left:14px;right:14px;display:flex;justify-content:space-between;color:#c0cde6;font-size:10px;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.control{background:var(--panel);border:1px solid var(--border);padding:14px;border-radius:13px}
+.control label{display:block;font-size:11px;color:var(--muted);margin-bottom:10px}
+.control input[type=range]{width:100%;accent-color:#8294ff}
+.control b{font-size:13px;display:inline-block;margin-top:4px}
+.info{margin-top:14px;line-height:1.8;font-size:12px;color:var(--muted)}
+.info strong{color:var(--text)}
+.experiment-select{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:13px}
+.experiment-select button.selected{background:#637cff;color:white;border-color:transparent;box-shadow:0 4px 12px rgba(99,124,255,.35)}
+.class-filter{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:11px;padding-bottom:11px;border-bottom:1px solid var(--border)}
+.class-filter span{font-size:11px;font-weight:700;color:var(--muted);margin-right:4px;letter-spacing:.5px}
+.class-filter button{padding:6px 11px;font-size:11px;border-radius:20px}
+.class-filter button.active-class{background:linear-gradient(120deg,#38bdf8,#637cff);color:#fff;border-color:transparent;font-weight:600}
+.exp-badge{display:inline-block;background:rgba(114,136,255,.18);color:#9bb0ff;padding:2px 7px;border-radius:6px;font-size:10px;font-weight:700;margin-right:5px}
+.mobile-menu{display:none}
+.top-tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end}
+.language-label{font-size:12px;color:var(--muted);font-weight:700}
+.language-select{min-width:112px;background:var(--panel2);color:var(--text);border:1px solid var(--border)}
+#google_translate_element{position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden}
+.goog-te-banner-frame,.goog-te-balloon-frame{display:none!important}
+body{top:0!important}
+@media(max-width:550px){.top-tools{gap:6px}.language-label{display:none}.language-select{min-width:92px;padding:9px 7px}}
+.quiz-opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 15px}
+.quiz-opt.correct{background:#174736;border-color:#2dd4bf;color:#a7f3d0}
+.quiz-opt.wrong{background:#4c1d24;border-color:#f87171;color:#fecaca}
+@media(max-width:850px){.app{grid-template-columns:1fr}.sidebar{display:none;position:fixed;inset:0 auto 0 0;width:250px;box-shadow:10px 0 30px rgba(0,0,0,.5)}.sidebar.open{display:flex}.mobile-menu{display:inline-block}.labgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:550px){.main{padding:16px 11px}.controls{grid-template-columns:1fr}.viewer{height:430px;min-height:350px}.hero{padding:21px}.labgrid{gap:9px}.card{padding:13px}}
+
+/* ===== PREMIUM SCIENCE-LAB VISUAL UPGRADE ===== */
+:root{
+ --accent:#7c8dff;
+ --panel:rgba(17,27,46,.88);
+ --panel2:rgba(30,44,70,.9);
+ --border:rgba(151,177,255,.16);
+}
+body{
+ background:
+  radial-gradient(ellipse at 12% 0%,rgba(75,103,220,.16),transparent 34rem),
+  radial-gradient(ellipse at 88% 16%,rgba(157,79,224,.12),transparent 32rem),
+  var(--bg);
+}
+.sidebar{
+ background:linear-gradient(180deg,rgba(18,29,51,.98),rgba(10,17,31,.98));
+ border-right-color:rgba(143,166,255,.18);
+ box-shadow:12px 0 40px rgba(0,0,0,.16);
+}
+.brand{letter-spacing:.8px}
+.logo{
+ background:linear-gradient(145deg,#54d8ff 0%,#657bff 48%,#bd63ff 100%);
+ box-shadow:0 8px 28px rgba(99,124,255,.42),inset 0 1px 0 rgba(255,255,255,.4);
+}
+.main{max-width:1800px;margin:0 auto;width:100%}
+.top{padding-bottom:14px;border-bottom:1px solid var(--border)}
+h1,h2,h3{letter-spacing:-.025em}
+.btn,.control,.card{
+ backdrop-filter:blur(14px);
+}
+.btn{
+ border-color:rgba(155,177,255,.2);
+ box-shadow:0 3px 12px rgba(0,0,0,.10);
+}
+.btn:hover{
+ transform:translateY(-2px);
+ box-shadow:0 8px 22px rgba(77,111,255,.18);
+}
+.primary{
+ background:linear-gradient(115deg,#4c83ff,#8759ed 55%,#b45de5);
+}
+.card{
+ background:linear-gradient(145deg,rgba(24,38,63,.92),rgba(13,23,41,.96));
+ border-color:rgba(151,177,255,.16);
+ box-shadow:0 12px 34px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.035);
+}
+body.light .card{
+ background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(240,245,255,.96));
+}
+.hero{
+ position:relative;overflow:hidden;
+ background:
+  radial-gradient(circle at 82% 15%,rgba(114,202,255,.24),transparent 18rem),
+  radial-gradient(circle at 100% 100%,rgba(194,102,255,.24),transparent 22rem),
+  linear-gradient(120deg,#142b50,#29224f 58%,#43245a);
+ border:1px solid rgba(174,194,255,.24);
+ box-shadow:0 20px 55px rgba(13,20,52,.32),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.hero:after{
+ content:"✧  ·  ✦       ·       ✧";
+ position:absolute;right:5%;top:18%;font-size:clamp(28px,5vw,58px);
+ color:rgba(205,222,255,.22);letter-spacing:18px;pointer-events:none;
+}
+.hero h2{letter-spacing:-.04em;text-shadow:0 5px 24px rgba(0,0,0,.22)}
+.school-name{display:inline-flex;align-items:center;gap:9px;margin:0 0 15px;padding:10px 15px;border:1px solid rgba(255,255,255,.28);border-radius:14px;background:rgba(255,255,255,.12);font-size:clamp(15px,2vw,21px);font-weight:750;letter-spacing:.01em;color:#fff;line-height:1.55;box-shadow:inset 0 1px rgba(255,255,255,.12)}
+.school-name .school-mark{font-size:22px}
+.school-caption{display:block;font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#cbd8ff;margin-top:2px}
+.pill{background:rgba(67,222,180,.14);border:1px solid rgba(67,222,180,.24)}
+.labgrid{gap:16px}
+.labcard{
+ position:relative;overflow:hidden;min-height:150px;
+ background:linear-gradient(145deg,rgba(25,41,69,.96),rgba(13,23,41,.98));
+}
+.labcard:after{
+ content:"";position:absolute;width:120px;height:120px;right:-45px;bottom:-55px;
+ border-radius:50%;background:radial-gradient(circle,rgba(113,139,255,.20),transparent 70%);
+ pointer-events:none;
+}
+.labcard .emoji{
+ display:grid;place-items:center;width:52px;height:52px;border-radius:16px;
+ background:linear-gradient(145deg,rgba(104,133,255,.22),rgba(186,96,255,.12));
+ border:1px solid rgba(157,177,255,.18);
+ filter:drop-shadow(0 7px 12px rgba(72,100,220,.22));
+}
+.viewer{
+ height:min(68vh,650px);min-height:390px;
+ background:
+  radial-gradient(ellipse at 50% 42%,rgba(46,74,130,.52),transparent 55%),
+  radial-gradient(ellipse at 50% 100%,rgba(28,52,95,.24),transparent 48%),
+  #050914;
+ border:1px solid rgba(142,169,255,.24);
+ box-shadow:0 18px 48px rgba(0,0,0,.26),inset 0 0 70px rgba(0,0,0,.46),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.viewer:before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+ background:linear-gradient(135deg,rgba(255,255,255,.045),transparent 26%,transparent 75%,rgba(120,145,255,.045));
+}
+.viewer canvas{position:relative;z-index:0}
+.viewer-label,.viewer-actions,.viewer-footer{z-index:2}
+.viewer-label{
+ background:rgba(7,14,29,.72);border:1px solid rgba(157,183,255,.2);
+ box-shadow:0 8px 22px rgba(0,0,0,.18);
+}
+.viewer-actions button{
+ border-color:rgba(173,194,255,.22);
+ box-shadow:0 4px 12px rgba(0,0,0,.18);
+}
+.control{
+ background:linear-gradient(145deg,rgba(24,39,65,.96),rgba(13,23,41,.98));
+ border-color:rgba(151,177,255,.15);
+}
+.control input[type=range]{cursor:pointer}
+.info{line-height:1.85}
+.experiment-select .btn{font-size:11px}
+.experiment-select button.selected{
+ background:linear-gradient(120deg,#4b9bff,#7a63f4 60%,#a95de2);
+}
+.class-filter button.active-class{
+ background:linear-gradient(120deg,#28b9e8,#657cff);
+}
+.quiz-opt{border-radius:12px}
+@media(max-width:850px){
+ .sidebar{background:rgba(10,17,31,.98);backdrop-filter:blur(18px)}
+ .main{padding-top:18px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .logo{animation:logoFloat 5s ease-in-out infinite}
+ @keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+ .labcard{transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease}
+}
+
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<aside class="sidebar" id="sidebar">
+ <div class="brand"><div class="logo">⚛</div>SCIENCE LAB</div>
+ <div style="font-size:12px;line-height:1.65;color:var(--muted);padding:0 4px 12px;font-weight:700">ಸರಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ ದಾಸರವಾಡಿ</div>
+ <div>
+  <div class="nav-label">NCERT 6–10 3D LABS</div>
+  <nav class="nav">
+   <button class="active" data-page="home">⌂ Overview</button>
+   <button data-page="physics">⚡ Physics 3D (12)</button>
+   <button data-page="chemistry">⚛ Chemistry 3D (10)</button>
+   <button data-page="biology">🧬 Biology 3D (11)</button>
+   <button data-page="space">🪐 Space 3D</button>
+  </nav>
+ </div>
+ <div>
+  <div class="nav-label">LEARNING</div>
+  <nav class="nav">
+   <button data-page="quiz">✎ NCERT Quiz (18)</button>
+   <button data-page="about">ⓘ About Lab</button>
+  </nav>
+ </div>
+ <div style="margin-top:auto;color:var(--muted);font-size:11px">ULTRA PRO MAX<br>NCERT Class 6–10 3D Engine</div>
+</aside>
+
+<main class="main">
+<header class="top">
+ <div style="display:flex;align-items:center;gap:10px">
+  <button class="btn mobile-menu" id="menu">☰</button>
+  <div><h1 id="heading">3D Science Laboratory</h1><p class="muted" id="subtitle">NCERT Class 6 to 10 Interactive 3D Models.</p></div>
+ </div>
+ <div class="top-tools">
+  <label class="language-label" for="languageSelect">🌐 Language</label>
+  <select id="languageSelect" class="btn language-select" aria-label="Choose page language">
+   <option value="kn">ಕನ್ನಡ</option><option value="en" selected>English</option><option value="hi">हिन्दी</option><option value="te">తెలుగు</option><option value="ta">தமிழ்</option>
+  </select>
+  <button class="btn" id="theme">◐ Theme</button>
+ </div>
+</header>
+<div id="google_translate_element" aria-hidden="true"></div>
+
+<!-- HOME OVERVIEW -->
+<section class="page active" id="home">
+ <div class="hero">
+  <div class="school-name"><span class="school-mark">🏫</span><span>ಸರಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ ದಾಸರವಾಡಿ<span class="school-caption">ನಮ್ಮ ಶಾಲೆಯ 3D ವಿಜ್ಞಾನ ಪ್ರಯೋಗಾಲಯ</span></span></div>
+  <br><span class="pill">NCERT CLASS 6–10 INTERACTIVE 3D CURRICULUM</span>
+  <h2>Welcome to the<br>3D Science Universe.</h2>
+  <p>Explore 34 realistic PBR 3D scientific models across Physics, Chemistry, Biology, and Space with live controls, formulas, interactive structure inspectors, and class-wise filtering.</p>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:17px">
+   <button class="btn primary" onclick="go('physics')">Start Physics Lab →</button>
+   <button class="btn" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.2)" onclick="go('space')">Explore 3D Universe</button>
+  </div>
+ </div>
+ <h3 style="margin-top:24px">Choose Your 3D Laboratory</h3>
+ <div class="labgrid">
+  <div class="card labcard" onclick="go('physics')"><div class="emoji">⚡</div><h3>Physics Lab (Class 6–10)</h3><p>Magnets, Pinhole Camera, Pendulum, Conduction, Fluid Pressure, Tuning Fork, Newton's Cradle, Buoyancy, Circuits, Prism, Lenses & Solenoid.</p></div>
+  <div class="card labcard" onclick="go('chemistry')"><div class="emoji">⚛</div><h3>Chemistry Lab (Class 6–10)</h3><p>Filtration, Neutralization pH, Rusting, Candle Flame Zones, Fractional Distillation, Bohr Atom, States of Matter, Electrolysis, H₂ Gas Test & Carbon Allotropes.</p></div>
+  <div class="card labcard" onclick="go('biology')"><div class="emoji">🧬</div><h3>Biology Lab (Class 6–10)</h3><p>Flower Dissection, Skeletal Joints, Stomata, Digestive System, Plant/Animal Cells, Amoeba Fission, Neuron, Xylem/Phloem, Heart, Nephron & DNA.</p></div>
+  <div class="card labcard" onclick="go('space')"><div class="emoji">🪐</div><h3>Space Lab</h3><p>Textured 3D solar system with Earth's Moon, Saturn's Cassini rings, Great Red Spot, and solar corona.</p></div>
+  <div class="card labcard" onclick="go('quiz')"><div class="emoji">🧠</div><h3>NCERT Science Quiz</h3><p>18 curriculum-aligned questions across Class 6 to 10 with instant explanations and replay.</p></div>
+ </div>
+</section>
+
+<!-- PHYSICS LAB -->
+<section class="page" id="physics">
+ <h2 style="margin-bottom:13px">⚡ Physics Laboratory (NCERT Class 6–10)</h2>
+ <div class="class-filter" id="physicsClassFilter"></div>
+ <div class="experiment-select" id="physicsExpButtons"></div>
+ <div class="viewer">
+  <canvas id="threeCanvas"></canvas>
+  <div class="viewer-label"><strong id="sceneName">3D Experiment</strong><p id="sceneSub">NCERT Class 6–10 Interactive Simulation</p></div>
+  <div class="viewer-actions">
+   <button id="resetView">Reset View</button>
+   <button id="fullscreen">⛶ Fullscreen</button>
+  </div>
+  <div class="viewer-footer"><span>🖱 DRAG / ☝ TOUCH: ROTATE · PINCH / WHEEL: ZOOM · RIGHT-DRAG: PAN</span><span id="sceneStatus">3D ACTIVE</span></div>
+ </div>
+ <div class="controls" id="physicsControls"></div>
+ <div class="card info" id="physicsInfo"></div>
+</section>
+
+<!-- CHEMISTRY LAB -->
+<section class="page" id="chemistry">
+ <h2 style="margin-bottom:13px">⚛ Chemistry Laboratory (NCERT Class 6–10)</h2>
+ <div class="class-filter" id="chemClassFilter"></div>
+ <div class="experiment-select" id="chemExpButtons"></div>
+ <div class="viewer">
+  <canvas id="threeCanvasChem"></canvas>
+  <div class="viewer-label"><strong id="chemSceneName">3D Chemistry Lab</strong><p id="chemSceneSub">Interactive molecular & apparatus visualization</p></div>
+  <div class="viewer-actions">
+   <button onclick="resetScene('chemistry')">Reset View</button>
+   <button onclick="toggleFull('chemistry')">⛶ Fullscreen</button>
+  </div>
+  <div class="viewer-footer"><span>☝ DRAG: ROTATE · 🤏 PINCH: ZOOM · RIGHT-DRAG: PAN</span><span>3D CHEMISTRY ENGINE</span></div>
+ </div>
+ <div class="controls" id="chemControls"></div>
+ <div class="card info" id="chemInfo"></div>
+ <div class="card section" id="chemExtraCard" style="margin-top:14px;display:none">
+  <h3 id="chemExtraTitle">Explorer</h3>
+  <div class="experiment-select" id="chemExtraButtons" style="margin-top:12px"></div>
+  <p class="info" id="chemExtraInfo"></p>
+ </div>
+</section>
+
+<!-- BIOLOGY LAB -->
+<section class="page" id="biology">
+ <h2 style="margin-bottom:13px">🧬 Biology Laboratory (NCERT Class 6–10)</h2>
+ <div class="class-filter" id="bioClassFilter"></div>
+ <div class="experiment-select" id="bioExpButtons"></div>
+ <div class="viewer">
+  <canvas id="threeCanvasBio"></canvas>
+  <div class="viewer-label"><strong id="bioSceneName">3D Biology Lab</strong><p id="bioSceneSub">Interactive 3D anatomical & cellular models</p></div>
+  <div class="viewer-actions">
+   <button onclick="resetScene('biology')">Reset View</button>
+   <button onclick="toggleFull('biology')">⛶ Fullscreen</button>
+  </div>
+  <div class="viewer-footer"><span>☝ DRAG: ROTATE · 🤏 PINCH: ZOOM · RIGHT-DRAG: PAN</span><span>3D BIOLOGY ENGINE</span></div>
+ </div>
+ <div class="controls" id="bioControls"></div>
+ <div class="card info" id="bioInfo"></div>
+ <div class="card section" id="bioExtraCard" style="margin-top:14px;display:none">
+  <h3 id="bioExtraTitle">Structure Inspector</h3>
+  <div class="experiment-select" id="bioExtraButtons" style="margin-top:12px"></div>
+  <div class="info" id="bioExtraInfo"></div>
+ </div>
+</section>
+
+<!-- SPACE LAB -->
+<section class="page" id="space">
+ <h2 style="margin-bottom:13px">🪐 Space Exploration</h2>
+ <div class="viewer">
+  <canvas id="threeCanvasSpace"></canvas>
+  <div class="viewer-label"><strong>3D Solar System</strong><p>Explore our planetary neighbourhood in real time</p></div>
+  <div class="viewer-actions">
+   <button id="orbitToggle">Pause Orbits</button>
+   <button onclick="resetScene('space')">Reset View</button>
+  </div>
+  <div class="viewer-footer"><span>☝ DRAG: ROTATE · 🤏 PINCH: ZOOM · RIGHT-DRAG: PAN</span><span>SOLAR SYSTEM</span></div>
+ </div>
+ <div class="controls">
+  <div class="control"><label>Orbit speed</label><input id="orbitSpeed" type="range" min="0" max="5" step=".1" value="1"><b id="orbitSpeedValue">1.0x</b></div>
+  <div class="control"><label>Planet size</label><input id="planetScale" type="range" min=".5" max="2" step=".1" value="1"><b id="planetScaleValue">1.0x</b></div>
+  <div class="control"><label>Planet labels</label><button class="btn" id="labelsToggle" style="width:100%">Hide Labels</button></div>
+ </div>
+ <div class="card info" id="planetInfo">The Solar System consists of the Sun and eight planets. Select a planet below to inspect it.</div>
+ <div class="experiment-select" id="planetButtons" style="margin-top:12px"></div>
+</section>
+
+<!-- QUIZ -->
+<section class="page" id="quiz">
+ <div class="card">
+  <h2>🧠 NCERT Science Challenge</h2>
+  <p class="muted" style="margin:10px 0">Answer the 18 curriculum questions and test your scientific knowledge.</p>
+  <h3 id="question" style="margin:22px 0">Loading...</h3>
+  <div id="answers"></div>
+  <p id="feedback" class="info"></p>
+  <div style="display:flex;gap:10px;margin-top:12px">
+   <button class="btn primary" id="next">Next Question →</button>
+   <button class="btn" id="restartQuiz" style="display:none">↻ Replay Quiz</button>
+  </div>
+  <p class="info" id="score"></p>
+ </div>
+</section>
+
+<!-- ABOUT -->
+<section class="page" id="about">
+ <div class="card">
+  <h2>ಸರಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ ದಾಸರವಾಡಿ</h2>
+  <h3 style="margin-top:8px">About the 3D Science Lab</h3>
+  <p class="info">An interactive 3D learning environment built with Three.js r170 (WebGL), physically based rendering (PBR), procedural textures, and real-time environment lighting. The 34 models are designed to make abstract concepts in NCERT Class 6–10 Physics, Chemistry, Biology, and Astronomy tangible and intuitive.</p>
+  <p class="info">Note: Simulations are educational visual models scaled for clarity rather than strict laboratory measurement instruments.</p>
+ </div>
+</section>
+</main>
+</div>
+
+<script>
+/* Five-language page translator: cached, parallel, and with a fallback provider. */
+window.labLanguage = 'en';
+window.labTranslationCache = new Map();
+window.labOriginalText = new WeakMap();
+window.labOriginalAttrs = new WeakMap();
+window.labTranslationRun = 0;
+window.labTranslateText = async function(value, targetLang){
+ const original = String(value ?? '');
+ const lang = targetLang || window.labLanguage || 'en';
+ if (!original.trim() || lang === 'en') return original;
+ const key = lang + '|' + original;
+ if (window.labTranslationCache.has(key)) return window.labTranslationCache.get(key);
+ let translated = original;
+ // Google endpoint first; MyMemory is a fallback if the first service is unavailable.
+ try {
+  const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=' + encodeURIComponent(lang) + '&dt=t&q=' + encodeURIComponent(original);
+  const response = await fetch(url, {mode:'cors', credentials:'omit'});
+  if (!response.ok) throw new Error('Google Translate HTTP ' + response.status);
+  const data = await response.json();
+  translated = (data[0] || []).map(part => part[0] || '').join('') || original;
+  if (translated === original && /[A-Za-z]/.test(original)) throw new Error('No translation returned');
+ } catch (googleError) {
+  try {
+   const pair = 'en|' + lang;
+   const url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(original.slice(0, 450)) + '&langpair=' + encodeURIComponent(pair);
+   const response = await fetch(url, {mode:'cors', credentials:'omit'});
+   if (!response.ok) throw new Error('Fallback HTTP ' + response.status);
+   const data = await response.json();
+   const candidate = data && data.responseData && data.responseData.translatedText;
+   if (candidate && candidate.trim() && candidate !== original) translated = candidate;
+  } catch (fallbackError) {
+   console.warn('Translation unavailable for:', original, googleError, fallbackError);
+  }
+ }
+ window.labTranslationCache.set(key, translated);
+ return translated;
+};
+window.labTranslateNodes = async function(root, lang, runId){
+ if (!root) return;
+ const skip = 'SCRIPT,STYLE,NOSCRIPT,CANVAS,SVG,OPTION,INPUT,TEXTAREA';
+ const nodes = [];
+ if (root.nodeType === 3) nodes.push(root);
+ else {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+   acceptNode(node){
+    if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+    const parent = node.parentElement;
+    if (!parent || parent.closest(skip) || parent.closest('#google_translate_element')) return NodeFilter.FILTER_REJECT;
+    return NodeFilter.FILTER_ACCEPT;
+   }
+  });
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+ }
+ const elements = root.nodeType === 1 ? [root, ...root.querySelectorAll('*')] : [];
+ const attrs = [];
+ for (const el of elements){
+  if (el.matches && el.matches(skip)) continue;
+  for (const attr of ['title','placeholder','aria-label','alt']){
+   if (el.hasAttribute && el.hasAttribute(attr) && el.getAttribute(attr).trim()) attrs.push([el,attr]);
+  }
+ }
+ if (lang === 'en') {
+  for (const node of nodes){
+   const original = window.labOriginalText.get(node);
+   if (original !== undefined) node.nodeValue = original;
+  }
+  for (const [el,attr] of attrs){
+   const saved = window.labOriginalAttrs.get(el);
+   if (saved && saved[attr] !== undefined) el.setAttribute(attr, saved[attr]);
+  }
+  return;
+ }
+ let cursor = 0;
+ const work = async list => {
+  let index = 0;
+  const workers = Array.from({length:8}, async () => {
+   while (index < list.length){
+    const item = list[index++];
+    if (runId !== window.labTranslationRun) return;
+    if (item.kind === 'text'){
+     const node = item.node;
+     if (!window.labOriginalText.has(node)) window.labOriginalText.set(node, node.nodeValue);
+     const original = window.labOriginalText.get(node);
+     const result = await window.labTranslateText(original, lang);
+     if (runId === window.labTranslationRun && node.isConnected) node.nodeValue = result;
+    } else {
+     const {el,attr} = item;
+     let saved = window.labOriginalAttrs.get(el);
+     if (!saved){ saved = {}; window.labOriginalAttrs.set(el,saved); }
+     if (saved[attr] === undefined) saved[attr] = el.getAttribute(attr);
+     const result = await window.labTranslateText(saved[attr], lang);
+     if (runId === window.labTranslationRun && el.isConnected) el.setAttribute(attr, result);
+    }
+   }
+  });
+  await Promise.all(workers);
+ };
+ await work([...nodes.map(node=>({kind:'text',node})), ...attrs.map(([el,attr])=>({kind:'attr',el,attr}))]);
+};
+window.labTranslatePage = async function(lang){
+ const runId = ++window.labTranslationRun;
+ const select = document.getElementById('languageSelect');
+ const label = document.querySelector('.language-label');
+ if (label) label.textContent = lang === 'kn' ? '🌐 ಭಾಷೆ · …' : lang === 'hi' ? '🌐 भाषा · …' : lang === 'te' ? '🌐 భాష · …' : lang === 'ta' ? '🌐 மொழி · …' : '🌐 Language · …';
+ if (select) select.setAttribute('aria-busy','true');
+ await window.labTranslateNodes(document.body, lang, runId);
+ if (runId !== window.labTranslationRun) return;
+ if (select) select.removeAttribute('aria-busy');
+ if (label) label.textContent = lang === 'kn' ? '🌐 ಭಾಷೆ' : lang === 'hi' ? '🌐 भाषा' : lang === 'te' ? '🌐 భాష' : lang === 'ta' ? '🌐 மொழி' : '🌐 Language';
+};
+window.setLabLanguage = function(lang){
+ if (!['kn','en','hi','te','ta'].includes(lang)) return;
+ window.labLanguage = lang;
+ window.labTranslatePage(lang).catch(error => console.error('Language switch failed:', error));
+ window.dispatchEvent(new CustomEvent('lab-language-changed', {detail:{language:lang}}));
+};
+let labMutationTimer;
+const labObserver = new MutationObserver(records => {
+ if (window.labLanguage === 'en') return;
+ const added = records.flatMap(record => [...record.addedNodes]).filter(node => node.nodeType === 1 || node.nodeType === 3);
+ if (!added.length) return;
+ clearTimeout(labMutationTimer);
+ labMutationTimer = setTimeout(async () => {
+  const runId = window.labTranslationRun;
+  for (const node of added){
+   if (node.isConnected && runId === window.labTranslationRun) await window.labTranslateNodes(node, window.labLanguage, runId);
+  }
+ }, 80);
+});
+labObserver.observe(document.body, {childList:true, subtree:true});
+</script>
+<script type="importmap">
+{
+ "imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+ }
+}
+</script>
+
+<script type="module">
+import * as THREE from "three";
+import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
+
+const $ = id => document.getElementById(id);
+const canvases = {
+ physics: $("threeCanvas"),
+ chemistry: $("threeCanvasChem"),
+ biology: $("threeCanvasBio"),
+ space: $("threeCanvasSpace")
+};
+const titles = {
+ home: ["3D Science Laboratory", "NCERT Class 6 to 10 Interactive 3D Models."],
+ physics: ["Physics Laboratory", "NCERT Class 6–10 Physical Principles in 3D."],
+ chemistry: ["Chemistry Laboratory", "NCERT Class 6–10 Reactions, Atoms & Molecules."],
+ biology: ["Biology Laboratory", "NCERT Class 6–10 Anatomy, Cells & Life Processes."],
+ space: ["Space Exploration", "Discover our planetary system."],
+ quiz: ["NCERT Science Challenge", "Test your Class 6–10 science knowledge."],
+ about: ["About Science Lab", "Interactive NCERT 3D science education."]
+};
+
+let current = "home";
+let scenes = {};
+let running = true;
+window.running = running;
+function setRunning(val) {
+ running = val;
+ window.running = val;
+}
+window.setRunning = setRunning;
+
+let objects = {};
+let currentExp = {physics: "mag_field", chemistry: "filtration", biology: "flower"};
+let classFilters = {physics: "all", chemistry: "all", biology: "all"};
+let cameraPresets = {
+ physics: [7.5, 6.2, 9.8],
+ chemistry: [6.5, 5.5, 9.5],
+ biology: [0, 5.5, 9.5],
+ space: [22, 24, 38]
+};
+let selectedPlanet = "Earth";
+let labelsOn = true;
+let orbitSpeed = 1;
+let planetScale = 1;
+let sharedEnvTex = null;
+
+// Navigation & Theme
+function go(id) {
+ document.querySelectorAll(".page").forEach(x => x.classList.remove("active"));
+ $(id).classList.add("active");
+ document.querySelectorAll("[data-page]").forEach(x => x.classList.toggle("active", x.dataset.page === id));
+ $("heading").textContent = titles[id][0];
+ $("subtitle").textContent = titles[id][1];
+ $("sidebar").classList.remove("open");
+ current = id;
+ setTimeout(() => resizeAll(), 60);
+}
+window.go = go;
+
+document.querySelectorAll("[data-page]").forEach(b => b.onclick = () => go(b.dataset.page));
+$("menu").onclick = () => $("sidebar").classList.toggle("open");
+$("theme").onclick = () => {
+ document.body.classList.toggle("light");
+ localStorage.setItem("labTheme", document.body.classList.contains("light") ? "light" : "dark");
+};
+if (localStorage.getItem("labTheme") === "light") document.body.classList.add("light");
+
+// ==========================================
+// PROCEDURAL PBR & FLAME TEXTURES
+// ==========================================
+function makeNoiseCanvas(w, h, drawFn) {
+ const c = document.createElement("canvas");
+ c.width = w; c.height = h;
+ const ctx = c.getContext("2d");
+ drawFn(ctx, w, h);
+ const tex = new THREE.CanvasTexture(c);
+ tex.colorSpace = THREE.SRGBColorSpace;
+ tex.needsUpdate = true;
+ return tex;
+}
+
+function makePCBTexture() {
+ return makeNoiseCanvas(512, 512, (ctx, w, h) => {
+  ctx.fillStyle = "#0e3b2c";
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = "rgba(255,255,255,0.03)";
+  for (let y = 0; y < h; y += 4) {
+   for (let x = (y % 8 === 0 ? 0 : 2); x < w; x += 4) ctx.fillRect(x, y, 2, 2);
+  }
+  ctx.strokeStyle = "#1c6e50";
+  ctx.lineWidth = 4;
+  for (let i = 32; i < w; i += 48) {
+   ctx.beginPath();
+   ctx.moveTo(20, i); ctx.lineTo(180, i); ctx.lineTo(220, i + 24); ctx.lineTo(w - 20, i + 24);
+   ctx.stroke();
+  }
+  ctx.fillStyle = "#d4af37";
+  for (let y = 32; y < h; y += 64) {
+   for (let x = 32; x < w; x += 64) {
+    ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#081f17";
+    ctx.beginPath(); ctx.arc(x, y, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#d4af37";
+   }
+  }
+  ctx.strokeStyle = "rgba(230,255,245,0.45)";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(14, 14, w - 28, h - 28);
+ });
+}
+
+function makeBrushedMetalTexture() {
+ const tex = makeNoiseCanvas(256, 256, (ctx, w, h) => {
+  ctx.fillStyle = "#9aa5b4";
+  ctx.fillRect(0, 0, w, h);
+  for (let y = 0; y < h; y++) {
+   const v = 135 + Math.floor(Math.random() * 45);
+   ctx.fillStyle = `rgb(${v},${v + 4},${v + 10})`;
+   ctx.fillRect(0, y, w, 1);
+  }
+ });
+ tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+ return tex;
+}
+
+function makeGlowSpriteTexture(innerColor, outerColor) {
+ const c = document.createElement("canvas");
+ c.width = 256; c.height = 256;
+ const ctx = c.getContext("2d");
+ const g = ctx.createRadialGradient(128, 128, 4, 128, 128, 126);
+ g.addColorStop(0, innerColor);
+ g.addColorStop(0.35, outerColor);
+ g.addColorStop(1, "rgba(0,0,0,0)");
+ ctx.fillStyle = g;
+ ctx.fillRect(0, 0, 256, 256);
+ const tex = new THREE.CanvasTexture(c);
+ tex.colorSpace = THREE.SRGBColorSpace;
+ return tex;
+}
+
+function makePlanetTexture(type) {
+ return makeNoiseCanvas(512, 256, (ctx, w, h) => {
+  if (type === "Sun") {
+   const g = ctx.createLinearGradient(0, 0, 0, h);
+   g.addColorStop(0, "#ff9d00"); g.addColorStop(0.5, "#ffcf33"); g.addColorStop(1, "#ff8800");
+   ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+   for (let i = 0; i < 1600; i++) {
+    ctx.fillStyle = Math.random() > 0.5 ? "rgba(255,250,190,0.28)" : "rgba(210,70,0,0.22)";
+    ctx.beginPath();
+    ctx.arc(Math.random() * w, Math.random() * h, 2 + Math.random() * 8, 0, Math.PI * 2);
+    ctx.fill();
+   }
+  } else if (type === "Earth") {
+   ctx.fillStyle = "#164e9c"; ctx.fillRect(0, 0, w, h);
+   const blobs = [
+    [110, 90, 48, 34], [145, 145, 28, 42], [260, 80, 52, 32],
+    [280, 130, 34, 46], [360, 95, 58, 36], [405, 165, 28, 22]
+   ];
+   blobs.forEach(([bx, by, rx, ry]) => {
+    for (let k = 0; k < 18; k++) {
+     ctx.fillStyle = k % 3 === 0 ? "#4c8c4a" : "#2f7539";
+     ctx.beginPath();
+     ctx.ellipse(
+      bx + (Math.random() - 0.5) * rx,
+      by + (Math.random() - 0.5) * ry,
+      10 + Math.random() * 18, 7 + Math.random() * 14,
+      Math.random() * Math.PI, 0, Math.PI * 2
+     );
+     ctx.fill();
+    }
+   });
+   ctx.fillStyle = "#eef6ff";
+   ctx.fillRect(0, 0, w, 14);
+   ctx.fillRect(0, h - 14, w, 14);
+  } else if (type === "Mars") {
+   ctx.fillStyle = "#b84a2e"; ctx.fillRect(0, 0, w, h);
+   for (let i = 0; i < 500; i++) {
+    ctx.fillStyle = Math.random() > 0.5 ? "rgba(70,22,12,0.24)" : "rgba(232,126,84,0.2)";
+    ctx.beginPath();
+    ctx.arc(Math.random() * w, Math.random() * h, 3 + Math.random() * 16, 0, Math.PI * 2);
+    ctx.fill();
+   }
+   ctx.fillStyle = "#f5ebe6";
+   ctx.fillRect(0, 0, w, 10); ctx.fillRect(0, h - 10, w, 10);
+  } else if (type === "Jupiter") {
+   const bands = ["#b89778", "#e3d3be", "#9e6b4b", "#d9c2a3", "#8c5236", "#d6c3ab", "#a87958"];
+   for (let y = 0; y < h; y += 6) {
+    ctx.fillStyle = bands[Math.floor((y / h) * bands.length * 2) % bands.length];
+    ctx.fillRect(0, y, w, 7);
+   }
+   ctx.fillStyle = "#b8432e";
+   ctx.beginPath(); ctx.ellipse(310, 155, 26, 15, 0, 0, Math.PI * 2); ctx.fill();
+   ctx.strokeStyle = "#f0d9c2"; ctx.lineWidth = 3; ctx.stroke();
+  } else if (type === "Saturn") {
+   const bands = ["#d9c596", "#c4ae7c", "#eadab3", "#b89f6b", "#dfd0a6"];
+   for (let y = 0; y < h; y += 5) {
+    ctx.fillStyle = bands[Math.floor((y / h) * bands.length * 2.5) % bands.length];
+    ctx.fillRect(0, y, w, 6);
+   }
+  } else if (type === "Venus") {
+   ctx.fillStyle = "#d9a95b"; ctx.fillRect(0, 0, w, h);
+   for (let y = 0; y < h; y += 8) {
+    ctx.fillStyle = y % 16 === 0 ? "rgba(255,232,175,0.22)" : "rgba(165,105,35,0.18)";
+    ctx.fillRect(0, y, w, 8);
+   }
+  } else if (type === "Mercury" || type === "Moon") {
+   ctx.fillStyle = type === "Moon" ? "#a8a5a0" : "#8c8984";
+   ctx.fillRect(0, 0, w, h);
+   for (let i = 0; i < 450; i++) {
+    const cx = Math.random() * w, cy = Math.random() * h, cr = 2 + Math.random() * 10;
+    ctx.fillStyle = "rgba(55,53,50,0.35)";
+    ctx.beginPath(); ctx.arc(cx, cy, cr, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "rgba(190,188,182,0.25)"; ctx.lineWidth = 1; ctx.stroke();
+   }
+  } else if (type === "Uranus") {
+   const g = ctx.createLinearGradient(0, 0, 0, h);
+   g.addColorStop(0, "#66c7cc"); g.addColorStop(0.5, "#8be3e6"); g.addColorStop(1, "#58b4ba");
+   ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  } else if (type === "Neptune") {
+   ctx.fillStyle = "#2b54c7"; ctx.fillRect(0, 0, w, h);
+   for (let y = 0; y < h; y += 10) {
+    ctx.fillStyle = y % 20 === 0 ? "rgba(110,165,255,0.22)" : "rgba(20,42,130,0.25)";
+    ctx.fillRect(0, y, w, 9);
+   }
+  }
+ });
+}
+
+function makeSaturnRingTexture() {
+ const c = document.createElement("canvas");
+ c.width = 256; c.height = 32;
+ const ctx = c.getContext("2d");
+ const g = ctx.createLinearGradient(0, 0, 256, 0);
+ g.addColorStop(0.0, "rgba(190,170,125,0.05)");
+ g.addColorStop(0.15, "rgba(215,195,148,0.65)");
+ g.addColorStop(0.45, "rgba(235,218,175,0.9)");
+ g.addColorStop(0.52, "rgba(40,35,28,0.12)");
+ g.addColorStop(0.60, "rgba(220,200,155,0.8)");
+ g.addColorStop(0.90, "rgba(185,165,120,0.45)");
+ g.addColorStop(1.0, "rgba(185,165,120,0.0)");
+ ctx.fillStyle = g;
+ ctx.fillRect(0, 0, 256, 32);
+ const tex = new THREE.CanvasTexture(c);
+ tex.colorSpace = THREE.SRGBColorSpace;
+ return tex;
+}
+
+// ==========================================
+// REALISTIC 3D FLAME & CANDLE BUILDER
+// ==========================================
+/**
+ * Builds a sculpted, organic multi-zone 3D flame using a custom tapered teardrop
+ * lathe profile (curved flame tip + rounded base), animated canvas fire texture,
+ * inner white-hot core, blue combustion base sheath, outer orange mantle,
+ * additive radial glow sprite, flickering PointLight, and rising embers.
+ */
+function createRealisticFlame(parent, options = {}) {
+ const {
+  scale = 1.0,
+  position = [0, 0, 0],
+  withLight = true,
+  lightIntensity = 3.2,
+  lightDistance = 9.0,
+  emberCount = 10
+ } = options;
+
+ const group = new THREE.Group();
+ group.position.set(...position);
+ group.scale.setScalar(scale);
+
+ // Custom sculpted teardrop/flame profile (y from 0 at base to 1.0 at tapered tip)
+ const profile = [
+  new THREE.Vector2(0.004, 0.00),
+  new THREE.Vector2(0.14,  0.05),
+  new THREE.Vector2(0.24,  0.18),
+  new THREE.Vector2(0.27,  0.34),
+  new THREE.Vector2(0.23,  0.52),
+  new THREE.Vector2(0.16,  0.70),
+  new THREE.Vector2(0.085, 0.86),
+  new THREE.Vector2(0.025, 0.96),
+  new THREE.Vector2(0.002, 1.02)
+ ];
+ const baseFlameGeo = new THREE.LatheGeometry(profile, 36);
+ // Gently taper the very top into an organic flame tip
+ const posAttr = baseFlameGeo.attributes.position;
+ const basePositions = new Float32Array(posAttr.array);
+ for (let i = 0; i < posAttr.count; i++) {
+  const y = posAttr.getY(i);
+  const hNorm = Math.max(0, Math.min(1, y / 1.02));
+  // Slight organic pinch near tip
+  const pinch = hNorm > 0.65 ? 1 - Math.pow((hNorm - 0.65) / 0.35, 1.6) * 0.45 : 1.0;
+  posAttr.setX(i, posAttr.getX(i) * pinch);
+  posAttr.setZ(i, posAttr.getZ(i) * pinch);
+  basePositions[i * 3] = posAttr.getX(i);
+  basePositions[i * 3 + 1] = posAttr.getY(i);
+  basePositions[i * 3 + 2] = posAttr.getZ(i);
+ }
+ posAttr.needsUpdate = true;
+ baseFlameGeo.computeVertexNormals();
+
+ // Animated procedural flame gradient texture
+ const flameCanvas = document.createElement("canvas");
+ flameCanvas.width = 128;
+ flameCanvas.height = 256;
+ const fCtx = flameCanvas.getContext("2d");
+ const flameTex = new THREE.CanvasTexture(flameCanvas);
+ flameTex.colorSpace = THREE.SRGBColorSpace;
+
+ function paintFlameTexture(t) {
+  const w = flameCanvas.width, h = flameCanvas.height;
+  fCtx.clearRect(0, 0, w, h);
+  // Canvas y=0 corresponds to top of UV (tip of flame); y=h is base of flame
+  const grad = fCtx.createLinearGradient(0, h, 0, 0);
+  grad.addColorStop(0.00, "rgba(70, 155, 255, 0.92)");   // Cool blue base zone
+  grad.addColorStop(0.14, "rgba(255, 250, 210, 0.98)");  // White-hot core transition
+  grad.addColorStop(0.42, "rgba(255, 204, 28, 0.95)");   // Luminous golden-yellow body
+  grad.addColorStop(0.76, "rgba(255, 112, 18, 0.85)");   // Warm amber-orange mantle
+  grad.addColorStop(0.95, "rgba(235, 58, 10, 0.32)");    // Translucent reddish-orange tip
+  grad.addColorStop(1.00, "rgba(220, 45, 5, 0.0)");
+  fCtx.fillStyle = grad;
+  fCtx.fillRect(0, 0, w, h);
+
+  // Subtle internal plasma streaks
+  for (let s = 0; s < 5; s++) {
+   const sx = w * 0.5 + Math.sin(t * 7.5 + s * 1.9) * (w * 0.16);
+   const sy = h * (0.25 + ((s * 0.17 + t * 0.25) % 0.65));
+   const rg = fCtx.createRadialGradient(sx, sy, 1, sx, sy, w * 0.24);
+   rg.addColorStop(0, "rgba(255, 255, 235, 0.38)");
+   rg.addColorStop(1, "rgba(255, 140, 20, 0)");
+   fCtx.fillStyle = rg;
+   fCtx.beginPath();
+   fCtx.arc(sx, sy, w * 0.24, 0, Math.PI * 2);
+   fCtx.fill();
+  }
+  flameTex.needsUpdate = true;
+ }
+ paintFlameTexture(0);
+
+ // 1. Main sculpted flame body (height ~1.15 units)
+ const mainFlameGeo = baseFlameGeo.clone();
+ const mainFlameMat = new THREE.MeshBasicMaterial({
+  map: flameTex,
+  transparent: true,
+  opacity: 0.94,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false,
+  side: THREE.DoubleSide
+ });
+ const mainFlame = new THREE.Mesh(mainFlameGeo, mainFlameMat);
+ mainFlame.scale.set(1.0, 1.15, 1.0);
+ group.add(mainFlame);
+
+ // 2. Inner bright white-golden core
+ const coreGeo = baseFlameGeo.clone();
+ const coreMat = new THREE.MeshBasicMaterial({
+  color: 0xfff8cf,
+  transparent: true,
+  opacity: 0.88,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false
+ });
+ const coreFlame = new THREE.Mesh(coreGeo, coreMat);
+ coreFlame.position.set(0, 0.08, 0);
+ coreFlame.scale.set(0.56, 0.66, 0.56);
+ group.add(coreFlame);
+
+ // 3. Lower blue combustion zone sheath near the base
+ const blueGeo = new THREE.SphereGeometry(0.24, 24, 18);
+ const blueMat = new THREE.MeshBasicMaterial({
+  color: 0x3b82f6,
+  transparent: true,
+  opacity: 0.42,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false
+ });
+ const blueBase = new THREE.Mesh(blueGeo, blueMat);
+ blueBase.position.set(0, 0.11, 0);
+ blueBase.scale.set(1.05, 0.72, 1.05);
+ group.add(blueBase);
+
+ // 4. Outer reddish-orange translucent mantle
+ const outerGeo = baseFlameGeo.clone();
+ const outerMat = new THREE.MeshBasicMaterial({
+  color: 0xff6a1a,
+  transparent: true,
+  opacity: 0.34,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false,
+  side: THREE.DoubleSide
+ });
+ const outerFlame = new THREE.Mesh(outerGeo, outerMat);
+ outerFlame.position.set(0, 0.04, 0);
+ outerFlame.scale.set(1.22, 1.24, 1.22);
+ group.add(outerFlame);
+
+ // 5. Additive radial glow halo sprite
+ const haloSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: makeGlowSpriteTexture("rgba(255, 232, 150, 0.9)", "rgba(255, 115, 20, 0.28)"),
+  transparent: true,
+  opacity: 0.78,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false
+ }));
+ haloSprite.position.set(0, 0.55, 0);
+ haloSprite.scale.set(1.85, 2.25, 1);
+ group.add(haloSprite);
+
+ // 6. Warm flickering PointLight
+ let pointLight = null;
+ if (withLight) {
+  pointLight = new THREE.PointLight(0xff9d3b, lightIntensity, lightDistance, 1.5);
+  pointLight.position.set(0, 0.65, 0.25);
+  group.add(pointLight);
+ }
+
+ // 7. Subtle rising glowing embers
+ const embers = [];
+ for (let i = 0; i < emberCount; i++) {
+  const eMesh = new THREE.Mesh(
+   new THREE.SphereGeometry(0.018, 8, 8),
+   new THREE.MeshBasicMaterial({color: 0xffb74d, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false})
+  );
+  eMesh.position.set((Math.random() - 0.5) * 0.25, 0.5 + Math.random() * 1.1, (Math.random() - 0.5) * 0.25);
+  group.add(eMesh);
+  embers.push({
+   mesh: eMesh,
+   phase: Math.random() * Math.PI * 2,
+   speed: 0.75 + Math.random() * 0.65,
+   driftX: (Math.random() - 0.5) * 0.35,
+   driftZ: (Math.random() - 0.5) * 0.35
+  });
+ }
+
+ parent.add(group);
+
+ // Vertex wind-sway & tip-flicker updater
+ function update(elapsed, dt, intensityScale = 1.0) {
+  if (!window.running) return;
+  const t = elapsed * 1.65;
+  paintFlameTexture(t);
+
+  // Multi-frequency organic sway & tip bend
+  const swayX = (Math.sin(t * 3.1) * 0.08 + Math.cos(t * 5.7) * 0.04) * intensityScale;
+  const swayZ = (Math.cos(t * 2.6) * 0.06 + Math.sin(t * 4.9) * 0.03) * intensityScale;
+  const stretchY = (1.0 + (Math.sin(t * 6.2) * 0.07 + Math.cos(t * 9.4) * 0.04) * intensityScale);
+
+  const mPos = mainFlameGeo.attributes.position;
+  for (let i = 0; i < mPos.count; i++) {
+   const bx = basePositions[i * 3];
+   const by = basePositions[i * 3 + 1];
+   const bz = basePositions[i * 3 + 2];
+   const hNorm = Math.max(0, Math.min(1, by / 1.02));
+   // Quadratic bend near the upper flame tip
+   const bendFactor = Math.pow(hNorm, 1.75);
+   const ripple = Math.sin(t * 8.0 - hNorm * 6.0) * 0.025 * hNorm * intensityScale;
+   mPos.setXYZ(
+    i,
+    bx * (1 + ripple) + swayX * bendFactor,
+    by * stretchY,
+    bz * (1 + ripple) + swayZ * bendFactor
+   );
+  }
+  mPos.needsUpdate = true;
+  mainFlameGeo.computeVertexNormals();
+
+  coreFlame.position.set(swayX * 0.25, 0.08, swayZ * 0.25);
+  coreFlame.scale.set(0.56 * (1 - swayX * 0.2), 0.66 * stretchY, 0.56 * (1 - swayZ * 0.2));
+
+  outerFlame.position.set(swayX * 0.45, 0.04, swayZ * 0.45);
+  outerFlame.scale.set(1.22, 1.24 * stretchY, 1.22);
+
+  blueBase.scale.set(1.05 + Math.sin(t * 7.0) * 0.05, 0.72 + Math.cos(t * 5.5) * 0.05, 1.05);
+
+  const flicker = 1.0 + (Math.sin(t * 7.3) * 0.1 + Math.cos(t * 13.1) * 0.07) * intensityScale;
+  haloSprite.position.set(swayX * 0.6, 0.58 * stretchY, swayZ * 0.6);
+  haloSprite.scale.set(1.85 * flicker, 2.25 * stretchY * flicker, 1);
+  haloSprite.material.opacity = THREE.MathUtils.clamp(0.76 * flicker, 0.35, 1.0);
+
+  if (pointLight) {
+   pointLight.intensity = Math.max(0.4, lightIntensity * flicker);
+   pointLight.position.set(swayX * 0.5, 0.65, 0.25 + swayZ * 0.5);
+  }
+
+  embers.forEach(em => {
+   em.phase += dt * em.speed;
+   const life = (em.phase % 2.2) / 2.2;
+   em.mesh.position.set(
+    swayX * life * 1.4 + em.driftX * life + Math.sin(em.phase * 4) * 0.06,
+    0.45 + life * 1.65,
+    swayZ * life * 1.4 + em.driftZ * life + Math.cos(em.phase * 3.5) * 0.06
+   );
+   em.mesh.material.opacity = (1 - life) * 0.85;
+   em.mesh.scale.setScalar(Math.max(0.1, 1 - life * 0.75));
+  });
+ }
+
+ return {group, mainFlame, coreFlame, blueBase, outerFlame, haloSprite, pointLight, update};
+}
+
+/**
+ * Builds a complete realistic wax candle (holder plate, melted wax pool,
+ * dripping wax ridges, cylindrical wax body, charred wick, and realistic 3D flame).
+ */
+function createWaxCandle(parent, options = {}) {
+ const {
+  radius = 0.48,
+  height = 2.1,
+  waxColor = 0xfef3c7,
+  position = [0, 0, 0],
+  flameScale = 1.0,
+  withLight = true
+ } = options;
+
+ const candleRoot = new THREE.Group();
+ candleRoot.position.set(...position);
+
+ // Brass/ceramic candle holder base
+ const holder = new THREE.Mesh(
+  new THREE.CylinderGeometry(radius * 1.38, radius * 1.52, 0.14, 32),
+  material(0xb45309, 0.32, 0.75)
+ );
+ holder.position.y = 0.07;
+ holder.castShadow = true; holder.receiveShadow = true;
+ candleRoot.add(holder);
+
+ // Wax cylinder
+ const waxMat = material(waxColor, 0.48, 0.0, {
+  emissive: 0xd97706,
+  emissiveIntensity: 0.08
+ });
+ const waxBody = new THREE.Mesh(
+  new THREE.CylinderGeometry(radius, radius * 1.03, height, 36),
+  waxMat
+ );
+ waxBody.position.y = 0.14 + height * 0.5;
+ waxBody.castShadow = true; waxBody.receiveShadow = true;
+ candleRoot.add(waxBody);
+
+ // Melted wax pool at top rim
+ const pool = new THREE.Mesh(
+  new THREE.CylinderGeometry(radius * 0.92, radius * 0.95, 0.05, 32),
+  material(0xfde68a, 0.18, 0.0, {emissive: 0xf59e0b, emissiveIntensity: 0.22})
+ );
+ pool.position.y = 0.14 + height + 0.01;
+ candleRoot.add(pool);
+
+ // Subtle hardened wax drips along the sides
+ const dripAngles = [0.4, 1.8, 3.3, 4.9];
+ dripAngles.forEach((ang, idx) => {
+  const dripLen = 0.28 + (idx % 2) * 0.22;
+  const drip = new THREE.Mesh(
+   new THREE.CylinderGeometry(0.045, 0.065, dripLen, 12),
+   material(waxColor, 0.38, 0.0)
+  );
+  drip.position.set(
+   Math.cos(ang) * (radius * 0.99),
+   0.14 + height - dripLen * 0.45,
+   Math.sin(ang) * (radius * 0.99)
+  );
+  drip.castShadow = true;
+  candleRoot.add(drip);
+ });
+
+ // Charred cotton wick
+ const wickTopY = 0.14 + height + 0.24;
+ const wick = createCylinderBetween(
+  candleRoot,
+  [0, 0.14 + height, 0],
+  [0.02, wickTopY, 0],
+  0.028,
+  material(0x1c1917, 0.9, 0.0)
+ );
+ // Glowing ember tip on wick
+ sphere(candleRoot, 0.036, 0xff5722, [0.02, wickTopY, 0], 0.3, 0, {emissive: 0xff3d00, emissiveIntensity: 1.6});
+
+ const flame = createRealisticFlame(candleRoot, {
+  scale: flameScale,
+  position: [0.02, wickTopY - 0.02, 0],
+  withLight,
+  lightIntensity: 3.4,
+  lightDistance: 9.5,
+  emberCount: 12
+ });
+
+ parent.add(candleRoot);
+ return {root: candleRoot, waxBody, wick, flame, topY: wickTopY};
+}
+
+// ==========================================
+// WORLD & LIGHTING SETUP
+// ==========================================
+function addLights(scene) {
+ scene.add(new THREE.HemisphereLight(0xd9e8ff, 0x20243a, 1.65));
+
+ const keyLight = new THREE.DirectionalLight(0xfff3df, 3.2);
+ keyLight.position.set(7, 12, 9);
+ keyLight.castShadow = true;
+ keyLight.shadow.mapSize.set(1024, 1024);
+ keyLight.shadow.camera.near = 1;
+ keyLight.shadow.camera.far = 40;
+ keyLight.shadow.bias = -0.0005;
+ scene.add(keyLight);
+
+ const rimLight = new THREE.DirectionalLight(0x8bb8ff, 1.8);
+ rimLight.position.set(-8, 6, -8);
+ scene.add(rimLight);
+}
+
+function createWorld(key) {
+ const canvas = canvases[key];
+ const scene = new THREE.Scene();
+ scene.background = new THREE.Color(key === "space" ? 0x03060e : 0x090f1e);
+ if (key !== "space") scene.fog = new THREE.FogExp2(0x090f1e, 0.011);
+
+ const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 3000);
+ camera.position.set(0, 4, 12);
+
+ const renderer = new THREE.WebGLRenderer({canvas, antialias: true, powerPreference: "high-performance"});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+ renderer.outputColorSpace = THREE.SRGBColorSpace;
+ renderer.toneMapping = THREE.ACESFilmicToneMapping;
+ renderer.toneMappingExposure = 1.28;
+ renderer.useLegacyLights = false;
+ renderer.shadowMap.enabled = true;
+ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+ if (!sharedEnvTex) {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  sharedEnvTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  pmrem.dispose();
+ }
+ scene.environment = sharedEnvTex;
+
+ const controls = new OrbitControls(camera, renderer.domElement);
+ // Desktop: left-drag rotates, wheel zooms, right-drag pans.
+ // Touch: one finger rotates; two fingers pinch-zoom and pan.
+ controls.enabled = true;
+ controls.enableRotate = true;
+ controls.enableZoom = true;
+ controls.enablePan = true;
+ controls.screenSpacePanning = true;
+ controls.enableDamping = true;
+ controls.dampingFactor = 0.075;
+ controls.rotateSpeed = 0.8;
+ controls.zoomSpeed = 0.9;
+ controls.panSpeed = 0.8;
+ controls.minDistance = 1.5;
+ controls.maxDistance = 120;
+ controls.touches.ONE = THREE.TOUCH.ROTATE;
+ controls.touches.TWO = THREE.TOUCH.DOLLY_PAN;
+ renderer.domElement.tabIndex = 0;
+ renderer.domElement.setAttribute("aria-label", "Interactive 3D model. Drag with one finger or mouse to rotate; pinch or scroll to zoom; right-drag to pan.");
+ renderer.domElement.addEventListener("dblclick", () => {
+  camera.position.set(0, 4, 12);
+  controls.target.set(0, 0, 0);
+  controls.update();
+ });
+
+ addLights(scene);
+
+ const world = {scene, camera, renderer, controls, animated: [], clock: new THREE.Clock()};
+ scenes[key] = world;
+ resize(world);
+ return world;
+}
+
+function resize(world) {
+ const w = world.renderer.domElement.clientWidth;
+ const h = world.renderer.domElement.clientHeight;
+ if (!w || !h) return;
+ world.camera.aspect = w / h;
+ world.camera.updateProjectionMatrix();
+ world.renderer.setSize(w, h, false);
+}
+function resizeAll() { Object.values(scenes).forEach(resize); }
+window.addEventListener("resize", resizeAll);
+
+function material(color, roughness = 0.35, metalness = 0.15, extra = {}) {
+ return new THREE.MeshPhysicalMaterial({color, roughness, metalness, clearcoat: 0.12, clearcoatRoughness: 0.28, envMapIntensity: 1.0, ...extra});
+}
+
+function sphere(parent, r, color, pos = [0, 0, 0], roughness = 0.3, metalness = 0.1, extra = {}) {
+ const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 36, 24), material(color, roughness, metalness, extra));
+ mesh.position.set(...pos);
+ mesh.castShadow = true;
+ mesh.receiveShadow = true;
+ parent.add(mesh);
+ return mesh;
+}
+
+function createCylinderBetween(parent, p1, p2, radius, mat) {
+ const v1 = new THREE.Vector3(...p1);
+ const v2 = new THREE.Vector3(...p2);
+ const dir = new THREE.Vector3().subVectors(v2, v1);
+ const len = Math.max(0.001, dir.length());
+ const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, len, 14), mat);
+ mesh.position.copy(v1).addScaledVector(dir, 0.5);
+ mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+ mesh.castShadow = true;
+ parent.add(mesh);
+ return mesh;
+}
+
+function updateCylinderBetween(mesh, p1, p2) {
+ const v1 = new THREE.Vector3(...p1);
+ const v2 = new THREE.Vector3(...p2);
+ const dir = new THREE.Vector3().subVectors(v2, v1);
+ const len = Math.max(0.001, dir.length());
+ mesh.position.copy(v1).addScaledVector(dir, 0.5);
+ mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+ mesh.scale.set(1, len, 1);
+}
+
+function addStars(scene, count = 1600) {
+ const pos = [], cols = [];
+ const palette = [new THREE.Color(0xffffff), new THREE.Color(0xbad4ff), new THREE.Color(0xffe4bd), new THREE.Color(0x9bb8ff)];
+ for (let i = 0; i < count; i++) {
+  const r = 95 + Math.random() * 140;
+  const theta = Math.random() * Math.PI * 2;
+  const phi = Math.acos(2 * Math.random() - 1);
+  pos.push(r * Math.sin(phi) * Math.cos(theta), r * Math.sin(phi) * Math.sin(theta), r * Math.cos(phi));
+  const c = palette[i % palette.length];
+  cols.push(c.r, c.g, c.b);
+ }
+ const geo = new THREE.BufferGeometry();
+ geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+ geo.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3));
+ const pts = new THREE.Points(geo, new THREE.PointsMaterial({size: 0.42, vertexColors: true, transparent: true, opacity: 0.9}));
+ scene.add(pts);
+}
+
+function label(parent, text, pos, color = "#ffffff") {
+ const canvas = document.createElement("canvas");
+ const ctx = canvas.getContext("2d");
+ canvas.width = 512; canvas.height = 128;
+ ctx.fillStyle = "rgba(8, 14, 28, 0.78)";
+ ctx.beginPath();
+ ctx.roundRect(36, 26, 440, 68, 22);
+ ctx.fill();
+ ctx.strokeStyle = "rgba(130, 160, 255, 0.48)";
+ ctx.lineWidth = 3;
+ ctx.stroke();
+ ctx.font = "bold 28px Inter, Arial, sans-serif";
+ ctx.fillStyle = color;
+ ctx.textAlign = "center";
+ ctx.fillText(text, 256, 70);
+ const tex = new THREE.CanvasTexture(canvas);
+ tex.colorSpace = THREE.SRGBColorSpace;
+ const mesh = new THREE.Sprite(new THREE.SpriteMaterial({map: tex, transparent: true, depthWrite: false}));
+ mesh.position.set(...pos);
+ mesh.scale.set(3.0, 0.75, 1);
+ parent.add(mesh);
+ mesh.userData.label = true;
+ const redrawTranslated = async () => {
+  const translated = await window.labTranslateText(text);
+  if (!translated || translated === text) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "rgba(8, 14, 28, 0.78)";
+  ctx.beginPath(); ctx.roundRect(36, 26, 440, 68, 22); ctx.fill();
+  ctx.strokeStyle = "rgba(130, 160, 255, 0.48)"; ctx.lineWidth = 3; ctx.stroke();
+  ctx.font = "bold 28px Inter, Arial, sans-serif"; ctx.fillStyle = color; ctx.textAlign = "center";
+  ctx.fillText(translated.length > 27 ? translated.slice(0, 26) + '…' : translated, 256, 70);
+  tex.needsUpdate = true;
+ };
+ redrawTranslated();
+ return mesh;
+}
+
+function finishModel(key) {
+ const world = scenes[key];
+ if (!world) return;
+ world.scene.traverse(obj => {
+  if (!obj.isMesh) return;
+  obj.castShadow = true;
+  obj.receiveShadow = true;
+  if (obj.geometry && obj.geometry.attributes && obj.geometry.attributes.position && !obj.geometry.attributes.normal) {
+   obj.geometry.computeVertexNormals();
+  }
+  const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+  mats.forEach(mat => {
+   if (!mat) return;
+   if (mat.isMeshStandardMaterial || mat.isMeshPhysicalMaterial) {
+    if (mat.roughness === undefined) mat.roughness = 0.36;
+    if (mat.metalness === undefined) mat.metalness = 0.12;
+    if (mat.envMapIntensity === undefined) mat.envMapIntensity = 1;
+    mat.needsUpdate = true;
+   }
+  });
+ });
+}
+
+function clearWorld(key) {
+ const w = scenes[key];
+ if (!w) return;
+ for (const child of [...w.scene.children]) {
+  w.scene.remove(child);
+  child.traverse?.(o => {
+   if (o.geometry) o.geometry.dispose();
+   if (o.material) {
+    if (Array.isArray(o.material)) o.material.forEach(m => { m.map?.dispose?.(); m.dispose(); });
+    else { o.material.map?.dispose?.(); o.material.dispose(); }
+   }
+  });
+ }
+ w.animated = [];
+ setRunning(true);
+ if (key !== "space") addLights(w.scene);
+}
+
+function setCamera(key, pos, target = [0, 0, 0]) {
+ const w = scenes[key];
+ cameraPresets[key] = pos;
+ w.camera.position.set(...pos);
+ w.controls.target.set(...target);
+ w.controls.update();
+}
+
+function renderClassFilter(containerId, domain, onSelect) {
+ const classes = ["all", "6", "7", "8", "9", "10"];
+ $(containerId).innerHTML = `<span>CLASS FILTER:</span>` + classes.map(c =>
+  `<button class="btn ${classFilters[domain] === c ? "active-class" : ""}" data-cls="${c}">${c === "all" ? "All Classes" : "Class " + c}</button>`
+ ).join("");
+ $(containerId).onclick = e => {
+  const b = e.target.closest("[data-cls]");
+  if (!b) return;
+  classFilters[domain] = b.dataset.cls;
+  renderClassFilter(containerId, domain, onSelect);
+  onSelect();
+ };
+}
+
+// ==========================================
+// 1. PHYSICS 3D LABORATORY (12 NCERT EXP)
+// ==========================================
+const physicsCatalog = [
+ {id: "mag_field", cls: "6", name: "Bar Magnet & Compass Field", sub: "NCERT Class 6 · Fun with Magnets", cam: [0, 8.5, 7.5], build: buildMagnetField},
+ {id: "pinhole", cls: "6", name: "Pinhole Camera & Shadows", sub: "NCERT Class 6 · Light, Shadows and Reflections", cam: [6.5, 4.2, 8.5], build: buildPinholeCamera},
+ {id: "pendulum", cls: "7", name: "Simple Pendulum & Period", sub: "NCERT Class 7 · Motion and Time", cam: [0, 1.8, 11.2], build: buildPendulum},
+ {id: "conduction", cls: "7", name: "Heat Conduction & Wax Pins", sub: "NCERT Class 7 · Heat", cam: [5.5, 4.5, 8.5], build: buildHeatConduction},
+ {id: "spouting", cls: "8", name: "Liquid Pressure & Depth", sub: "NCERT Class 8 · Force and Pressure", cam: [6.5, 4.2, 8.5], build: buildLiquidPressure},
+ {id: "tuning_fork", cls: "8", name: "Sound Vibrations & Waves", sub: "NCERT Class 8 · Sound", cam: [5.5, 4.0, 8.5], build: buildTuningFork},
+ {id: "cradle", cls: "9", name: "Newton's Cradle (Momentum)", sub: "NCERT Class 9 · Force and Laws of Motion", cam: [0, 3.0, 9.5], build: buildNewtonsCradle},
+ {id: "buoyancy", cls: "9", name: "Archimedes' Principle", sub: "NCERT Class 9 · Gravitation & Floatation", cam: [5.8, 4.5, 8.2], build: buildArchimedes},
+ {id: "circuit", cls: "10", name: "Ohm's Law Electric Circuit", sub: "NCERT Class 10 · Electricity", cam: [7.5, 6.2, 9.8], build: buildCircuit},
+ {id: "prism", cls: "10", name: "Glass Prism Dispersion", sub: "NCERT Class 10 · The Human Eye & Colourful World", cam: [3.5, 5.5, 9.5], build: buildPrismDispersion},
+ {id: "lens", cls: "10", name: "Convex & Concave Lenses", sub: "NCERT Class 10 · Light – Reflection & Refraction", cam: [0, 2.2, 11.5], build: buildLenses},
+ {id: "solenoid", cls: "10", name: "Solenoid & Electromagnet", sub: "NCERT Class 10 · Magnetic Effects of Electric Current", cam: [6.5, 5.2, 9.2], build: buildSolenoid}
+];
+
+function renderPhysicsUI() {
+ const filtered = physicsCatalog.filter(x => classFilters.physics === "all" || x.cls === classFilters.physics);
+ if (!filtered.some(x => x.id === currentExp.physics) && filtered.length) {
+  currentExp.physics = filtered[0].id;
+ }
+ $("physicsExpButtons").innerHTML = filtered.map(x =>
+  `<button class="btn ${currentExp.physics === x.id ? "selected" : ""}" data-exp="${x.id}"><span class="exp-badge">Cl ${x.cls}</span>${x.name}</button>`
+ ).join("");
+ $("physicsExpButtons").onclick = e => {
+  const b = e.target.closest("[data-exp]");
+  if (!b) return;
+  currentExp.physics = b.dataset.exp;
+  renderPhysicsUI();
+  loadPhysicsExp(currentExp.physics);
+ };
+}
+
+function loadPhysicsExp(id) {
+ const exp = physicsCatalog.find(x => x.id === id) || physicsCatalog[0];
+ currentExp.physics = exp.id;
+ clearWorld("physics");
+ setCamera("physics", exp.cam, [0, 0.8, 0]);
+ $("sceneName").textContent = exp.name;
+ $("sceneSub").textContent = exp.sub;
+ exp.build();
+ finishModel("physics");
+}
+
+// P1: Bar Magnet & Compass Field (Class 6)
+function buildMagnetField() {
+ const w = scenes.physics;
+ const table = new THREE.Mesh(new THREE.BoxGeometry(10, 0.3, 8), material(0x16243b, 0.6, 0.1));
+ table.position.y = -0.35; table.receiveShadow = true; w.scene.add(table);
+
+ const magGroup = new THREE.Group();
+ const nHalf = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.55, 0.85), material(0xef4444, 0.28, 0.35));
+ nHalf.position.x = -0.85; nHalf.castShadow = true;
+ const sHalf = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.55, 0.85), material(0x3b82f6, 0.28, 0.35));
+ sHalf.position.x = 0.85; sHalf.castShadow = true;
+ magGroup.add(nHalf, sHalf);
+ label(magGroup, "N", [-1.25, 0.55, 0], "#ff8a8a");
+ label(magGroup, "S", [1.25, 0.55, 0], "#8ab8ff");
+
+ [1.4, 2.2, 3.0].forEach(r => {
+  const pts = [];
+  for (let i = 0; i <= 64; i++) {
+   const a = (i / 64) * Math.PI * 2;
+   pts.push(new THREE.Vector3(Math.cos(a) * (r * 1.15), 0.1, Math.sin(a) * (r * 0.72)));
+  }
+  const curve = new THREE.CatmullRomCurve3(pts, true);
+  magGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(80)), new THREE.LineBasicMaterial({color: 0x38bdf8, transparent: true, opacity: 0.45})));
+ });
+ w.scene.add(magGroup);
+
+ const filings = [];
+ for (let i = 0; i < 65; i++) {
+  const fx = (Math.random() - 0.5) * 7.6;
+  const fz = (Math.random() - 0.5) * 5.6;
+  if (Math.abs(fx) < 1.9 && Math.abs(fz) < 0.7) continue;
+  const f = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.03, 0.03), material(0x94a3b8, 0.3, 0.8));
+  f.position.set(fx, -0.18, fz);
+  w.scene.add(f);
+  filings.push({mesh: f, x: fx, z: fz});
+ }
+
+ const compasses = [];
+ [[-2.6, -1.6], [0, -1.9], [2.6, -1.6], [-2.8, 0], [2.8, 0], [-2.6, 1.6], [0, 1.9], [2.6, 1.6]].forEach(([x, z]) => {
+  const g = new THREE.Group();
+  g.position.set(x, -0.05, z);
+  const casing = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.4, 0.14, 24), material(0xd97706, 0.3, 0.7));
+  const needleGroup = new THREE.Group();
+  needleGroup.position.y = 0.1;
+  const redTip = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.36, 12), material(0xff3b30, 0.25, 0.2));
+  redTip.rotation.z = -Math.PI / 2; redTip.position.x = 0.14;
+  const whiteTip = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.36, 12), material(0xe2e8f0, 0.25, 0.2));
+  whiteTip.rotation.z = Math.PI / 2; whiteTip.position.x = -0.14;
+  needleGroup.add(redTip, whiteTip);
+  g.add(casing, needleGroup);
+  w.scene.add(g);
+  compasses.push({needleGroup, x, z});
+ });
+
+ objects.magAngle = 0; objects.strength = 1.2;
+ $("physicsControls").innerHTML = `
+  <div class="control"><label>Magnet rotation</label><input id="magRot" type="range" min="-180" max="180" step="1" value="0"><b id="magRotV">0°</b></div>
+  <div class="control"><label>Pole strength</label><input id="magStr" type="range" min="0.2" max="2.5" step="0.1" value="1.2"><b id="magStrV">1.2 T</b></div>
+  <div class="control"><label>Animation</label><button class="btn" id="toggleMagAnim" style="width:100%">Pause / Resume</button></div>`;
+ $("magRot").oninput = e => { objects.magAngle = +e.target.value * Math.PI / 180; $("magRotV").textContent = e.target.value + "°"; };
+ $("magStr").oninput = e => { objects.strength = +e.target.value; $("magStrV").textContent = (+e.target.value).toFixed(1) + " T"; };
+ $("toggleMagAnim").onclick = () => setRunning(!window.running);
+ $("physicsInfo").innerHTML = "<strong>Principle (Class 6):</strong> A freely pivoted magnet aligns North–South. Compass needles and iron filings align tangent to magnetic field lines pointing from <strong>North (N)</strong> to <strong>South (S)</strong> outside the magnet.";
+
+ const dipoleAngle = (x, z, theta) => {
+  const nx = -Math.cos(theta) * 1.3, nz = -Math.sin(theta) * 1.3;
+  const sx = Math.cos(theta) * 1.3, sz = Math.sin(theta) * 1.3;
+  const rN = Math.hypot(x - nx, z - nz) + 0.1;
+  const rS = Math.hypot(x - sx, z - sz) + 0.1;
+  const bx = (x - nx) / Math.pow(rN, 3) - (x - sx) / Math.pow(rS, 3);
+  const bz = (z - nz) / Math.pow(rN, 3) - (z - sz) / Math.pow(rS, 3);
+  return Math.atan2(bz, bx);
+ };
+
+ w.animated.push(() => {
+  magGroup.rotation.y = -objects.magAngle;
+  compasses.forEach(c => {
+   const ang = dipoleAngle(c.x, c.z, objects.magAngle);
+   const wobble = objects.strength < 0.4 ? Math.sin(performance.now() * 0.005 + c.x) * 0.25 : 0;
+   c.needleGroup.rotation.y = -(ang + wobble);
+  });
+  filings.forEach(f => {
+   f.mesh.rotation.y = -dipoleAngle(f.x, f.z, objects.magAngle);
+  });
+ });
+}
+
+// P2: Pinhole Camera & Shadows (Class 6) with realistic candle flame
+function buildPinholeCamera() {
+ const w = scenes.physics;
+ const candleObj = createWaxCandle(w.scene, {
+  radius: 0.26,
+  height: 1.15,
+  waxColor: 0xfef3c7,
+  position: [-4.2, 0.0, 0],
+  flameScale: 0.72,
+  withLight: true
+ });
+ const srcLbl = label(w.scene, "Candle Object", [-4.2, 2.5, 0], "#ffe066");
+
+ const boxGroup = new THREE.Group();
+ const box = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.0, 2.2), new THREE.MeshPhysicalMaterial({color: 0x334155, transparent: true, opacity: 0.45, roughness: 0.2}));
+ box.position.set(0.8, 1.2, 0);
+ const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.12, 20), material(0x020617, 0.9, 0));
+ hole.rotation.z = Math.PI / 2; hole.position.set(-0.4, 1.2, 0);
+ const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.6), material(0xf8fafc, 0.8, 0, {side: THREE.DoubleSide}));
+ screen.rotation.y = -Math.PI / 2; screen.position.set(1.98, 1.2, 0);
+ boxGroup.add(box, hole, screen);
+ w.scene.add(boxGroup);
+ label(w.scene, "Pinhole Aperture", [-0.4, 2.45, 0], "#38bdf8");
+
+ const invGroup = new THREE.Group();
+ invGroup.position.set(1.9, 1.2, 0);
+ const invWax = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.55, 16), material(0xfef3c7, 0.5, 0));
+ invWax.position.y = 0.28;
+ const invFlame = createRealisticFlame(invGroup, {scale: 0.42, position: [0, 0.55, 0], withLight: false, emberCount: 0});
+ invFlame.group.rotation.z = Math.PI;
+ invGroup.add(invWax);
+ w.scene.add(invGroup);
+
+ const rayMat = new THREE.LineBasicMaterial({color: 0xfacc15});
+ const topRay = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-4.2, 1.85, 0), new THREE.Vector3(-0.4, 1.2, 0), new THREE.Vector3(1.9, 0.7, 0)]), rayMat);
+ const botRay = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-4.2, 0.15, 0), new THREE.Vector3(-0.4, 1.2, 0), new THREE.Vector3(1.9, 1.7, 0)]), rayMat);
+ w.scene.add(topRay, botRay);
+
+ objects.dist = 4.2; objects.pinSize = 0.14;
+ $("physicsControls").innerHTML = `
+  <div class="control"><label>Object distance (u)</label><input id="phDist" type="range" min="2.2" max="6.2" step="0.1" value="4.2"><b id="phDistV">4.2 m</b></div>
+  <div class="control"><label>Pinhole aperture</label><input id="phHole" type="range" min="0.06" max="0.35" step="0.02" value="0.14"><b id="phHoleV">0.14 cm</b></div>
+  <div class="control"><label>Image nature</label><b style="color:#facc15">Real & Inverted</b></div>`;
+ $("phDist").oninput = e => {
+  objects.dist = +e.target.value; $("phDistV").textContent = (+e.target.value).toFixed(1) + " m";
+  candleObj.root.position.x = -objects.dist;
+  srcLbl.position.x = -objects.dist;
+  const scale = THREE.MathUtils.clamp(3.8 / objects.dist, 0.6, 1.5);
+  invGroup.scale.setScalar(scale);
+  topRay.geometry.setFromPoints([new THREE.Vector3(-objects.dist, 1.85, 0), new THREE.Vector3(-0.4, 1.2, 0), new THREE.Vector3(1.9, 1.2 - 0.5 * scale, 0)]);
+  botRay.geometry.setFromPoints([new THREE.Vector3(-objects.dist, 0.15, 0), new THREE.Vector3(-0.4, 1.2, 0), new THREE.Vector3(1.9, 1.2 + 0.5 * scale, 0)]);
+ };
+ $("phHole").oninput = e => {
+  objects.pinSize = +e.target.value; $("phHoleV").textContent = (+e.target.value).toFixed(2) + " cm";
+  hole.scale.set(objects.pinSize / 0.14, 1, objects.pinSize / 0.14);
+  screen.material.opacity = THREE.MathUtils.clamp(1.2 - objects.pinSize * 2, 0.35, 1);
+  screen.material.transparent = true;
+ };
+ $("physicsInfo").innerHTML = "<strong>Principle (Class 6):</strong> Light travels in straight lines (<strong>rectilinear propagation</strong>). Rays crossing through a tiny pinhole form an <strong>inverted real image</strong> on the translucent screen.";
+
+ w.animated.push((dt, elapsed) => {
+  candleObj.flame.update(elapsed, dt, 1.0);
+  invFlame.update(elapsed, dt, 0.7);
+ });
+}
+
+// P3: Simple Pendulum & Period (Class 7)
+function buildPendulum() {
+ const w = scenes.physics;
+ const stand = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.25, 1.2), material(0x334155, 0.5, 0.4));
+ stand.position.set(0, 3.6, 0); w.scene.add(stand);
+
+ const pivot = [0, 3.5, 0];
+ const bob = sphere(w.scene, 0.52, 0xf59e0b, [0, 0.1, 0], 0.2, 0.85);
+ const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1, 14), material(0xcbd5e1, 0.3, 0.8));
+ w.scene.add(rod);
+
+ objects.length = 3.4; objects.gravity = 9.8; objects.t = 0;
+ const updatePeriodLabel = () => {
+  const T = 2 * Math.PI * Math.sqrt(objects.length / objects.gravity);
+  $("pPeriod").textContent = `T = ${T.toFixed(2)} s`;
+ };
+ $("physicsControls").innerHTML = `
+  <div class="control"><label>String length (L)</label><input id="pLen" type="range" min="1.6" max="4.4" step="0.1" value="3.4"><b id="pLenV">3.4 m</b></div>
+  <div class="control"><label>Gravity (g)</label><input id="pGrav" type="range" min="1.6" max="20.0" step="0.2" value="9.8"><b id="pGravV">9.8 m/s² (Earth)</b></div>
+  <div class="control"><label>Time Period (T = 2π√L/g)</label><b id="pPeriod" style="color:#38bdf8">T = 3.70 s</b></div>`;
+ $("pLen").oninput = e => { objects.length = +e.target.value; $("pLenV").textContent = (+e.target.value).toFixed(1) + " m"; updatePeriodLabel(); };
+ $("pGrav").oninput = e => {
+  objects.gravity = +e.target.value;
+  const body = objects.gravity < 3 ? "Moon" : objects.gravity < 5 ? "Mars" : objects.gravity > 15 ? "Jupiter" : "Earth";
+  $("pGravV").textContent = `${objects.gravity.toFixed(1)} m/s² (${body})`;
+  updatePeriodLabel();
+ };
+ $("physicsInfo").innerHTML = "<strong>Formula (Class 7):</strong> Time period of a simple pendulum is <strong>T = 2π√(L / g)</strong>. Increasing length <strong>L</strong> increases period <strong>T</strong>, while stronger gravity <strong>g</strong> reduces <strong>T</strong>.";
+ updatePeriodLabel();
+
+ w.animated.push(dt => {
+  if (window.running) objects.t += dt * Math.sqrt(objects.gravity / objects.length) * 1.4;
+  const angle = 0.48 * Math.cos(objects.t);
+  const bx = Math.sin(angle) * objects.length;
+  const by = pivot[1] - Math.cos(angle) * objects.length;
+  bob.position.set(bx, by, 0);
+  updateCylinderBetween(rod, pivot, [bx, by, 0]);
+ });
+}
+
+// P4: Heat Conduction & Wax Pins (Class 7) with realistic candle flame
+function buildHeatConduction() {
+ const w = scenes.physics;
+ const bar = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.26, 0.26), material(0xd97706, 0.25, 0.85));
+ bar.position.set(0, 1.35, 0); bar.castShadow = true; w.scene.add(bar);
+
+ const candleObj = createWaxCandle(w.scene, {
+  radius: 0.34,
+  height: 0.85,
+  waxColor: 0xfef3c7,
+  position: [-2.55, -0.2, 0],
+  flameScale: 0.85,
+  withLight: true
+ });
+ label(w.scene, "Candle Flame", [-2.55, 2.2, 0], "#ff9e44");
+
+ const pins = [];
+ [-1.2, -0.2, 0.8, 1.8, 2.5].forEach((x, idx) => {
+  const wax = sphere(w.scene, 0.14, 0xfef08a, [x, 1.17, 0.14], 0.4, 0);
+  const pin = createCylinderBetween(w.scene, [x, 1.17, 0.14], [x, 0.77, 0.14], 0.025, material(0xe2e8f0, 0.2, 0.9));
+  pins.push({wax, pin, x, idx, fallAngle: 0});
+ });
+
+ objects.condRate = 1.0; objects.heatT = 0;
+ $("physicsControls").innerHTML = `
+  <div class="control"><label>Material conductivity</label><input id="cRate" type="range" min="0.3" max="2.5" step="0.1" value="1.0"><b id="cRateV">1.0x (Copper)</b></div>
+  <div class="control"><label>Reset experiment</label><button class="btn" id="cReset" style="width:100%">Reset Wax Pins</button></div>
+  <div class="control"><label>Simulation</label><button class="btn" id="cPause" style="width:100%">Pause / Resume</button></div>`;
+ $("cRate").oninput = e => {
+  objects.condRate = +e.target.value;
+  const labelTxt = objects.condRate > 1.5 ? "Silver/Copper" : objects.condRate > 0.8 ? "Aluminium" : "Iron";
+  $("cRateV").textContent = (+e.target.value).toFixed(1) + "x (" + labelTxt + ")";
+ };
+ $("cReset").onclick = () => {
+  objects.heatT = 0;
+  pins.forEach(p => { p.fallAngle = 0; p.pin.rotation.x = 0; p.pin.position.set(p.x, 0.97, 0.14); p.wax.position.set(p.x, 1.17, 0.14); });
+ };
+ $("cPause").onclick = () => setRunning(!window.running);
+ $("physicsInfo").innerHTML = "<strong>Principle (Class 7):</strong> Heat transfers from the hotter end to the colder end of a solid by <strong>conduction</strong> without movement of material particles. Wax pins drop sequentially away from the flame.";
+
+ w.animated.push((dt, elapsed) => {
+  candleObj.flame.update(elapsed, dt, 1.0);
+  if (window.running) objects.heatT += dt * objects.condRate * 0.9;
+  pins.forEach(p => {
+   const threshold = 1.2 + p.idx * 1.1;
+   if (objects.heatT > threshold) {
+    p.fallAngle = Math.min(Math.PI / 2, p.fallAngle + dt * 4.5);
+    p.pin.rotation.x = p.fallAngle;
+    p.pin.position.y = 0.97 - p.fallAngle * 0.22;
+   }
+  });
+ });
+}
+
+// P5: Liquid Pressure & Depth (Class 8)
+function buildLiquidPressure() {
+ const w = scenes.physics;
+ const tank = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 4.2, 32, 1, true), new THREE.MeshPhysicalMaterial({color: 0xbae6fd, transparent: true, opacity: 0.28, side: THREE.DoubleSide}));
+ tank.position.set(0, 1.5, 0); w.scene.add(tank);
+
+ const water = new THREE.Mesh(new THREE.CylinderGeometry(1.34, 1.34, 3.2, 32), new THREE.MeshPhysicalMaterial({color: 0x0284c7, transparent: true, opacity: 0.65, roughness: 0.1}));
+ water.position.set(0, 1.0, 0); w.scene.add(water);
+
+ const jets = [];
+ [0.3, 1.1, 1.9].forEach(y => {
+  const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.25, 12), material(0x94a3b8, 0.3, 0.8));
+  nozzle.rotation.z = -Math.PI / 2; nozzle.position.set(1.42, y, 0); w.scene.add(nozzle);
+  const streamPts = [];
+  for (let i = 0; i <= 20; i++) streamPts.push(new THREE.Vector3(1.5, y, 0));
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(streamPts), new THREE.LineBasicMaterial({color: 0x38bdf8}));
+  w.scene.add(line);
+  jets.push({y, line});
+ });
+
+ objects.liqLevel = 2.8; objects.density = 1.0;
+ $("physicsControls").innerHTML = `
+  <div class="control"><label>Water height (h)</label><input id="lHeight" type="range" min="1.2" max="3.4" step="0.1" value="2.8"><b id="lHeightV">2.8 m</b></div>
+  <div class="control"><label>Liquid density (ρ)</label><input id="lDens" type="range" min="0.7" max="1.6" step="0.1" value="1.0"><b id="lDensV">1.0 g/cm³</b></div>
+  <div class="control"><label>Hydrostatic law</label><b style="color:#38bdf8">P = h · ρ · g</b></div>`;
+ const updateJets = () => {
+  water.scale.y = objects.liqLevel / 3.2;
+  water.position.y = -0.6 + (objects.liqLevel * 0.5);
+  jets.forEach(j => {
+   const depth = Math.max(0, objects.liqLevel - (j.y + 0.6));
+   const speed = Math.sqrt(Math.max(0.02, depth * objects.density)) * 1.45;
+   const pts = [];
+   for (let i = 0; i <= 20; i++) {
+    const t = i / 20 * 0.8;
+    const x = 1.5 + speed * t;
+    const y = j.y - 1.2 * t * t;
+    pts.push(new THREE.Vector3(x, Math.max(-0.55, y), 0));
+   }
+   j.line.geometry.setFromPoints(pts);
+  });
+ };
+ $("lHeight").oninput = e => { objects.liqLevel = +e.target.value; $("lHeightV").textContent = (+e.target.value).toFixed(1) + " m"; updateJets(); };
+ $("lDens").oninput = e => { objects.density = +e.target.value; $("lDensV").textContent = (+e.target.value).toFixed(1) + " g/cm³"; updateJets(); };
+ $("physicsInfo").innerHTML = "<strong>Formula (Class 8):</strong> Liquid pressure increases with depth: <strong>P = hρg</strong>. Lower holes experience greater pressure and shoot water farther outward.";
+ updateJets();
+}
+
+// P6: Sound Vibrations & Waves (Class 8)
+function buildTuningFork() {
+ const w = scenes.physics;
+ const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 1.8, 16), material(0xcbd5e1, 0.2, 0.9));
+ stem.position.set(-2.2, 0.4, 0); w.scene.add(stem);
+
+ const leftProng = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.2, 0.22), material(0xe2e8f0, 0.2, 0.9));
+ leftProng.position.set(-2.55, 2.3, 0); w.scene.add(leftProng);
+ const rightProng = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.2, 0.22), material(0xe2e8f0, 0.2, 0.9));
+ rightProng.position.set(-1.85, 2.3, 0); w.scene.add(rightProng);
+
+ const wavePts = [];
+ for (let i = 0; i <= 120; i++) wavePts.push(new THREE.Vector3(-1.5 + i * 0.06, 1.8, 0));
+ const waveLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(wavePts), new THREE.LineBasicMaterial({color: 0x38bdf8}));
+ w.scene.add(waveLine);
+ label(w.scene, "Compression Wave", [2.0, 2.9, 0], "#38bdf8");
+
+ objects.freq = 2.0; objects.ampSound = 0.5; objects.phase = 0;
+ $("physicsControls").innerHTML = `
+  <div class="control"><label>Frequency (Pitch)</label><input id="sFreq" type="range" min="1" max="5" step="0.2" value="2.0"><b id="sFreqV">200 Hz</b></div>
+  <div class="control"><label>Amplitude (Loudness)</label><input id="sAmp" type="range" min="0.1" max="1.0" step="0.05" value="0.5"><b id="sAmpV">0.50</b></div>
+  <div class="control"><label>Vibration</label><button class="btn" id="sPause" style="width:100%">Pause / Resume</button></div>`;
+ $("sFreq").oninput = e => { objects.freq = +e.target.value; $("sFreqV").textContent = Math.round(+e.target.value * 100) + " Hz"; };
+ $("sAmp").oninput = e => { objects.ampSound = +e.target.value; $("sAmpV").textContent = (+e.target.value).toFixed(2); };
+ $("sPause").onclick = () => setRunning(!window.running);
+ $("physicsInfo").innerHTML = "<strong>Principle (Class 8):</strong> Sound is produced by <strong>vibrations</strong>. Higher <strong>frequency</strong> means higher pitch (closer crests); greater <strong>amplitude</strong> means louder sound.";
+
+ w.animated.push(dt => {
+  if (window.running) objects.phase += dt * objects.freq * 6;
+  const vib = Math.sin(objects.phase) * objects.ampSound * 0.16;
+  leftProng.position.x = -2.55 - vib;
+  rightProng.position.x = -1.85 + vib;
+  const pts = [];
+  for (let i = 0; i <= 120; i++) {
+   const x = -1.5 + i * 0.06;
+   const y = 1.8 + Math.sin(i * 0.14 * objects.freq - objects.phase) * objects.ampSound * 0.9;
+   pts.push(new THREE.Vector3(x, y, 0));
+  }
+  waveLine.geometry.setFromPoints(pts);
+ });
+}
+
+// P7: Newton's Cradle (Class 9)
+function buildNewtonsCradle() {
+ const w = scenes.physics;
+ const topBar = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.2, 1.4), material(0x475569, 0.4, 0.6));
+ topBar.position.set(0, 3.2, 0); w.scene.add(topBar);
+
+ const balls = [];
+ const spacing = 0.86;
+ for (let i = 0; i < 5; i++) {
+  const bx = (i - 2) * spacing;
+  const b = sphere(w.scene, 0.42, 0xe2e8f0, [bx, 0.5, 0], 0.12, 0.95);
+  const str = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1, 10), material(0x94a3b8));
+  w.scene.add(str);
+  balls.push({mesh: b, str, restX: bx});
+ }
+
+ objects.swingAmp = 0.7; objects.t = 0;
+ $("physicsControls").innerHTML = `
+  <div class="control"><label>Release angle</label><input id="ncAmp" type="range" min="0.2" max="1.1" step="0.05" value="0.7"><b id="ncAmpV">40°</b></div>
+  <div class="control"><label>Cradle motion</label><button class="btn" id="ncPause" style="width:100%">Pause / Resume</button></div>
+  <div class="control"><label>Conservation</label><b style="color:#4ade80">p = mv & KE Conserved</b></div>`;
+ $("ncAmp").oninput = e => { objects.swingAmp = +e.target.value; $("ncAmpV").textContent = Math.round(+e.target.value * 180 / Math.PI) + "°"; };
+ $("ncPause").onclick = () => setRunning(!window.running);
+ $("physicsInfo").innerHTML = "<strong>Principle (Class 9):</strong> Demonstrates <strong>conservation of momentum (p = mv)</strong> and kinetic energy during elastic collisions between equal-mass spheres.";
+
+ w.animated.push(dt => {
+  if (window.running) objects.t += dt * 3.6;
+  const wave = Math.sin(objects.t);
+  balls.forEach((b, idx) => {
+   let ang = 0;
+   if (idx === 0 && wave < 0) ang = wave * objects.swingAmp;
+   if (idx === 4 && wave > 0) ang = wave * objects.swingAmp;
+   const px = b.restX + Math.sin(ang) * 2.7;
+   const py = 3.2 - Math.cos(ang) * 2.7;
+   b.mesh.position.set(px, py, 0);
+   updateCylinderBetween(b.str, [b.restX, 3.2, 0], [px, py, 0]);
+  });
+ });
+}
+
+// P8: Archimedes' Principle (Class 9)
+function buildArchimedes() {
+ const w = scenes.physics;
+ const beaker = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.7, 3.2, 32, 1, true), new THREE.MeshPhysicalMaterial({color: 0xe0f2fe, transparent: true, opacity: 0.3, side: THREE.DoubleSide}));
+ beaker.position.set(0, 1.0, 0); w.scene.add(beaker);
+
+ const fluid = new THREE.Mesh(new THREE.CylinderGeometry(1.64, 1.64, 2.2, 32), new THREE.MeshPhysicalMaterial({color: 0x0ea5e9, transparent: true, opacity: 0.58}));
+ fluid.position.set(0, 0.5, 0); w.scene.add(fluid);
+
+ const block = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 1.1), material(0xef4444, 0.3, 0.6));
+ block.position.set(0, 2.2, 0); block.castShadow = true; w.scene.add(block);
+ label(w.scene, "Metal Block (10 N)", [0, 3.1, 0], "#fca5a5");
+
+ objects.depth = 0.2; objects.fluidDens = 1.0;
+ $("physicsControls").innerHTML = `
+  <div class="control"><label>Immersion depth</label><input id="aDepth" type="range" min="0" max="1" step="0.05" value="0.2"><b id="aDepthV">20% Submerged</b></div>
+  <div class="control"><label>Fluid density (ρ)</label><input id="aDens" type="range" min="0.8" max="1.5" step="0.1" value="1.0"><b id="aDensV">1.0 g/cm³ (Water)</b></div>
+  <div class="control"><label>Forces</label><b id="aBuoy" style="color:#38bdf8">F_b = 1.0 N | W_app = 9.0 N</b></div>`;
+ const updateArch = () => {
+  const f = objects.depth;
+  $("aDepthV").textContent = Math.round(f * 100) + "% Submerged";
+  block.position.y = 2.15 - f * 1.45;
+  fluid.position.y = 0.5 + f * 0.28;
+  const fb = (f * 5 * objects.fluidDens).toFixed(1);
+  const wapp = Math.max(0, 10 - fb).toFixed(1);
+  $("aBuoy").textContent = `F_b = ${fb} N | W_app = ${wapp} N`;
+ };
+ $("aDepth").oninput = e => { objects.depth = +e.target.value; updateArch(); };
+ $("aDens").oninput = e => {
+  objects.fluidDens = +e.target.value;
+  $("aDensV").textContent = `${objects.fluidDens.toFixed(1)} g/cm³ (${objects.fluidDens > 1.1 ? "Brine" : "Water"})`;
+  updateArch();
+ };
+ $("physicsInfo").innerHTML = "<strong>Archimedes' Principle (Class 9):</strong> When a body is partially or wholly immersed in a fluid, it experiences an upward <strong>buoyant force</strong> equal to the weight of the fluid displaced by it.";
+ updateArch();
+}
+
+// P9: Ohm's Law Electric Circuit (Class 10)
+function buildCircuit() {
+ const w = scenes.physics;
+ const pcbTex = makePCBTexture();
+ const board = new THREE.Mesh(new THREE.BoxGeometry(8, 0.3, 6), material(0xffffff, 0.45, 0.15, {map: pcbTex}));
+ board.position.y = -0.35; board.receiveShadow = true; w.scene.add(board);
+
+ const bulb = sphere(w.scene, 0.65, 0xfff3b0, [0, 1.3, 0], 0.1, 0.1, {emissive: 0xffb703, emissiveIntensity: 1.5, transparent: true, opacity: 0.92});
+ const base = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.45, 0.4, 24), material(0x94a3b8, 0.25, 0.85));
+ base.position.set(0, 0.55, 0); w.scene.add(base);
+
+ const bat = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 1.5, 24), material(0x1e293b, 0.3, 0.5));
+ bat.rotation.z = Math.PI / 2; bat.position.set(-2.5, 0.25, 1.6); w.scene.add(bat);
+ label(w.scene, "DC Supply", [-2.5, 1.1, 1.6], "#93c5fd");
+
+ const wirePts = [
+  new THREE.Vector3(-3.2, 0.25, 1.6), new THREE.Vector3(-3.2, 0.25, -1.6),
+  new THREE.Vector3(0, 0.25, -1.6), new THREE.Vector3(0, 0.55, 0),
+  new THREE.Vector3(3.2, 0.25, -1.6), new THREE.Vector3(3.2, 0.25, 1.6),
+  new THREE.Vector3(-1.8, 0.25, 1.6)
+ ];
+ const wireCurve = new THREE.CatmullRomCurve3(wirePts);
+ w.scene.add(new THREE.Mesh(new THREE.TubeGeometry(wireCurve, 90, 0.055, 10, false), material(0xef4444, 0.3, 0.2)));
+
+ const electrons = [];
+ for (let i = 0; i < 16; i++) {
+  const eMesh = sphere(w.scene, 0.11, 0x38bdf8, [0, 0.25, 0], 0.2, 0.1, {emissive: 0x0ea5e9, emissiveIntensity: 1.2});
+  electrons.push({mesh: eMesh, u: i / 16});
+ }
+
+ objects.volt = 6; objects.res = 3;
+ $("physicsControls").innerHTML = `
+  <div class="control"><label>Voltage (V)</label><input id="cVolt" type="range" min="1" max="12" step="1" value="6"><b id="cVoltV">6.0 V</b></div>
+  <div class="control"><label>Resistance (R)</label><input id="cRes" type="range" min="1" max="10" step="0.5" value="3"><b id="cResV">3.0 Ω</b></div>
+  <div class="control"><label>Current (I = V/R)</label><b id="cCurr" style="color:#4ade80">2.00 A</b></div>`;
+ const updateCirc = () => {
+  const i = objects.volt / objects.res;
+  $("cCurr").textContent = i.toFixed(2) + " A";
+  bulb.material.emissiveIntensity = THREE.MathUtils.clamp(i * 0.85, 0.1, 4.5);
+ };
+ $("cVolt").oninput = e => { objects.volt = +e.target.value; $("cVoltV").textContent = (+e.target.value).toFixed(1) + " V"; updateCirc(); };
+ $("cRes").oninput = e => { objects.res = +e.target.value; $("cResV").textContent = (+e.target.value).toFixed(1) + " Ω"; updateCirc(); };
+ $("physicsInfo").innerHTML = "<strong>Ohm's Law (Class 10):</strong> Electric current through a conductor is directly proportional to potential difference: <strong>V = IR</strong> (<strong>I = V / R</strong>).";
+ updateCirc();
+
+ w.animated.push(dt => {
+  const speed = (objects.volt / objects.res) * 0.14;
+  electrons.forEach(el => {
+   if (window.running) el.u = (el.u + dt * speed) % 1;
+   el.mesh.position.copy(wireCurve.getPointAt(el.u));
+  });
+ });
+}
+
+// P10: Glass Prism Dispersion (Class 10)
+function buildPrismDispersion() {
+ const w = scenes.physics;
+ const prismGeo = new THREE.CylinderGeometry(1.3, 1.3, 2.6, 3);
+ const prism = new THREE.Mesh(prismGeo, new THREE.MeshPhysicalMaterial({color: 0xe0f2fe, transmission: 0.85, transparent: true, opacity: 0.78, roughness: 0.05, ior: 1.52}));
+ prism.rotation.x = Math.PI / 2; prism.position.set(0, 1.2, 0); prism.castShadow = true;
+ w.scene.add(prism);
+
+ const incLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-4.5, 1.2, 0), new THREE.Vector3(-0.75, 1.2, 0)]), new THREE.LineBasicMaterial({color: 0xffffff}));
+ w.scene.add(incLine);
+ label(w.scene, "White Light", [-3.3, 1.7, 0], "#ffffff");
+
+ const colors = [0xff0000, 0xff7f00, 0xffff00, 0x00ff00, 0x0088ff, 0x4b0082, 0x8b00ff];
+ const rays = colors.map((col, idx) => {
+  const spread = (idx - 3) * 0.14;
+  const pts = [new THREE.Vector3(0.75, 1.2, 0), new THREE.Vector3(4.6, 1.2 + spread * 3.5, 0)];
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({color: col}));
+  w.scene.add(line);
+  return {line, idx};
+ });
+
+ objects.disp = 1.0;
+ $("physicsControls").innerHTML = `
+  <div class="control"><label>Refractive dispersion</label><input id="prDisp" type="range" min="0.4" max="2.0" step="0.1" value="1.0"><b id="prDispV">1.0x (Crown Glass)</b></div>
+  <div class="control"><label>Spectrum order</label><b style="color:#facc15">ROYGBIV (Red bends least)</b></div>
+  <div class="control"><label>View</label><button class="btn" onclick="resetScene('physics')" style="width:100%">Reset Camera</button></div>`;
+ $("prDisp").oninput = e => {
+  objects.disp = +e.target.value;
+  $("prDispV").textContent = `${objects.disp.toFixed(1)}x (${objects.disp > 1.3 ? "Flint Glass" : "Crown Glass"})`;
+  rays.forEach(r => {
+   const spread = (r.idx - 3) * 0.14 * objects.disp;
+   r.line.geometry.setFromPoints([new THREE.Vector3(0.75, 1.2, 0), new THREE.Vector3(4.6, 1.2 + spread * 3.5, 0)]);
+  });
+ };
+ $("physicsInfo").innerHTML = "<strong>Dispersion (Class 10):</strong> Splitting of white light into its constituent seven colours (<strong>VIBGYOR</strong>) upon passing through a glass prism due to different wavelengths refracting at different angles.";
+}
+
+// P11: Convex & Concave Lenses (Class 10)
+function buildLenses() {
+ const w = scenes.physics;
+ const axisLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-5.2, 1.4, 0), new THREE.Vector3(5.2, 1.4, 0)]), new THREE.LineBasicMaterial({color: 0x475569}));
+ w.scene.add(axisLine);
+
+ const objArrow = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.55, 16), material(0xfacc15, 0.3, 0.1));
+ objArrow.position.set(-3.2, 2.2, 0); w.scene.add(objArrow);
+ const objStem = createCylinderBetween(w.scene, [-3.2, 1.4, 0], [-3.2, 2.2, 0], 0.04, material(0xfacc15));
+ const objLbl = label(w.scene, "Object", [-3.2, 2.85, 0], "#fde047");
+
+ const lensMat = new THREE.MeshPhysicalMaterial({color: 0x7dd3fc, transmission: 0.85, transparent: true, opacity: 0.7, roughness: 0.05, ior: 1.5});
+ const lensGroup = new THREE.Group();
+ lensGroup.position.set(0, 1.4, 0);
+ const convexMesh = new THREE.Mesh(new THREE.SphereGeometry(1.7, 32, 24), lensMat);
+ convexMesh.scale.set(0.28, 1.0, 0.35);
+ const concaveMesh = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.25, 32), lensMat);
+ concaveMesh.rotation.z = Math.PI / 2;
+ concaveMesh.visible = false;
+ lensGroup.add(convexMesh, concaveMesh);
+ w.scene.add(lensGroup);
+
+ const imgArrow = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.55, 16), material(0x4ade80, 0.3, 0.1));
+ w.scene.add(imgArrow);
+ const imgStem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1, 12), material(0x4ade80));
+ w.scene.add(imgStem);
+
+ const ray1 = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({color: 0xf472b6}));
+ const ray2 = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({color: 0x38bdf8}));
+ w.scene.add(ray1, ray2);
+
+ objects.lensType = "convex"; objects.focal = 1.6; objects.objDist = 3.2;
+ $("physicsControls").innerHTML = `
+  <div class="control"><label>Lens type</label><button class="btn" id="lTypeBtn" style="width:100%">Convex (Converging)</button></div>
+  <div class="control"><label>Focal length (f)</label><input id="lFocal" type="range" min="1.0" max="2.6" step="0.1" value="1.6"><b id="lFocalV">1.6 m</b></div>
+  <div class="control"><label>Object distance (|u|)</label><input id="lObjU" type="range" min="1.8" max="4.5" step="0.1" value="3.2"><b id="lObjUV">3.2 m</b></div>`;
+
+ const updateLens = () => {
+  const u = -objects.objDist;
+  objArrow.position.set(u, 2.2, 0);
+  objLbl.position.set(u, 2.85, 0);
+  updateCylinderBetween(objStem, [u, 1.4, 0], [u, 2.2, 0]);
+
+  const f = objects.lensType === "convex" ? objects.focal : -objects.focal;
+  const denom = u + f;
+  const v = Math.abs(denom) < 0.15 ? 4.5 : THREE.MathUtils.clamp((u * f) / denom, -4.5, 4.5);
+  const mag = THREE.MathUtils.clamp(v / u, -1.6, 1.4);
+  const imgH = 1.4 + mag * 0.8;
+
+  imgArrow.position.set(v, imgH, 0);
+  imgArrow.rotation.z = mag < 0 ? Math.PI : 0;
+  updateCylinderBetween(imgStem, [v, 1.4, 0], [v, imgH, 0]);
+
+  ray1.geometry.setFromPoints([new THREE.Vector3(u, 2.2, 0), new THREE.Vector3(0, 2.2, 0), new THREE.Vector3(v, imgH, 0)]);
+  ray2.geometry.setFromPoints([new THREE.Vector3(u, 2.2, 0), new THREE.Vector3(0, 1.4, 0), new THREE.Vector3(v, imgH, 0)]);
+ };
+
+ $("lTypeBtn").onclick = () => {
+  objects.lensType = objects.lensType === "convex" ? "concave" : "convex";
+  $("lTypeBtn").textContent = objects.lensType === "convex" ? "Convex (Converging)" : "Concave (Diverging)";
+  convexMesh.visible = objects.lensType === "convex";
+  concaveMesh.visible = objects.lensType === "concave";
+  updateLens();
+ };
+ $("lFocal").oninput = e => { objects.focal = +e.target.value; $("lFocalV").textContent = (+e.target.value).toFixed(1) + " m"; updateLens(); };
+ $("lObjU").oninput = e => { objects.objDist = +e.target.value; $("lObjUV").textContent = (+e.target.value).toFixed(1) + " m"; updateLens(); };
+ $("physicsInfo").innerHTML = "<strong>Lens Formula (Class 10):</strong> <strong>1/f = 1/v − 1/u</strong>. A <strong>convex lens</strong> converges parallel rays to a focus; a <strong>concave lens</strong> diverges rays.";
+ updateLens();
+}
+
+// P12: Solenoid & Electromagnet (Class 10)
+function buildSolenoid() {
+ const w = scenes.physics;
+ const core = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 4.4, 32), material(0x64748b, 0.35, 0.8, {map: makeBrushedMetalTexture()}));
+ core.rotation.z = Math.PI / 2; core.position.set(0, 1.2, 0); w.scene.add(core);
+
+ const coilGroup = new THREE.Group();
+ coilGroup.position.set(0, 1.2, 0);
+ const turns = 14;
+ for (let i = 0; i < turns; i++) {
+  const x = -1.8 + (i / (turns - 1)) * 3.6;
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.045, 12, 32), material(0xea580c, 0.25, 0.85));
+  ring.rotation.y = Math.PI / 2;
+  ring.position.x = x;
+  coilGroup.add(ring);
+ }
+ w.scene.add(coilGroup);
+ label(w.scene, "N Pole", [-2.4, 2.2, 0], "#f87171");
+ label(w.scene, "S Pole", [2.4, 2.2, 0], "#60a5fa");
+
+ [-0.35, 0, 0.35].forEach(yOff => {
+  const pts = [new THREE.Vector3(-4.2, 1.2 + yOff, 0), new THREE.Vector3(4.2, 1.2 + yOff, 0)];
+  w.scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({color: 0x38bdf8})));
+ });
+
+ objects.solCurr = 3.0; objects.solT = 0;
+ $("physicsControls").innerHTML = `
+  <div class="control"><label>Coil current (I)</label><input id="solI" type="range" min="0.5" max="6.0" step="0.5" value="3.0"><b id="solIV">3.0 A</b></div>
+  <div class="control"><label>Magnetic field</label><b style="color:#38bdf8">B = μ₀ · n · I (Uniform inside)</b></div>
+  <div class="control"><label>Current pulse</label><button class="btn" id="solPause" style="width:100%">Pause / Resume</button></div>`;
+ $("solI").oninput = e => { objects.solCurr = +e.target.value; $("solIV").textContent = (+e.target.value).toFixed(1) + " A"; };
+ $("solPause").onclick = () => setRunning(!window.running);
+ $("physicsInfo").innerHTML = "<strong>Solenoid & Electromagnet (Class 10):</strong> A coil of many circular turns of insulated copper wire wrapped closely on a soft iron core creates a strong uniform magnetic field inside (<strong>B ∝ nI</strong>).";
+
+ w.animated.push(dt => {
+  if (window.running) objects.solT += dt * objects.solCurr;
+  coilGroup.children.forEach((ring, idx) => {
+   const pulse = 1 + Math.sin(objects.solT * 4 - idx * 0.5) * 0.03 * (objects.solCurr / 3);
+   ring.scale.set(pulse, pulse, 1);
+  });
+ });
+}
+
+// ==========================================
+// 2. CHEMISTRY 3D LABORATORY (10 NCERT EXP)
+// ==========================================
+const chemCatalog = [
+ {id: "filtration", cls: "6", name: "Filtration & Sedimentation", sub: "NCERT Class 6 · Separation of Substances", cam: [5.5, 4.5, 8.2], build: buildFiltration},
+ {id: "ph_scale", cls: "7", name: "Acid-Base Neutralization & pH", sub: "NCERT Class 7 · Acids, Bases and Salts", cam: [0, 3.8, 9.5], build: buildPH},
+ {id: "rusting", cls: "8", name: "Rusting of Iron (3 Test Tubes)", sub: "NCERT Class 8 · Metals and Non-Metals", cam: [0, 3.2, 9.5], build: buildRusting},
+ {id: "flame_zones", cls: "8", name: "Candle Flame Zones", sub: "NCERT Class 8 · Combustion and Flame", cam: [3.2, 2.5, 6.8], build: buildFlameZones},
+ {id: "refining", cls: "8", name: "Fractional Distillation (Petroleum)", sub: "NCERT Class 8 · Coal and Petroleum", cam: [5.8, 4.2, 9.2], build: buildFractionalDistillation},
+ {id: "bohr", cls: "9", name: "Bohr Atomic Model (2, 8, 8)", sub: "NCERT Class 9 · Structure of the Atom", cam: [0, 3.5, 11.5], build: buildBohr},
+ {id: "states", cls: "9", name: "States of Matter & Temperature", sub: "NCERT Class 9 · Matter in Our Surroundings", cam: [0, 2.5, 10.5], build: buildStates},
+ {id: "electrolysis", cls: "10", name: "Electrolysis of Water (2H₂ + O₂)", sub: "NCERT Class 10 · Chemical Reactions", cam: [0, 3.5, 9.2], build: buildElectrolysis},
+ {id: "h2_pop", cls: "10", name: "Hydrogen Gas Pop Test", sub: "NCERT Class 10 · Acids, Bases and Salts", cam: [5.2, 4.0, 8.2], build: buildH2Pop},
+ {id: "allotropes", cls: "10", name: "Carbon Allotropes (Diamond/Graphite/C₆₀)", sub: "NCERT Class 10 · Carbon and its Compounds", cam: [0, 2.8, 9.5], build: buildAllotropes}
+];
+
+function renderChemUI() {
+ const filtered = chemCatalog.filter(x => classFilters.chemistry === "all" || x.cls === classFilters.chemistry);
+ if (!filtered.some(x => x.id === currentExp.chemistry) && filtered.length) {
+  currentExp.chemistry = filtered[0].id;
+ }
+ $("chemExpButtons").innerHTML = filtered.map(x =>
+  `<button class="btn ${currentExp.chemistry === x.id ? "selected" : ""}" data-exp="${x.id}"><span class="exp-badge">Cl ${x.cls}</span>${x.name}</button>`
+ ).join("");
+ $("chemExpButtons").onclick = e => {
+  const b = e.target.closest("[data-exp]");
+  if (!b) return;
+  currentExp.chemistry = b.dataset.exp;
+  renderChemUI();
+  loadChemExp(currentExp.chemistry);
+ };
+}
+
+function loadChemExp(id) {
+ const exp = chemCatalog.find(x => x.id === id) || chemCatalog[0];
+ currentExp.chemistry = exp.id;
+ clearWorld("chemistry");
+ setCamera("chemistry", exp.cam, [0, 1.1, 0]);
+ $("chemSceneName").textContent = exp.name;
+ $("chemSceneSub").textContent = exp.sub;
+ $("chemExtraCard").style.display = "none";
+ exp.build();
+ finishModel("chemistry");
+}
+
+function buildFiltration() {
+ const w = scenes.chemistry;
+ const cone = new THREE.Mesh(new THREE.ConeGeometry(1.6, 2.2, 32, 1, true), new THREE.MeshPhysicalMaterial({color: 0xffffff, transparent: true, opacity: 0.45, side: THREE.DoubleSide}));
+ cone.rotation.x = Math.PI; cone.position.set(0, 2.1, 0); w.scene.add(cone);
+ const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 1.2, 20), new THREE.MeshPhysicalMaterial({color: 0xffffff, transparent: true, opacity: 0.45}));
+ stem.position.set(0, 0.5, 0); w.scene.add(stem);
+ const beaker = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 2.2, 32, 1, true), new THREE.MeshPhysicalMaterial({color: 0xbae6fd, transparent: true, opacity: 0.35, side: THREE.DoubleSide}));
+ beaker.position.set(0, -1.0, 0); w.scene.add(beaker);
+ const filtrate = new THREE.Mesh(new THREE.CylinderGeometry(1.44, 1.44, 1.2, 32), new THREE.MeshPhysicalMaterial({color: 0x38bdf8, transparent: true, opacity: 0.55}));
+ filtrate.position.set(0, -1.45, 0); w.scene.add(filtrate);
+
+ for (let i = 0; i < 24; i++) {
+  const ang = Math.random() * Math.PI * 2;
+  const r = Math.random() * 1.1;
+  sphere(w.scene, 0.08, 0x92400e, [Math.cos(ang) * r, 1.55, Math.sin(ang) * r], 0.8, 0);
+ }
+ const drop = sphere(w.scene, 0.07, 0x38bdf8, [0, -0.1, 0], 0.1, 0);
+ label(w.scene, "Residue (Sand)", [0, 2.75, 0], "#fbbf24");
+ label(w.scene, "Clear Filtrate", [0, -1.45, 0], "#7dd3fc");
+
+ objects.flowRate = 1.0;
+ $("chemControls").innerHTML = `
+  <div class="control"><label>Filtration flow rate</label><input id="fRate" type="range" min="0.2" max="2.5" step="0.1" value="1.0"><b id="fRateV">1.0x</b></div>
+  <div class="control"><label>Separation method</label><b style="color:#4ade80">Filter Paper Pore Sieving</b></div>
+  <div class="control"><label>View</label><button class="btn" onclick="resetScene('chemistry')" style="width:100%">Reset Camera</button></div>`;
+ $("fRate").oninput = e => { objects.flowRate = +e.target.value; $("fRateV").textContent = (+e.target.value).toFixed(1) + "x"; };
+ $("chemInfo").innerHTML = "<strong>Filtration & Sedimentation (Class 6):</strong> Separates insoluble solid particles (<strong>residue</strong>) from a liquid (<strong>filtrate</strong>) using porous filter paper.";
+
+ w.animated.push(dt => {
+  if (!window.running) return;
+  drop.position.y -= dt * 1.6 * objects.flowRate;
+  if (drop.position.y < -1.0) drop.position.y = -0.1;
+ });
+}
+
+function buildPH() {
+ const w = scenes.chemistry;
+ const burette = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 2.2, 20, 1, true), new THREE.MeshPhysicalMaterial({color: 0xffffff, transparent: true, opacity: 0.4}));
+ burette.position.set(0, 3.1, 0); w.scene.add(burette);
+ const flask = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 2.0, 2.8, 32, 1, true), new THREE.MeshPhysicalMaterial({color: 0xe0f2fe, transparent: true, opacity: 0.32, side: THREE.DoubleSide}));
+ flask.position.set(0, 0.5, 0); w.scene.add(flask);
+ const liq = new THREE.Mesh(new THREE.CylinderGeometry(1.65, 1.94, 1.7, 32), material(0x22c55e, 0.15, 0.1, {transparent: true, opacity: 0.78}));
+ liq.position.set(0, -0.05, 0); w.scene.add(liq);
+
+ objects.ph = 7.0;
+ $("chemControls").innerHTML = `
+  <div class="control"><label>pH Scale (0–14)</label><input id="phSlider" type="range" min="0" max="14" step="0.5" value="7"><b id="phVal">pH 7.0 (Neutral - Green)</b></div>
+  <div class="control"><label>Reaction</label><b style="color:#38bdf8">HCl + NaOH → NaCl + H₂O</b></div>
+  <div class="control"><label>Indicator</label><span class="muted" style="display:block;margin-top:6px">Red (Acid) → Green (7) → Purple (Base)</span></div>`;
+ $("phSlider").oninput = e => {
+  const v = +e.target.value; objects.ph = v;
+  let desc = "Neutral - Green", col = 0x22c55e;
+  if (v < 6.5) { desc = "Acidic - Red"; col = 0xef4444; }
+  else if (v > 7.5) { desc = "Basic - Purple"; col = 0x9333ea; }
+  $("phVal").textContent = `pH ${v.toFixed(1)} (${desc})`;
+  liq.material.color.setHex(col);
+ };
+ $("chemInfo").innerHTML = "<strong>Neutralization & pH (Class 7):</strong> Acids have <strong>pH &lt; 7</strong> (red), neutral solutions have <strong>pH = 7</strong> (green), and bases have <strong>pH &gt; 7</strong> (purple).";
+}
+
+function buildRusting() {
+ const w = scenes.chemistry;
+ const configs = [
+  {x: -2.4, title: "Air + Water", rusts: true, waterCol: 0x38bdf8, hasOil: false},
+  {x: 0.0, title: "Boiled Water + Oil", rusts: false, waterCol: 0x0284c7, hasOil: true},
+  {x: 2.4, title: "Dry Air (CaCl₂)", rusts: false, waterCol: null, hasOil: false}
+ ];
+ const nails = [];
+ configs.forEach(c => {
+  const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 3.2, 24, 1, true), new THREE.MeshPhysicalMaterial({color: 0xe0f2fe, transparent: true, opacity: 0.32, side: THREE.DoubleSide}));
+  tube.position.set(c.x, 1.0, 0); w.scene.add(tube);
+  if (c.waterCol) {
+   const wat = new THREE.Mesh(new THREE.CylinderGeometry(0.51, 0.51, 1.5, 24), material(c.waterCol, 0.15, 0, {transparent: true, opacity: 0.55}));
+   wat.position.set(c.x, 0.18, 0); w.scene.add(wat);
+  }
+  if (c.hasOil) {
+   const oil = new THREE.Mesh(new THREE.CylinderGeometry(0.51, 0.51, 0.25, 24), material(0xfacc15, 0.2, 0, {transparent: true, opacity: 0.8}));
+   oil.position.set(c.x, 1.05, 0); w.scene.add(oil);
+  }
+  const nail = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 2.2, 18), material(0x94a3b8, 0.25, 0.85));
+  nail.position.set(c.x, 0.65, 0); w.scene.add(nail);
+  nails.push({mesh: nail, rusts: c.rusts});
+  label(w.scene, c.title, [c.x, 2.9, 0], c.rusts ? "#fca5a5" : "#86efac");
+ });
+
+ $("chemControls").innerHTML = `
+  <div class="control"><label>Exposure Days (0–14)</label><input id="rDays" type="range" min="0" max="14" step="1" value="7"><b id="rDaysV">Day 7 (Tube A rusts)</b></div>
+  <div class="control"><label>Conditions required</label><b style="color:#fb923c">Both O₂ and H₂O</b></div>
+  <div class="control"><label>Formula</label><span class="muted" style="display:block;margin-top:6px">4Fe + 3O₂ + xH₂O → 2Fe₂O₃·xH₂O</span></div>`;
+ const updateRust = d => {
+  const f = d / 14;
+  $("rDaysV").textContent = `Day ${d} (${d > 2 ? "Tube A rusted" : "Clean"})`;
+  nails.forEach(n => {
+   if (n.rusts) {
+    n.mesh.material.color.lerpColors(new THREE.Color(0x94a3b8), new THREE.Color(0xb45309), f);
+    n.mesh.material.metalness = 0.85 * (1 - f * 0.75);
+   }
+  });
+ };
+ $("rDays").oninput = e => updateRust(+e.target.value);
+ $("chemInfo").innerHTML = "<strong>Rusting of Iron (Class 8):</strong> Only Tube A (exposed to both air and water) rusts. Boiled water sealed with oil prevents oxygen entry, and anhydrous CaCl₂ absorbs moisture.";
+ updateRust(7);
+}
+
+// C4: Realistic Candle Flame Zones (Class 8)
+function buildFlameZones() {
+ const w = scenes.chemistry;
+ const table = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.4, 0.22, 40), material(0x16243b, 0.55, 0.2));
+ table.position.set(0, -0.35, 0); table.receiveShadow = true; w.scene.add(table);
+
+ const candleObj = createWaxCandle(w.scene, {
+  radius: 0.52,
+  height: 1.95,
+  waxColor: 0xfef3c7,
+  position: [0, -0.24, 0],
+  flameScale: 1.28,
+  withLight: true
+ });
+
+ const flameBaseY = candleObj.topY - 0.02;
+ const outerLbl = label(w.scene, "Outer Blue/Orange Mantle (~1400°C)", [2.55, flameBaseY + 1.15, 0], "#7dd3fc");
+ const midLbl = label(w.scene, "Middle Luminous Zone (Yellow)", [2.55, flameBaseY + 0.58, 0], "#fde047");
+ const darkLbl = label(w.scene, "Innermost Dark Zone (Unburnt Wax)", [-2.55, flameBaseY + 0.25, 0], "#cbd5e1");
+
+ objects.breeze = 0.6;
+ $("chemControls").innerHTML = `
+  <div class="control"><label>Air current / Draft</label><input id="flDraft" type="range" min="0.1" max="2.0" step="0.1" value="0.6"><b id="flDraftV">Gentle Draft (0.6x)</b></div>
+  <div class="control"><label>Hottest zone</label><b style="color:#38bdf8">Outer Non-Luminous Zone</b></div>
+  <div class="control"><label>Flame motion</label><button class="btn" id="flPause" style="width:100%">Pause / Resume</button></div>`;
+ $("flDraft").oninput = e => {
+  objects.breeze = +e.target.value;
+  $("flDraftV").textContent = `${objects.breeze > 1.2 ? "Strong Draft" : objects.breeze < 0.4 ? "Still Air" : "Gentle Draft"} (${objects.breeze.toFixed(1)}x)`;
+ };
+ $("flPause").onclick = () => setRunning(!window.running);
+
+ $("chemInfo").innerHTML = "<strong>Candle Flame Zones (Class 8):</strong> Complete combustion occurs in the blue/outer mantle (<strong>hottest zone</strong>); partial combustion in the yellow middle zone emits bright golden light and soot; the dark inner core contains unburnt wax vapour.";
+
+ $("chemExtraCard").style.display = "block";
+ $("chemExtraTitle").textContent = "NCERT Combustion Zone Inspector";
+ const zones = {
+  outer: "<strong>Outer Zone (Non-Luminous / Blue Base & Mantle):</strong> Sufficient oxygen allows complete combustion of wax vapours. It is the <strong>hottest part</strong> of the flame (~1400 °C) and leaves no soot.",
+  middle: "<strong>Middle Zone (Luminous Yellow):</strong> Limited oxygen causes partial combustion; hot carbon particles glow bright yellow-amber, giving light and moderate heat.",
+  inner: "<strong>Innermost Zone (Dark Zone):</strong> Surrounds the wick directly above the melted wax pool; contains unburnt wax vapours and has the <strong>lowest temperature</strong>."
+ };
+ $("chemExtraButtons").innerHTML = `<button class="btn selected" data-z="outer">Outer Zone</button><button class="btn" data-z="middle">Middle Zone</button><button class="btn" data-z="inner">Innermost Zone</button>`;
+ $("chemExtraInfo").innerHTML = zones.outer;
+ $("chemExtraButtons").onclick = e => {
+  const b = e.target.closest("[data-z]");
+  if (!b) return;
+  $("chemExtraButtons").querySelectorAll("button").forEach(btn => btn.classList.toggle("selected", btn === b));
+  $("chemExtraInfo").innerHTML = zones[b.dataset.z];
+  outerLbl.material.opacity = b.dataset.z === "outer" ? 1.0 : 0.65;
+  midLbl.material.opacity = b.dataset.z === "middle" ? 1.0 : 0.65;
+  darkLbl.material.opacity = b.dataset.z === "inner" ? 1.0 : 0.65;
+ };
+
+ w.animated.push((dt, elapsed) => {
+  candleObj.flame.update(elapsed, dt, objects.breeze);
+ });
+}
+
+function buildFractionalDistillation() {
+ const w = scenes.chemistry;
+ const col = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.15, 4.4, 32, 1, true), new THREE.MeshPhysicalMaterial({color: 0xe2e8f0, transparent: true, opacity: 0.35, side: THREE.DoubleSide}));
+ col.position.set(0, 1.3, 0); w.scene.add(col);
+
+ const trays = [
+  {y: 3.1, name: "Petroleum Gas (<40°C)", col: 0x38bdf8},
+  {y: 2.2, name: "Petrol / Gasoline (~70°C)", col: 0x4ade80},
+  {y: 1.3, name: "Kerosene (~180°C)", col: 0xfacc15},
+  {y: 0.4, name: "Diesel (~260°C)", col: 0xf97316},
+  {y: -0.5, name: "Bitumen Residue (>350°C)", col: 0x475569}
+ ];
+ trays.forEach(t => {
+  const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.08, 24), material(t.col, 0.3, 0.4, {transparent: true, opacity: 0.8}));
+  plate.position.set(0, t.y, 0); w.scene.add(plate);
+  label(w.scene, t.name, [2.35, t.y, 0], "#e2e8f0");
+ });
+
+ const vapors = [];
+ for (let i = 0; i < 20; i++) {
+  const v = sphere(w.scene, 0.07, 0xfbbf24, [(Math.random() - 0.5) * 1.2, -0.6 + Math.random() * 3.6, (Math.random() - 0.5) * 1.2], 0.2, 0);
+  vapors.push(v);
+ }
+
+ $("chemControls").innerHTML = `
+  <div class="control"><label>Temperature gradient</label><b style="color:#f97316">400°C (Bottom) → 40°C (Top)</b></div>
+  <div class="control"><label>Principle</label><b style="color:#38bdf8">Different Boiling Points</b></div>
+  <div class="control"><label>Vapors</label><button class="btn" onclick="setRunning(!window.running)" style="width:100%">Pause / Resume</button></div>`;
+ $("chemInfo").innerHTML = "<strong>Fractional Distillation of Petroleum (Class 8):</strong> Crude oil is heated at the base of a fractionating tower; fractions with lower boiling points rise higher before condensing.";
+
+ w.animated.push(dt => {
+  if (!window.running) return;
+  vapors.forEach(v => {
+   v.position.y += dt * 1.1;
+   if (v.position.y > 3.2) v.position.y = -0.6;
+  });
+ });
+}
+
+function buildBohr() {
+ const w = scenes.chemistry;
+ const elements = {
+  H: {z: 1, name: "Hydrogen (Z=1)", shells: [1]},
+  He: {z: 2, name: "Helium (Z=2)", shells: [2]},
+  C: {z: 6, name: "Carbon (Z=6)", shells: [2, 4]},
+  O: {z: 8, name: "Oxygen (Z=8)", shells: [2, 6]},
+  Na: {z: 11, name: "Sodium (Z=11)", shells: [2, 8, 1]},
+  Cl: {z: 17, name: "Chlorine (Z=17)", shells: [2, 8, 7]}
+ };
+ let activeEl = "Na";
+ const atomGroup = new THREE.Group();
+ atomGroup.position.set(0, 1.4, 0);
+ w.scene.add(atomGroup);
+ let electrons = [];
+
+ const buildAtomMeshes = sym => {
+  while (atomGroup.children.length) {
+   const c = atomGroup.children[0];
+   atomGroup.remove(c);
+   c.geometry?.dispose?.();
+   c.material?.dispose?.();
+  }
+  electrons = [];
+  const el = elements[sym];
+  sphere(atomGroup, 0.55, 0xef4444, [0, 0, 0], 0.3, 0.2, {emissive: 0xdc2626, emissiveIntensity: 0.6});
+  el.shells.forEach((count, idx) => {
+   const r = 1.45 + idx * 1.05;
+   const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.02, 12, 64), material(0x475569));
+   ring.rotation.x = Math.PI / 2;
+   atomGroup.add(ring);
+   for (let k = 0; k < count; k++) {
+    const eMesh = sphere(atomGroup, 0.12, 0x38bdf8, [r, 0, 0], 0.2, 0.1, {emissive: 0x0ea5e9, emissiveIntensity: 1.2});
+    electrons.push({mesh: eMesh, r, angle: (k / count) * Math.PI * 2, speed: (3.2 - idx * 0.65)});
+   }
+  });
+  $("bohrCfg").textContent = `${el.name} · Config: (${el.shells.join(", ")})`;
+ };
+
+ $("chemControls").innerHTML = `
+  <div class="control"><label>Select Element</label>
+   <div style="display:flex;gap:5px;flex-wrap:wrap" id="elBtns">
+    ${Object.keys(elements).map(k => `<button class="btn ${k === activeEl ? "selected" : ""}" data-el="${k}" style="padding:6px 10px">${k}</button>`).join("")}
+   </div>
+  </div>
+  <div class="control"><label>Electronic configuration</label><b id="bohrCfg" style="color:#38bdf8">Sodium (Z=11) · (2, 8, 1)</b></div>
+  <div class="control"><label>Shell rule</label><b style="color:#4ade80">Max electrons = 2n²</b></div>`;
+ $("elBtns").onclick = e => {
+  const b = e.target.closest("[data-el]");
+  if (!b) return;
+  activeEl = b.dataset.el;
+  $("elBtns").querySelectorAll("button").forEach(btn => btn.classList.toggle("selected", btn === b));
+  buildAtomMeshes(activeEl);
+ };
+ $("chemInfo").innerHTML = "<strong>Bohr Atomic Model (Class 9):</strong> Electrons revolve around the nucleus in discrete energy shells (<strong>K, L, M, N</strong>) with maximum capacity <strong>2n²</strong>.";
+ buildAtomMeshes(activeEl);
+
+ w.animated.push(dt => {
+  if (!window.running) return;
+  electrons.forEach(el => {
+   el.angle += dt * el.speed;
+   el.mesh.position.set(Math.cos(el.angle) * el.r, 0, Math.sin(el.angle) * el.r);
+  });
+ });
+}
+
+function buildStates() {
+ const w = scenes.chemistry;
+ const box = new THREE.Mesh(new THREE.BoxGeometry(3.6, 3.6, 3.6), new THREE.MeshPhysicalMaterial({color: 0xe2e8f0, transparent: true, opacity: 0.22}));
+ box.position.set(0, 1.4, 0); w.scene.add(box);
+
+ const particles = [];
+ for (let i = 0; i < 36; i++) {
+  const p = sphere(w.scene, 0.14, 0x38bdf8, [(Math.random() - 0.5) * 2.4, 0.4 + Math.random() * 2, (Math.random() - 0.5) * 2.4], 0.25, 0.1);
+  particles.push({mesh: p, phase: Math.random() * Math.PI * 2});
+ }
+
+ objects.tempK = 350;
+ $("chemControls").innerHTML = `
+  <div class="control"><label>Temperature (K)</label><input id="stTemp" type="range" min="100" max="500" step="10" value="350"><b id="stTempV">350 K (Liquid)</b></div>
+  <div class="control"><label>Interparticle force</label><b id="stForce" style="color:#38bdf8">Moderate (Liquid)</b></div>
+  <div class="control"><label>Motion</label><button class="btn" onclick="setRunning(!window.running)" style="width:100%">Pause / Resume</button></div>`;
+ const updateTempLabel = t => {
+  const st = t < 273 ? "Solid (Ice Lattice)" : t < 373 ? "Liquid (Water)" : "Gas (Steam High KE)";
+  const fo = t < 273 ? "Strongest (Fixed positions)" : t < 373 ? "Moderate (Fluid flow)" : "Weakest (Random collisions)";
+  $("stTempV").textContent = `${t} K (${st})`;
+  $("stForce").textContent = fo;
+ };
+ $("stTemp").oninput = e => { objects.tempK = +e.target.value; updateTempLabel(objects.tempK); };
+ $("chemInfo").innerHTML = "<strong>States of Matter (Class 9):</strong> Increasing temperature increases kinetic energy of particles, overcoming intermolecular attraction from <strong>solid (&lt;273 K) → liquid → gas (&gt;373 K)</strong>.";
+ updateTempLabel(350);
+
+ w.animated.push(dt => {
+  if (!window.running) return;
+  const state = objects.tempK < 273 ? "solid" : objects.tempK < 373 ? "liquid" : "gas";
+  particles.forEach((item, idx) => {
+   item.phase += dt * (state === "gas" ? 7 : state === "liquid" ? 3 : 1.5);
+   const amp = state === "solid" ? 0.05 : state === "liquid" ? 0.35 : 1.25;
+   const gx = ((idx % 6) - 2.5) * (state === "solid" ? 0.35 : 0.52);
+   const gy = 0.5 + Math.floor(idx / 6) * (state === "solid" ? 0.35 : 0.48);
+   const gz = Math.sin(idx) * (state === "solid" ? 0.35 : 0.65);
+   item.mesh.position.set(
+    THREE.MathUtils.clamp(gx + Math.sin(item.phase) * amp, -1.5, 1.5),
+    THREE.MathUtils.clamp(gy + Math.cos(item.phase * 1.1) * amp, -0.2, 3.0),
+    THREE.MathUtils.clamp(gz + Math.sin(item.phase * 0.9) * amp, -1.5, 1.5)
+   );
+  });
+ });
+}
+
+function buildElectrolysis() {
+ const w = scenes.chemistry;
+ const tank = new THREE.Mesh(new THREE.BoxGeometry(4.4, 3.0, 2.2), new THREE.MeshPhysicalMaterial({color: 0xe0f2fe, transparent: true, opacity: 0.28}));
+ tank.position.set(0, 0.8, 0); w.scene.add(tank);
+ const h2Tube = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 2.2, 24), new THREE.MeshPhysicalMaterial({color: 0x38bdf8, transparent: true, opacity: 0.45}));
+ h2Tube.position.set(-1.1, 1.0, 0); w.scene.add(h2Tube);
+ const o2Tube = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 1.3, 24), new THREE.MeshPhysicalMaterial({color: 0xf97316, transparent: true, opacity: 0.45}));
+ o2Tube.position.set(1.1, 0.55, 0); w.scene.add(o2Tube);
+ label(w.scene, "H₂ Cathode (2 vol)", [-1.1, 2.4, 0], "#38bdf8");
+ label(w.scene, "O₂ Anode (1 vol)", [1.1, 1.5, 0], "#fb923c");
+
+ const bubbles = [];
+ for (let i = 0; i < 24; i++) {
+  const isH2 = i < 16;
+  const b = sphere(w.scene, 0.06, isH2 ? 0x7dd3fc : 0xfdba74, [(isH2 ? -1.1 : 1.1) + (Math.random() - 0.5) * 0.4, -0.5 + Math.random() * 2, (Math.random() - 0.5) * 0.4], 0.1, 0);
+  bubbles.push({b, isH2});
+ }
+
+ objects.elVolt = 6;
+ $("chemControls").innerHTML = `
+  <div class="control"><label>DC Voltage</label><input id="elV" type="range" min="2" max="12" step="1" value="6"><b id="elVV">6 V (2 H₂ : 1 O₂)</b></div>
+  <div class="control"><label>Balanced equation</label><b style="color:#4ade80">2H₂O(l) → 2H₂(g) + O₂(g)</b></div>
+  <div class="control"><label>Electrolysis</label><button class="btn" onclick="setRunning(!window.running)" style="width:100%">Pause / Resume</button></div>`;
+ $("elV").oninput = e => { objects.elVolt = +e.target.value; $("elVV").textContent = `${objects.elVolt} V (2 H₂ : 1 O₂)`; };
+ $("chemInfo").innerHTML = "<strong>Electrolysis of Water (Class 10):</strong> Passing electricity through acidulated water decomposes it into <strong>Hydrogen at cathode</strong> (double volume) and <strong>Oxygen at anode</strong>.";
+
+ w.animated.push(dt => {
+  if (!window.running) return;
+  const mult = objects.elVolt / 6;
+  bubbles.forEach(item => {
+   item.b.position.y += dt * (item.isH2 ? 1.4 : 0.9) * mult;
+   if (item.b.position.y > (item.isH2 ? 2.0 : 1.1)) item.b.position.y = -0.5;
+  });
+ });
+}
+
+function buildH2Pop() {
+ const w = scenes.chemistry;
+ const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 3.2, 28, 1, true), new THREE.MeshPhysicalMaterial({color: 0xe0f2fe, transparent: true, opacity: 0.35, side: THREE.DoubleSide}));
+ tube.position.set(0, 1.0, 0); w.scene.add(tube);
+ const acid = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 1.5, 28), material(0xfde047, 0.2, 0, {transparent: true, opacity: 0.6}));
+ acid.position.set(0, 0.15, 0); w.scene.add(acid);
+ sphere(w.scene, 0.22, 0x94a3b8, [0, -0.35, 0], 0.3, 0.85);
+ label(w.scene, "Zn + dil. H₂SO₄ → ZnSO₄ + H₂↑", [0, 3.0, 0], "#4ade80");
+
+ const popFlash = sphere(w.scene, 0.45, 0xfacc15, [0, 2.55, 0], 0.1, 0, {emissive: 0xff6b00, emissiveIntensity: 3.0, transparent: true, opacity: 0});
+ const bubbles = [];
+ for (let i = 0; i < 18; i++) {
+  const b = sphere(w.scene, 0.05, 0xffffff, [(Math.random() - 0.5) * 0.6, -0.2 + Math.random() * 1.5, (Math.random() - 0.5) * 0.6], 0.1, 0);
+  bubbles.push(b);
+ }
+
+ let flashTimer = 0;
+ $("chemControls").innerHTML = `
+  <div class="control"><label>Reaction</label><b style="color:#4ade80">Zn + H₂SO₄ → ZnSO₄ + H₂</b></div>
+  <div class="control"><label>Burning splint test</label><button class="btn primary" id="popBtn" style="width:100%">🔥 Ignite H₂ (Pop Test)</button></div>
+  <div class="control"><label>Test result</label><b id="popStatus" style="color:#facc15">Ready to test gas</b></div>`;
+ $("popBtn").onclick = () => {
+  flashTimer = 0.6;
+  $("popStatus").textContent = "💥 POP! Hydrogen confirmed!";
+ };
+ $("chemInfo").innerHTML = "<strong>Hydrogen Gas Pop Test (Class 10):</strong> Active metals displace <strong>hydrogen gas (H₂)</strong> from dilute acids. Bringing a burning splint near the mouth ignites H₂ with a characteristic <strong>pop sound</strong>.";
+
+ w.animated.push(dt => {
+  if (flashTimer > 0) {
+   flashTimer = Math.max(0, flashTimer - dt);
+   popFlash.material.opacity = flashTimer * 1.6;
+   popFlash.scale.setScalar(1 + (0.6 - flashTimer) * 2.5);
+  } else {
+   popFlash.material.opacity = 0;
+  }
+  if (!window.running) return;
+  bubbles.forEach(b => {
+   b.position.y += dt * 1.3;
+   if (b.position.y > 2.4) b.position.y = -0.2;
+  });
+ });
+}
+
+function buildAllotropes() {
+ const w = scenes.chemistry;
+ const group = new THREE.Group();
+ group.position.set(0, 1.3, 0);
+ w.scene.add(group);
+ label(w.scene, "Carbon Allotropic Crystalline Lattice", [0, 2.9, 0], "#7dd3fc");
+
+ const renderAllotrope = type => {
+  while (group.children.length) {
+   const c = group.children[0];
+   group.remove(c);
+   c.geometry?.dispose?.();
+   c.material?.dispose?.();
+  }
+  if (type === "diamond") {
+   const pts = [[0, 0, 0], [1.2, 0.9, 0.7], [-1.2, 0.9, 0.7], [0, -1.1, 1.0], [0, 0.3, -1.3]];
+   pts.forEach(p => sphere(group, 0.22, 0x38bdf8, p, 0.1, 0.2));
+   pts.slice(1).forEach(p => createCylinderBetween(group, [0, 0, 0], p, 0.055, material(0x94a3b8, 0.3, 0.7)));
+  } else if (type === "graphite") {
+   [-0.75, 0.75].forEach(y => {
+    const ringPts = [];
+    for (let i = 0; i < 6; i++) {
+     const a = (i / 6) * Math.PI * 2;
+     ringPts.push([Math.cos(a) * 1.35, y, Math.sin(a) * 1.35]);
+    }
+    ringPts.forEach((p, i) => {
+     sphere(group, 0.16, 0xa855f7, p, 0.3, 0.3);
+     createCylinderBetween(group, p, ringPts[(i + 1) % 6], 0.04, material(0xcbd5e1));
+    });
+   });
+  } else {
+   const ico = new THREE.IcosahedronGeometry(1.45, 1);
+   const wire = new THREE.LineSegments(new THREE.EdgesGeometry(ico), new THREE.LineBasicMaterial({color: 0x4ade80}));
+   group.add(wire);
+   const pos = ico.attributes.position;
+   const seen = new Set();
+   for (let i = 0; i < pos.count; i++) {
+    const k = `${pos.getX(i).toFixed(2)},${pos.getY(i).toFixed(2)},${pos.getZ(i).toFixed(2)}`;
+    if (!seen.has(k)) {
+     seen.add(k);
+     sphere(group, 0.09, 0x4ade80, [pos.getX(i), pos.getY(i), pos.getZ(i)], 0.2, 0.2);
+    }
+   }
+  }
+ };
+
+ $("chemControls").innerHTML = `
+  <div class="control"><label>Allotrope structure</label>
+   <div style="display:flex;gap:6px;flex-wrap:wrap" id="alloBtns">
+    <button class="btn selected" data-a="diamond">Diamond</button>
+    <button class="btn" data-a="graphite">Graphite</button>
+    <button class="btn" data-a="c60">Fullerene C₆₀</button>
+   </div>
+  </div>
+  <div class="control"><label>Bonding</label><b id="alloBond" style="color:#38bdf8">4 Covalent Bonds / C (Rigid)</b></div>
+  <div class="control"><label>Rotation</label><button class="btn" onclick="setRunning(!window.running)" style="width:100%">Pause / Resume</button></div>`;
+ $("alloBtns").onclick = e => {
+  const b = e.target.closest("[data-a]");
+  if (!b) return;
+  $("alloBtns").querySelectorAll("button").forEach(btn => btn.classList.toggle("selected", btn === b));
+  const a = b.dataset.a;
+  renderAllotrope(a);
+  $("alloBond").textContent = a === "diamond" ? "4 Covalent Bonds / C (Rigid)" : a === "graphite" ? "3 Bonds / C + Free e⁻ (Conductor)" : "60 Carbons (Soccer-ball cage)";
+ };
+ $("chemInfo").innerHTML = "<strong>Carbon Allotropes (Class 10):</strong> <strong>Diamond</strong> forms a rigid 3D tetrahedral network; <strong>graphite</strong> forms slippery hexagonal layers that conduct electricity; <strong>C₆₀</strong> forms a hollow geodesic sphere.";
+ renderAllotrope("diamond");
+
+ w.animated.push(dt => {
+  if (window.running) { group.rotation.y += dt * 0.8; group.rotation.x += dt * 0.35; }
+ });
+}
+
+// ==========================================
+// 3. BIOLOGY 3D LABORATORY (11 NCERT EXP)
+// ==========================================
+const bioCatalog = [
+ {id: "flower", cls: "6", name: "Dissection of a Flower", sub: "NCERT Class 6 · Getting to Know Plants", cam: [0, 4.5, 9.0], build: buildFlower},
+ {id: "joints", cls: "6", name: "Human Skeletal Joints", sub: "NCERT Class 6 · Body Movements", cam: [4.8, 3.8, 7.5], build: buildJoints},
+ {id: "stomata", cls: "7", name: "Stomata & Guard Cells", sub: "NCERT Class 7 · Nutrition in Plants", cam: [0, 3.5, 8.2], build: buildStomata},
+ {id: "digestion", cls: "7", name: "Human Digestive System", sub: "NCERT Class 7 · Nutrition in Animals", cam: [0, 3.2, 9.5], build: buildDigestion},
+ {id: "cell", cls: "8", name: "Plant vs Animal Cell", sub: "NCERT Class 8 · Cell – Structure and Functions", cam: [0, 4.2, 9.5], build: buildCell},
+ {id: "amoeba", cls: "8", name: "Binary Fission in Amoeba", sub: "NCERT Class 8 · Reproduction in Animals", cam: [0, 3.0, 9.2], build: buildAmoeba},
+ {id: "neuron", cls: "9", name: "Structure of a Neuron", sub: "NCERT Class 9 · Tissues", cam: [0, 2.5, 11.2], build: buildNeuron},
+ {id: "vascular", cls: "9", name: "Xylem & Phloem Transport", sub: "NCERT Class 9 · Tissues (Plant)", cam: [0, 3.2, 8.8], build: buildVascular},
+ {id: "heart", cls: "10", name: "Human Heart & Double Circulation", sub: "NCERT Class 10 · Life Processes", cam: [0, 2.8, 8.8], build: buildHeart},
+ {id: "nephron", cls: "10", name: "Structure of a Nephron", sub: "NCERT Class 10 · Excretion", cam: [0, 3.0, 9.5], build: buildNephron},
+ {id: "dna", cls: "10", name: "DNA Double Helix Structure", sub: "NCERT Class 10 · Heredity and Evolution", cam: [0, 3.5, 9.8], build: buildDNA}
+];
+
+function renderBioUI() {
+ const filtered = bioCatalog.filter(x => classFilters.biology === "all" || x.cls === classFilters.biology);
+ if (!filtered.some(x => x.id === currentExp.biology) && filtered.length) {
+  currentExp.biology = filtered[0].id;
+ }
+ $("bioExpButtons").innerHTML = filtered.map(x =>
+  `<button class="btn ${currentExp.biology === x.id ? "selected" : ""}" data-exp="${x.id}"><span class="exp-badge">Cl ${x.cls}</span>${x.name}</button>`
+ ).join("");
+ $("bioExpButtons").onclick = e => {
+  const b = e.target.closest("[data-exp]");
+  if (!b) return;
+  currentExp.biology = b.dataset.exp;
+  renderBioUI();
+  loadBioExp(currentExp.biology);
+ };
+}
+
+function loadBioExp(id) {
+ const exp = bioCatalog.find(x => x.id === id) || bioCatalog[0];
+ currentExp.biology = exp.id;
+ clearWorld("biology");
+ setCamera("biology", exp.cam, [0, 1.0, 0]);
+ $("bioSceneName").textContent = exp.name;
+ $("bioSceneSub").textContent = exp.sub;
+ $("bioExtraCard").style.display = "none";
+ exp.build();
+ finishModel("biology");
+}
+
+function buildFlower() {
+ const w = scenes.biology;
+ const g = new THREE.Group(); g.position.set(0, 1.0, 0);
+ sphere(g, 0.45, 0x84cc16, [0, -0.6, 0], 0.5, 0);
+ const petals = [];
+ for (let i = 0; i < 6; i++) {
+  const a = (i / 6) * Math.PI * 2;
+  const petal = new THREE.Mesh(new THREE.SphereGeometry(0.75, 24, 16), material(0xf43f5e, 0.35, 0));
+  petal.scale.set(1.2, 0.25, 0.75);
+  petal.position.set(Math.cos(a) * 1.15, 0, Math.sin(a) * 1.15);
+  petal.rotation.y = -a; petal.rotation.z = -0.35;
+  g.add(petal);
+  petals.push({mesh: petal, a});
+ }
+ for (let i = 0; i < 5; i++) {
+  const a = (i / 5) * Math.PI * 2;
+  createCylinderBetween(g, [Math.cos(a) * 0.25, 0, Math.sin(a) * 0.25], [Math.cos(a) * 0.55, 0.85, Math.sin(a) * 0.55], 0.03, material(0xfef08a));
+  sphere(g, 0.09, 0xf97316, [Math.cos(a) * 0.55, 0.88, Math.sin(a) * 0.55], 0.3, 0);
+ }
+ sphere(g, 0.35, 0xfacc15, [0, 0.25, 0], 0.4, 0);
+ w.scene.add(g);
+ label(w.scene, "Petals (Corolla)", [1.8, 1.4, 0], "#fda4af");
+ label(w.scene, "Pistil & Stamens", [0, 2.2, 0], "#fde047");
+
+ $("bioControls").innerHTML = `
+  <div class="control"><label>Dissect / Bloom Spread</label><input id="flSpread" type="range" min="0.8" max="1.8" step="0.05" value="1.15"><b id="flSpreadV">Normal Bloom</b></div>
+  <div class="control"><label>Reproductive organs</label><b style="color:#facc15">Stamen (♂) & Pistil (♀)</b></div>
+  <div class="control"><label>Rotation</label><button class="btn" onclick="setRunning(!window.running)" style="width:100%">Pause / Resume</button></div>`;
+ $("flSpread").oninput = e => {
+  const r = +e.target.value;
+  $("flSpreadV").textContent = r > 1.4 ? "Dissected View" : "Normal Bloom";
+  petals.forEach(p => { p.mesh.position.set(Math.cos(p.a) * r, 0, Math.sin(p.a) * r); });
+ };
+ $("bioInfo").innerHTML = "<strong>Dissection of a Flower (Class 6):</strong> Sepals protect the bud, brightly coloured <strong>petals</strong> attract pollinators, <strong>stamens</strong> produce pollen, and the <strong>pistil</strong> contains the ovary.";
+ w.animated.push(dt => { if (window.running) g.rotation.y += dt * 0.5; });
+}
+
+function buildJoints() {
+ const w = scenes.biology;
+ const jointGroup = new THREE.Group();
+ jointGroup.position.set(0, 1.2, 0);
+ w.scene.add(jointGroup);
+
+ const renderJoint = type => {
+  while (jointGroup.children.length) {
+   const c = jointGroup.children[0];
+   jointGroup.remove(c);
+   c.geometry?.dispose?.();
+   c.material?.dispose?.();
+  }
+  if (type === "ball") {
+   sphere(jointGroup, 1.15, 0xfdba74, [0, 0, 0], 0.35, 0);
+   const socket = new THREE.Mesh(new THREE.SphereGeometry(1.32, 32, 24, 0, Math.PI * 1.2, 0, Math.PI * 0.65), material(0xf87171, 0.4, 0, {side: THREE.DoubleSide}));
+   jointGroup.add(socket);
+   createCylinderBetween(jointGroup, [0, 0, 0], [2.3, -1.2, 0], 0.24, material(0xf8fafc, 0.4, 0));
+  } else {
+   const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 1.6, 24), material(0xfdba74, 0.35, 0));
+   cyl.rotation.x = Math.PI / 2;
+   jointGroup.add(cyl);
+   createCylinderBetween(jointGroup, [0, 0, 0], [-2.0, 1.2, 0], 0.24, material(0xf8fafc));
+   createCylinderBetween(jointGroup, [0, 0, 0], [2.2, -0.4, 0], 0.22, material(0xe2e8f0));
+  }
+ };
+
+ $("bioControls").innerHTML = `
+  <div class="control"><label>Joint type</label>
+   <div style="display:flex;gap:6px" id="jBtns">
+    <button class="btn selected" data-j="ball">Ball & Socket</button>
+    <button class="btn" data-j="hinge">Hinge Joint</button>
+   </div>
+  </div>
+  <div class="control"><label>Degrees of freedom</label><b id="jDeg" style="color:#38bdf8">All Directions (Shoulder/Hip)</b></div>
+  <div class="control"><label>Motion</label><button class="btn" onclick="setRunning(!window.running)" style="width:100%">Pause / Resume</button></div>`;
+ $("jBtns").onclick = e => {
+  const b = e.target.closest("[data-j]");
+  if (!b) return;
+  $("jBtns").querySelectorAll("button").forEach(btn => btn.classList.toggle("selected", btn === b));
+  renderJoint(b.dataset.j);
+  $("jDeg").textContent = b.dataset.j === "ball" ? "All Directions (Shoulder/Hip)" : "Single Plane (Knee/Elbow)";
+ };
+ $("bioInfo").innerHTML = "<strong>Human Skeletal Joints (Class 6):</strong> A <strong>ball-and-socket joint</strong> allows rotational movement in all directions, whereas a <strong>hinge joint</strong> allows back-and-forth movement in one plane.";
+ renderJoint("ball");
+}
+
+function buildStomata() {
+ const w = scenes.biology;
+ const leftGuard = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.26, 16, 32, Math.PI), material(0x22c55e, 0.35, 0));
+ leftGuard.rotation.z = Math.PI / 2; leftGuard.position.set(-0.35, 1.2, 0);
+ const rightGuard = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.26, 16, 32, Math.PI), material(0x22c55e, 0.35, 0));
+ rightGuard.rotation.z = -Math.PI / 2; rightGuard.position.set(0.35, 1.2, 0);
+ w.scene.add(leftGuard, rightGuard);
+ label(w.scene, "Guard Cells & Stomatal Pore", [0, 2.5, 0], "#86efac");
+
+ objects.pore = 0.75;
+ $("bioControls").innerHTML = `
+  <div class="control"><label>Guard cell turgor / Light</label><input id="stPore" type="range" min="0.1" max="1.0" step="0.05" value="0.75"><b id="stPoreV">Open (Daytime)</b></div>
+  <div class="control"><label>Gas exchange</label><b style="color:#4ade80">CO₂ in · O₂ & H₂O out</b></div>
+  <div class="control"><label>View</label><button class="btn" onclick="resetScene('biology')" style="width:100%">Reset Camera</button></div>`;
+ $("stPore").oninput = e => {
+  const v = +e.target.value; objects.pore = v;
+  $("stPoreV").textContent = v > 0.45 ? "Open (Daytime)" : "Closed (Conservation)";
+  leftGuard.position.x = -(0.12 + v * 0.35);
+  rightGuard.position.x = 0.12 + v * 0.35;
+ };
+ $("bioInfo").innerHTML = "<strong>Stomata & Guard Cells (Class 7):</strong> Tiny pores on leaf epidermis flanked by bean-shaped <strong>guard cells</strong> that swell when water enters to open the pore for photosynthesis and transpiration.";
+}
+
+function buildDigestion() {
+ const w = scenes.biology;
+ const pts = [
+  new THREE.Vector3(0, 3.2, 0), new THREE.Vector3(0, 2.1, 0),
+  new THREE.Vector3(0.8, 1.3, 0), new THREE.Vector3(-0.7, 0.4, 0),
+  new THREE.Vector3(0.6, -0.4, 0), new THREE.Vector3(-0.5, -1.2, 0)
+ ];
+ const curve = new THREE.CatmullRomCurve3(pts);
+ w.scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 64, 0.28, 16, false), material(0xf472b6, 0.4, 0, {transparent: true, opacity: 0.75})));
+ const bolus = sphere(w.scene, 0.22, 0xfacc15, [0, 3.2, 0], 0.3, 0);
+ label(w.scene, "Esophagus → Stomach → Intestine", [0, 3.8, 0], "#f9a8d4");
+
+ objects.digU = 0;
+ $("bioControls").innerHTML = `
+  <div class="control"><label>Peristalsis motion</label><button class="btn" onclick="setRunning(!window.running)" style="width:100%">Pause / Resume</button></div>
+  <div class="control"><label>Digestive glands</label><b style="color:#fbbf24">Salivary, Liver (Bile), Pancreas</b></div>
+  <div class="control"><label>Nutrient absorption</label><b style="color:#4ade80">Villi in Small Intestine</b></div>`;
+ $("bioInfo").innerHTML = "<strong>Human Digestive System (Class 7):</strong> Food moves down the alimentary canal via peristalsis, digested by enzymes and bile, and absorbed through finger-like <strong>villi</strong> in the small intestine.";
+
+ w.animated.push(dt => {
+  if (!window.running) return;
+  objects.digU = (objects.digU + dt * 0.18) % 1;
+  bolus.position.copy(curve.getPointAt(objects.digU));
+ });
+}
+
+function buildCell() {
+ const w = scenes.biology;
+ const cellGroup = new THREE.Group();
+ cellGroup.position.set(0, 1.2, 0);
+ w.scene.add(cellGroup);
+
+ const renderCell = type => {
+  while (cellGroup.children.length) {
+   const c = cellGroup.children[0];
+   cellGroup.remove(c);
+   c.geometry?.dispose?.();
+   c.material?.dispose?.();
+  }
+  if (type === "plant") {
+   const wall = new THREE.Mesh(new THREE.BoxGeometry(4.2, 3.2, 2.8), new THREE.MeshPhysicalMaterial({color: 0x22c55e, transparent: true, opacity: 0.25}));
+   cellGroup.add(wall);
+   sphere(cellGroup, 0.55, 0xa855f7, [-1.1, 0.5, 0], 0.35, 0);
+   sphere(cellGroup, 0.95, 0x38bdf8, [0.7, -0.1, 0], 0.2, 0, {transparent: true, opacity: 0.55});
+   sphere(cellGroup, 0.28, 0x16a34a, [-0.8, -0.7, 0.5], 0.3, 0);
+   sphere(cellGroup, 0.28, 0xf97316, [0.2, 0.9, -0.4], 0.3, 0);
+  } else {
+   sphere(cellGroup, 2.1, 0x38bdf8, [0, 0, 0], 0.3, 0, {transparent: true, opacity: 0.26});
+   sphere(cellGroup, 0.65, 0xa855f7, [0, 0, 0], 0.35, 0);
+   sphere(cellGroup, 0.32, 0xf97316, [1.0, 0.4, 0.5], 0.3, 0);
+   sphere(cellGroup, 0.32, 0xf97316, [-1.0, -0.4, -0.5], 0.3, 0);
+  }
+ };
+
+ $("bioControls").innerHTML = `
+  <div class="control"><label>Cell type</label>
+   <div style="display:flex;gap:6px" id="cellBtns">
+    <button class="btn selected" data-c="plant">Plant Cell</button>
+    <button class="btn" data-c="animal">Animal Cell</button>
+   </div>
+  </div>
+  <div class="control"><label>Unique plant features</label><b style="color:#4ade80">Cell Wall, Chloroplast, Large Vacuole</b></div>
+  <div class="control"><label>Rotation</label><button class="btn" onclick="setRunning(!window.running)" style="width:100%">Pause / Resume</button></div>`;
+ $("cellBtns").onclick = e => {
+  const b = e.target.closest("[data-c]");
+  if (!b) return;
+  $("cellBtns").querySelectorAll("button").forEach(btn => btn.classList.toggle("selected", btn === b));
+  renderCell(b.dataset.c);
+ };
+ $("bioInfo").innerHTML = "<strong>Plant vs Animal Cell (Class 8):</strong> Both share a plasma membrane, cytoplasm, nucleus, and mitochondria; <strong>plant cells</strong> additionally possess a rigid cellulose <strong>cell wall</strong>, <strong>chloroplasts</strong>, and a large central vacuole.";
+ renderCell("plant");
+ w.animated.push(dt => { if (window.running) cellGroup.rotation.y += dt * 0.4; });
+}
+
+function buildAmoeba() {
+ const w = scenes.biology;
+ const leftCell = sphere(w.scene, 1.15, 0x34d399, [-0.8, 1.2, 0], 0.35, 0, {transparent: true, opacity: 0.72});
+ const rightCell = sphere(w.scene, 1.15, 0x34d399, [0.8, 1.2, 0], 0.35, 0, {transparent: true, opacity: 0.72});
+ sphere(leftCell, 0.28, 0x065f46, [0, 0, 0], 0.4, 0);
+ sphere(rightCell, 0.28, 0x065f46, [0, 0, 0], 0.4, 0);
+ label(w.scene, "Binary Fission (Asexual)", [0, 2.7, 0], "#6ee7b7");
+
+ $("bioControls").innerHTML = `
+  <div class="control"><label>Fission stage</label><input id="amStage" type="range" min="0" max="1" step="0.05" value="0.6"><b id="amStageV">Cytokinesis (Division)</b></div>
+  <div class="control"><label>Result</label><b style="color:#4ade80">1 Parent → 2 Daughter Amoebae</b></div>
+  <div class="control"><label>Sequence</label><span class="muted" style="display:block;margin-top:6px">Nucleus divides → Cytoplasm splits</span></div>`;
+ const updateAmoeba = f => {
+  const sep = 0.25 + f * 1.15;
+  leftCell.position.x = -sep; rightCell.position.x = sep;
+  $("amStageV").textContent = f < 0.3 ? "Karyokinesis (Nucleus splits)" : f < 0.75 ? "Cytokinesis (Constriction)" : "2 Daughter Cells";
+ };
+ $("amStage").oninput = e => updateAmoeba(+e.target.value);
+ $("bioInfo").innerHTML = "<strong>Binary Fission in Amoeba (Class 8):</strong> Amoeba reproduces asexually by <strong>binary fission</strong>: the nucleus divides first, followed by cytoplasmic division into two identical daughter cells.";
+ updateAmoeba(0.6);
+}
+
+function buildNeuron() {
+ const w = scenes.biology;
+ sphere(w.scene, 0.65, 0xf59e0b, [-3.2, 1.3, 0], 0.35, 0);
+ createCylinderBetween(w.scene, [-2.6, 1.3, 0], [3.2, 1.3, 0], 0.1, material(0xfbbf24, 0.3, 0));
+ [-1.4, -0.1, 1.2, 2.4].forEach(mx => {
+  const myelin = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.75, 16), material(0xe2e8f0, 0.3, 0));
+  myelin.rotation.z = Math.PI / 2; myelin.position.set(mx, 1.3, 0); w.scene.add(myelin);
+ });
+ const pulse = sphere(w.scene, 0.2, 0x38bdf8, [-2.6, 1.3, 0], 0.1, 0, {emissive: 0x0ea5e9, emissiveIntensity: 1.5});
+ label(w.scene, "Cell Body (Soma)", [-3.2, 2.25, 0], "#fde047");
+ label(w.scene, "Myelinated Axon", [0.4, 1.95, 0], "#7dd3fc");
+
+ $("bioControls").innerHTML = `
+  <div class="control"><label>Signal pathway</label><b style="color:#38bdf8">Dendrite → Soma → Axon → Synapse</b></div>
+  <div class="control"><label>Impulse speed</label><button class="btn" onclick="setRunning(!window.running)" style="width:100%">Pause / Resume</button></div>
+  <div class="control"><label>Nodes of Ranvier</label><span class="muted" style="display:block;margin-top:6px">Gaps between myelin sheaths</span></div>`;
+ $("bioInfo").innerHTML = "<strong>Structure of a Neuron (Class 9):</strong> The structural and functional unit of nervous tissue, transmitting electrochemical impulses from <strong>dendrites</strong> through the cell body and along the <strong>axon</strong>.";
+
+ w.animated.push(dt => {
+  if (!window.running) return;
+  pulse.position.x += dt * 2.8;
+  if (pulse.position.x > 3.2) pulse.position.x = -2.6;
+ });
+}
+
+function buildVascular() {
+ const w = scenes.biology;
+ const xylem = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 3.8, 24), material(0x38bdf8, 0.3, 0, {transparent: true, opacity: 0.65}));
+ xylem.position.set(-0.85, 1.3, 0); w.scene.add(xylem);
+ const phloem = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 3.8, 24), material(0x4ade80, 0.3, 0, {transparent: true, opacity: 0.65}));
+ phloem.position.set(0.85, 1.3, 0); w.scene.add(phloem);
+ label(w.scene, "Xylem (Water ↑)", [-0.85, 3.5, 0], "#7dd3fc");
+ label(w.scene, "Phloem (Food ↕)", [0.85, 3.5, 0], "#86efac");
+
+ const watDrop = sphere(w.scene, 0.16, 0x0284c7, [-0.85, -0.4, 0], 0.2, 0);
+ const foodDrop = sphere(w.scene, 0.16, 0x16a34a, [0.85, 2.8, 0], 0.2, 0);
+
+ $("bioControls").innerHTML = `
+  <div class="control"><label>Xylem</label><b style="color:#38bdf8">Unidirectional Water & Minerals (↑)</b></div>
+  <div class="control"><label>Phloem</label><b style="color:#4ade80">Bidirectional Translocation (↕)</b></div>
+  <div class="control"><label>Flow</label><button class="btn" onclick="setRunning(!window.running)" style="width:100%">Pause / Resume</button></div>`;
+ $("bioInfo").innerHTML = "<strong>Xylem & Phloem Transport (Class 9):</strong> <strong>Xylem</strong> conducts water and dissolved minerals upward via transpiration pull; <strong>phloem</strong> translocates sucrose both upward and downward.";
+
+ w.animated.push(dt => {
+  if (!window.running) return;
+  watDrop.position.y += dt * 1.6;
+  if (watDrop.position.y > 3.0) watDrop.position.y = -0.4;
+  foodDrop.position.y = 1.3 + Math.sin(performance.now() * 0.003) * 1.5;
+ });
+}
+
+function buildHeart() {
+ const w = scenes.biology;
+ const heartGroup = new THREE.Group(); heartGroup.position.set(0, 1.2, 0);
+ sphere(heartGroup, 1.15, 0xe11d48, [0, 0, 0], 0.35, 0.1);
+ const vena = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 1.4, 16), material(0x2563eb, 0.3, 0));
+ vena.position.set(-0.6, 1.1, 0); heartGroup.add(vena);
+ const aorta = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 1.5, 16), material(0xdc2626, 0.3, 0));
+ aorta.position.set(0.4, 1.15, 0.2); heartGroup.add(aorta);
+ w.scene.add(heartGroup);
+ label(w.scene, "4-Chambered Human Heart", [0, 2.75, 0], "#fda4af");
+
+ $("bioControls").innerHTML = `
+  <div class="control"><label>Chambers</label><b style="color:#fda4af">2 Atria + 2 Ventricles</b></div>
+  <div class="control"><label>Double circulation</label><b style="color:#38bdf8">Pulmonary + Systemic Circuits</b></div>
+  <div class="control"><label>Cardiac cycle</label><button class="btn" onclick="setRunning(!window.running)" style="width:100%">Pause / Resume</button></div>`;
+ $("bioInfo").innerHTML = "<strong>Human Heart & Double Circulation (Class 10):</strong> Blood passes through the heart twice in each complete cycle—preventing mixing of oxygenated and deoxygenated blood.";
+
+ w.animated.push(() => {
+  if (!window.running) return;
+  const beat = 1 + Math.pow(Math.sin(performance.now() * 0.006), 8) * 0.12;
+  heartGroup.scale.set(beat, beat, beat);
+ });
+}
+
+function buildNephron() {
+ const w = scenes.biology;
+ const bowman = new THREE.Mesh(new THREE.SphereGeometry(0.85, 28, 20, 0, Math.PI * 1.4, 0, Math.PI), material(0xfbbf24, 0.3, 0, {side: THREE.DoubleSide, transparent: true, opacity: 0.7}));
+ bowman.position.set(-1.5, 1.8, 0); w.scene.add(bowman);
+ sphere(w.scene, 0.48, 0xef4444, [-1.5, 1.8, 0], 0.3, 0);
+
+ const tubulePts = [
+  new THREE.Vector3(-1.5, 0.95, 0), new THREE.Vector3(-0.3, 0.5, 0),
+  new THREE.Vector3(0.4, -0.8, 0), new THREE.Vector3(1.2, 0.7, 0), new THREE.Vector3(2.5, 0.3, 0)
+ ];
+ const curve = new THREE.CatmullRomCurve3(tubulePts);
+ w.scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 50, 0.14, 12, false), material(0x38bdf8, 0.3, 0)));
+ const filtrate = sphere(w.scene, 0.12, 0xfef08a, [-1.5, 0.95, 0], 0.2, 0);
+ label(w.scene, "Glomerulus & Bowman's Capsule", [-1.5, 3.0, 0], "#fde047");
+
+ let filtU = 0;
+ $("bioControls").innerHTML = `
+  <div class="control"><label>Ultrafiltration</label><b style="color:#fbbf24">Glomerulus → Bowman's Capsule</b></div>
+  <div class="control"><label>Tubular reabsorption</label><b style="color:#4ade80">Glucose, Amino Acids, Water</b></div>
+  <div class="control"><label>Flow</label><button class="btn" onclick="setRunning(!window.running)" style="width:100%">Pause / Resume</button></div>`;
+ $("bioInfo").innerHTML = "<strong>Structure of a Nephron (Class 10):</strong> Each kidney contains ~1 million nephrons that filter nitrogenous wastes (urea) from blood and selectively reabsorb water and essential solutes.";
+
+ w.animated.push(dt => {
+  if (!window.running) return;
+  filtU = (filtU + dt * 0.22) % 1;
+  filtrate.position.copy(curve.getPointAt(filtU));
+ });
+}
+
+function buildDNA() {
+ const w = scenes.biology;
+ const dnaGroup = new THREE.Group(); dnaGroup.position.set(0, 1.3, 0);
+ const rungs = 16;
+ for (let i = 0; i < rungs; i++) {
+  const y = (i - rungs / 2) * 0.24;
+  const ang = i * 0.45;
+  const r = 0.95;
+  const p1 = [Math.cos(ang) * r, y, Math.sin(ang) * r];
+  const p2 = [Math.cos(ang + Math.PI) * r, y, Math.sin(ang + Math.PI) * r];
+  sphere(dnaGroup, 0.11, 0x38bdf8, p1, 0.2, 0.1);
+  sphere(dnaGroup, 0.11, 0xf472b6, p2, 0.2, 0.1);
+  createCylinderBetween(dnaGroup, p1, p2, 0.035, material(i % 2 === 0 ? 0x4ade80 : 0xfacc15, 0.4, 0.2));
+ }
+ w.scene.add(dnaGroup);
+ label(w.scene, "DNA Double Helix", [0, 2.7, 0], "#7dd3fc");
+
+ $("bioControls").innerHTML = `
+  <div class="control"><label>Complementary base pairs</label><b style="color:#38bdf8">A = T (2 H-bonds) · G ≡ C (3 H-bonds)</b></div>
+  <div class="control"><label>Backbone</label><b style="color:#f472b6">Deoxyribose Sugar + Phosphate</b></div>
+  <div class="control"><label>Rotation</label><button class="btn" onclick="setRunning(!window.running)" style="width:100%">Pause / Resume</button></div>`;
+ $("bioInfo").innerHTML = "<strong>DNA Double Helix (Class 10):</strong> Carries hereditary genetic instructions across generations; complementary nitrogenous bases pair across the two antiparallel strands.";
+ w.animated.push(dt => { if (window.running) dnaGroup.rotation.y += dt * 0.7; });
+}
+
+// ==========================================
+// 4. SPACE 3D SOLAR SYSTEM
+// ==========================================
+const planetData = [
+ {name: "Mercury", r: 0.45, dist: 5.5, speed: 1.6, desc: "Closest planet to the Sun with extreme temperature swings and heavily cratered terrain."},
+ {name: "Venus", r: 0.75, dist: 8.2, speed: 1.2, desc: "Hottest planet due to a dense CO₂ atmosphere and runaway greenhouse effect."},
+ {name: "Earth", r: 0.85, dist: 11.4, speed: 1.0, desc: "Our home world with liquid water oceans, protective atmosphere, life, and its natural satellite the Moon."},
+ {name: "Mars", r: 0.6, dist: 14.5, speed: 0.8, desc: "The Red Planet rich in iron oxide dust, home to Olympus Mons and Valles Marineris."},
+ {name: "Jupiter", r: 1.85, dist: 19.5, speed: 0.45, desc: "Largest planet in the Solar System with banded ammonia clouds and the Great Red Spot."},
+ {name: "Saturn", r: 1.55, dist: 25.0, speed: 0.33, desc: "Adorned with an expansive icy ring system divided by the Cassini Division."},
+ {name: "Uranus", r: 1.15, dist: 30.0, speed: 0.24, desc: "Ice giant rotating on its side with a ~98° axial tilt."},
+ {name: "Neptune", r: 1.12, dist: 34.5, speed: 0.18, desc: "Outermost major planet with supersonic winds and deep azure methane hue."}
+];
+
+let spacePlanets = [];
+
+function buildSpace() {
+ const w = scenes.space;
+ clearWorld("space");
+ setCamera("space", [22, 24, 38], [0, 0, 0]);
+ addStars(w.scene, 1800);
+
+ const sunTex = makePlanetTexture("Sun");
+ const sun = new THREE.Mesh(new THREE.SphereGeometry(3.2, 48, 32), new THREE.MeshBasicMaterial({map: sunTex}));
+ w.scene.add(sun);
+
+ const glowSprite = new THREE.Sprite(new THREE.SpriteMaterial({map: makeGlowSpriteTexture("rgba(255,220,120,0.9)", "rgba(255,120,0,0.35)"), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}));
+ glowSprite.scale.set(11, 11, 1);
+ w.scene.add(glowSprite);
+
+ const sunLight = new THREE.PointLight(0xfff1cc, 4.5, 160, 0.4);
+ w.scene.add(sunLight);
+
+ spacePlanets = [];
+ const ringTex = makeSaturnRingTexture();
+ const moonTex = makePlanetTexture("Moon");
+
+ planetData.forEach((p, idx) => {
+  const orbitPts = [];
+  for (let i = 0; i <= 96; i++) {
+   const a = (i / 96) * Math.PI * 2;
+   orbitPts.push(new THREE.Vector3(Math.cos(a) * p.dist, 0, Math.sin(a) * p.dist));
+  }
+  const orbitLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(orbitPts), new THREE.LineBasicMaterial({color: 0x334155, transparent: true, opacity: 0.55}));
+  w.scene.add(orbitLine);
+
+  const tex = makePlanetTexture(p.name);
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(p.r, 36, 24), material(0xffffff, 0.45, 0.05, {map: tex}));
+  mesh.castShadow = true; mesh.receiveShadow = true;
+  w.scene.add(mesh);
+
+  let moonPivot = null;
+  if (p.name === "Earth") {
+   moonPivot = new THREE.Group();
+   const moon = new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 16), material(0xffffff, 0.7, 0.05, {map: moonTex}));
+   moon.position.set(1.55, 0.12, 0);
+   moonPivot.add(moon);
+   mesh.add(moonPivot);
+  }
+
+  if (p.name === "Saturn") {
+   const ringGeo = new THREE.RingGeometry(p.r * 1.35, p.r * 2.35, 64);
+   const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({map: ringTex, side: THREE.DoubleSide, transparent: true}));
+   ring.rotation.x = Math.PI / 2.4;
+   mesh.add(ring);
+  }
+
+  const lbl = label(w.scene, p.name, [0, p.r + 0.9, 0], "#e2e8f0");
+  lbl.visible = labelsOn;
+  mesh.add(lbl);
+
+  spacePlanets.push({data: p, mesh, lbl, moonPivot, angle: idx * 0.9});
+ });
+
+ $("planetButtons").innerHTML = planetData.map(p =>
+  `<button class="btn ${selectedPlanet === p.name ? "selected" : ""}" data-p="${p.name}">${p.name}</button>`
+ ).join("");
+ $("planetButtons").onclick = e => {
+  const b = e.target.closest("[data-p]");
+  if (!b) return;
+  selectedPlanet = b.dataset.p;
+  $("planetButtons").querySelectorAll("button").forEach(btn => btn.classList.toggle("selected", btn.dataset.p === selectedPlanet));
+  const item = planetData.find(x => x.name === selectedPlanet);
+  $("planetInfo").innerHTML = `<strong>${item.name}:</strong> ${item.desc}`;
+ };
+
+ w.animated.push(dt => {
+  sun.rotation.y += dt * 0.25;
+  spacePlanets.forEach(sp => {
+   if (window.running) sp.angle += dt * sp.data.speed * 0.45 * orbitSpeed;
+   sp.mesh.position.set(Math.cos(sp.angle) * sp.data.dist, 0, Math.sin(sp.angle) * sp.data.dist);
+   sp.mesh.rotation.y += dt * 0.8;
+   if (sp.moonPivot && window.running) sp.moonPivot.rotation.y += dt * 2.4 * orbitSpeed;
+   sp.mesh.scale.setScalar(planetScale);
+  });
+ });
+}
+
+$("orbitToggle").onclick = () => {
+ setRunning(!window.running);
+ $("orbitToggle").textContent = window.running ? "Pause Orbits" : "Resume Orbits";
+};
+$("orbitSpeed").oninput = e => { orbitSpeed = +e.target.value; $("orbitSpeedValue").textContent = orbitSpeed.toFixed(1) + "x"; };
+$("planetScale").oninput = e => { planetScale = +e.target.value; $("planetScaleValue").textContent = planetScale.toFixed(1) + "x"; };
+$("labelsToggle").onclick = () => {
+ labelsOn = !labelsOn;
+ $("labelsToggle").textContent = labelsOn ? "Hide Labels" : "Show Labels";
+ spacePlanets.forEach(sp => { if (sp.lbl) sp.lbl.visible = labelsOn; });
+};
+
+// ==========================================
+// 5. QUIZ DATA & ENGINE (18 NCERT Qs)
+// ==========================================
+const quizBank = [
+ {q: "[Class 6] Which pole of a compass needle points toward geographic North?", opts: ["North-seeking pole", "South-seeking pole", "East pole", "West pole"], ans: 0},
+ {q: "[Class 6] An image formed by a pinhole camera is:", opts: ["Erect and enlarged", "Inverted and real", "Virtual and upright", "Unchanged"], ans: 1},
+ {q: "[Class 6] Which part of a flower produces pollen grains?", opts: ["Sepal", "Petal", "Anther (Stamen)", "Ovary"], ans: 2},
+ {q: "[Class 6] Which joint allows movement in all directions?", opts: ["Hinge joint", "Pivotal joint", "Ball-and-socket joint", "Fixed joint"], ans: 2},
+ {q: "[Class 7] Time period of a simple pendulum depends mainly on:", opts: ["Mass of bob", "Length of string", "Colour of bob", "Room temperature"], ans: 1},
+ {q: "[Class 7] Transfer of heat in solids without actual movement of particles is:", opts: ["Convection", "Radiation", "Conduction", "Evaporation"], ans: 2},
+ {q: "[Class 7] A neutral solution has a pH value of:", opts: ["0", "7", "14", "10"], ans: 1},
+ {q: "[Class 7] Tiny pores on leaves responsible for gas exchange are called:", opts: ["Lenticels", "Stomata", "Xylem", "Chloroplasts"], ans: 1},
+ {q: "[Class 8] Liquid pressure at a point increases with:", opts: ["Decrease in depth", "Increase in depth", "Decrease in density", "Color of liquid"], ans: 1},
+ {q: "[Class 8] Pitch of a sound is determined by its:", opts: ["Amplitude", "Frequency", "Loudness", "Wavelength only"], ans: 1},
+ {q: "[Class 8] Hottest zone of a candle flame is the:", opts: ["Innermost zone", "Middle luminous zone", "Outer non-luminous zone", "Wick base"], ans: 2},
+ {q: "[Class 8] Rusting of iron requires the presence of:", opts: ["Only dry air", "Only boiled water", "Both oxygen and water", "Nitrogen gas"], ans: 2},
+ {q: "[Class 9] Newton's cradle best illustrates conservation of:", opts: ["Mass only", "Momentum & kinetic energy", "Potential energy only", "Charge"], ans: 1},
+ {q: "[Class 9] Upward buoyant force on an immersed object equals weight of:", opts: ["The object itself", "Displaced fluid", "Container", "Air above it"], ans: 1},
+ {q: "[Class 9] Which plant tissue transports water and minerals?", opts: ["Phloem", "Xylem", "Parenchyma", "Collenchyma"], ans: 1},
+ {q: "[Class 10] According to Ohm's law, current I equals:", opts: ["V × R", "V / R", "R / V", "V + R"], ans: 1},
+ {q: "[Class 10] Splitting of white light into seven colours by a prism is called:", opts: ["Diffraction", "Dispersion", "Polarization", "Reflection"], ans: 1},
+ {q: "[Class 10] Structural and functional filtration unit of the kidney is the:", opts: ["Neuron", "Nephron", "Alveolus", "Villus"], ans: 1}
+];
+
+let qIdx = 0, score = 0, answered = false;
+
+function renderQuestion() {
+ answered = false;
+ const item = quizBank[qIdx];
+ $("question").textContent = `Q${qIdx + 1}/${quizBank.length}: ${item.q}`;
+ $("feedback").textContent = "";
+ $("score").textContent = `Score: ${score} / ${quizBank.length}`;
+ $("next").style.display = "inline-block";
+ $("restartQuiz").style.display = "none";
+ $("answers").innerHTML = item.opts.map((o, i) =>
+  `<button class="btn quiz-opt" data-i="${i}">${String.fromCharCode(65 + i)}. ${o}</button>`
+ ).join("");
+ $("answers").onclick = e => {
+  const b = e.target.closest("[data-i]");
+  if (!b || answered) return;
+  answered = true;
+  const pick = +b.dataset.i;
+  $("answers").querySelectorAll("button").forEach((btn, idx) => {
+   if (idx === item.ans) btn.classList.add("correct");
+   else if (idx === pick) btn.classList.add("wrong");
+  });
+  if (pick === item.ans) {
+   score++;
+   $("feedback").innerHTML = `<strong style="color:#4ade80">Correct!</strong> Well done.`;
+  } else {
+   $("feedback").innerHTML = `<strong style="color:#f87171">Incorrect.</strong> Correct answer: <strong>${item.opts[item.ans]}</strong>.`;
+  }
+  $("score").textContent = `Score: ${score} / ${quizBank.length}`;
+  if (qIdx === quizBank.length - 1) {
+   $("next").style.display = "none";
+   $("restartQuiz").style.display = "inline-block";
+   $("feedback").innerHTML += ` — <strong>Quiz Complete! Final Score: ${score}/${quizBank.length}</strong>`;
+  }
+ };
+}
+
+const languageSelect = document.getElementById('languageSelect');
+if (languageSelect) languageSelect.addEventListener('change', event => window.setLabLanguage(event.target.value));
+
+$("next").onclick = () => {
+ if (qIdx < quizBank.length - 1) {
+  qIdx++;
+  renderQuestion();
+ }
+};
+
+$("restartQuiz").onclick = () => {
+ qIdx = 0;
+ score = 0;
+ renderQuestion();
+};
+
+// ==========================================
+// SHARED VIEWER ACTIONS & MAIN LOOP
+// ==========================================
+function resetScene(key) {
+ const pos = cameraPresets[key] || [6, 5, 9];
+ setCamera(key, pos, [0, 0.8, 0]);
+}
+window.resetScene = resetScene;
+
+function toggleFull(key) {
+ const viewer = canvases[key]?.closest(".viewer");
+ if (!viewer) return;
+ if (!document.fullscreenElement) viewer.requestFullscreen?.().catch(() => {});
+ else document.exitFullscreen?.().catch(() => {});
+}
+window.toggleFull = toggleFull;
+
+$("resetView").onclick = () => resetScene("physics");
+$("fullscreen").onclick = () => toggleFull("physics");
+
+window.addEventListener('lab-language-changed', () => {
+ // Rebuild label textures in the selected language while retaining the selected experiment.
+ if (scenes.physics) loadPhysicsExp(currentExp.physics);
+ if (scenes.chemistry) loadChemExp(currentExp.chemistry);
+ if (scenes.biology) loadBioExp(currentExp.biology);
+ if (scenes.space) buildSpace();
+});
+
+createWorld("physics");
+createWorld("chemistry");
+createWorld("biology");
+createWorld("space");
+
+renderClassFilter("physicsClassFilter", "physics", () => { renderPhysicsUI(); loadPhysicsExp(currentExp.physics); });
+renderPhysicsUI();
+loadPhysicsExp(currentExp.physics);
+
+renderClassFilter("chemClassFilter", "chemistry", () => { renderChemUI(); loadChemExp(currentExp.chemistry); });
+renderChemUI();
+loadChemExp(currentExp.chemistry);
+
+renderClassFilter("bioClassFilter", "biology", () => { renderBioUI(); loadBioExp(currentExp.biology); });
+renderBioUI();
+loadBioExp(currentExp.biology);
+
+buildSpace();
+renderQuestion();
+
+function animate() {
+ requestAnimationFrame(animate);
+ const activeWorld = scenes[current];
+ if (!activeWorld) return;
+ const dt = Math.min(activeWorld.clock.getDelta(), 0.05);
+ const elapsed = activeWorld.clock.elapsedTime;
+ activeWorld.controls.update();
+ activeWorld.animated.forEach(fn => fn(dt, elapsed));
+ activeWorld.renderer.render(activeWorld.scene, activeWorld.camera);
+}
+
+window.addEventListener("load", () => {
+ resizeAll();
+ animate();
+});
+</script>
+</body>
+</html>
