@@ -468,7 +468,7 @@ html.splash-on,html.splash-on body{overflow:hidden}
   <div class="nav-label">NCERT 6–10 3D LABS</div>
   <nav class="nav">
    <button class="active" data-page="home">⌂ Overview</button>
-   <button data-page="physics">⚡ Physics 3D (13)</button>
+   <button data-page="physics">⚡ Physics 3D (15)</button>
    <button data-page="chemistry">⚛ Chemistry 3D (10) + Experiments + Lewis Dot</button>
    <button data-page="biology">🧬 Biology 3D (12)</button>
    <button data-page="space">🪐 Space 3D</button>
@@ -515,7 +515,7 @@ html.splash-on,html.splash-on body{overflow:hidden}
  </div>
  <h3 style="margin-top:24px">Choose Your 3D Laboratory</h3>
  <div class="labgrid">
-  <div class="card labcard" role="button" tabindex="0" onclick="go('physics')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();go('physics')}"><div class="emoji">⚡</div><h3>Physics Lab (Class 6–10)</h3><p>Magnets, Pinhole Camera, Pendulum, Conduction, Fluid Pressure, Tuning Fork, Newton's Cradle, Buoyancy, Circuits, Prism, Lenses & Solenoid.</p></div>
+  <div class="card labcard" role="button" tabindex="0" onclick="go('physics')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();go('physics')}"><div class="emoji">⚡</div><h3>Physics Lab (Class 6–10)</h3><p>Magnets, Pinhole Camera, Pendulum, Conduction, Fluid Pressure, Tuning Fork, Newton's Cradle, Buoyancy, Circuits, Prism, Lenses, Solenoid & DC Motor/Generator.</p></div>
   <div class="card labcard" role="button" tabindex="0" onclick="go('chemistry')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();go('chemistry')}"><div class="emoji">⚛</div><h3>Chemistry Lab (Class 6–10)</h3><p>Filtration, Neutralization pH, Rusting, Candle Flame Zones, Fractional Distillation, Bohr Atom, States of Matter, Electrolysis, H₂ Gas Test & Carbon Allotropes.</p></div>
   <div class="card labcard" role="button" tabindex="0" onclick="go('biology')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();go('biology')}"><div class="emoji">🧬</div><h3>Biology Lab (Class 6–10)</h3><p>Flower Dissection, Skeletal Joints, Stomata, Digestive System, Plant/Animal Cells, Amoeba Fission, Neuron, Xylem/Phloem, Leaf Anatomy, Heart, Nephron & DNA.</p></div>
   <div class="card labcard" role="button" tabindex="0" onclick="go('space')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();go('space')}"><div class="emoji">🪐</div><h3>Space Lab</h3><p>Textured 3D solar system with Earth's Moon, Saturn's Cassini rings, Great Red Spot, and solar corona.</p></div>
@@ -1872,7 +1872,8 @@ const physicsCatalog = [
  {id: "ohm_practice", cls: "10", name: "Ohm's Law — Connection Practice", sub: "NCERT Class 10 · Electricity · Hands-on wiring for students", cam: [0, 8.5, 11.5], build: buildOhmPractice},
  {id: "prism", cls: "10", name: "Glass Prism Dispersion Lab", sub: "NCERT Class 10 · Human Eye & Colourful World · 9 light sources, 5 glasses, Newton recombination", cam: [1, 8.4, 9.6], build: buildPrismDispersion},
  {id: "lens", cls: "10", name: "Convex & Concave Lenses", sub: "NCERT Class 10 · Light – Reflection & Refraction", cam: [0, 2.2, 11.5], build: buildLenses},
- {id: "solenoid", cls: "10", name: "Solenoid & Electromagnet", sub: "NCERT Class 10 · Magnetic Effects of Electric Current", cam: [6.5, 5.2, 9.2], build: buildSolenoid}
+ {id: "solenoid", cls: "10", name: "Solenoid & Electromagnet", sub: "NCERT Class 10 · Magnetic Effects of Electric Current", cam: [6.5, 5.2, 9.2], build: buildSolenoid},
+ {id: "dcmotor", cls: "10", name: "DC Motor & Generator (Free Electricity)", sub: "NCERT Class 10 · Magnetic Effects of Electric Current · spin the wings to light a bulb, LEDs or a speaker", cam: [4.6, 6.6, 15.4], build: buildDCMotor}
 ];
 
 function renderPhysicsUI() {
@@ -4061,6 +4062,499 @@ function buildSolenoid() {
    ring.scale.set(pulse, pulse, 1);
   });
  });
+}
+
+// ---------- DC machine physics (pure maths, no DOM / THREE) ----------
+const DCM = {
+ Ra0: 2.0, ke0: 0.15, J: 0.0068, b: 4e-4, Tc: 0.004, kFan: 2.2e-6, Reff: 0.12, Kw: 3e-3,
+ Ilim: 3.0, Rsp: 16, Rc: 1.5, Rh: 12, Prated: 3, tauTh: 0.35, Rs: 150, rd: 10, Rth: 3.2, Cth: 10, OMMAX: 170,
+ LEDS: [
+  {n: "Red", vf: 1.85, col: 0xff2a2a}, {n: "Amber", vf: 2.0, col: 0xffa31a}, {n: "Green", vf: 2.2, col: 0x2bff6a},
+  {n: "Blue", vf: 3.0, col: 0x3b82ff}, {n: "White", vf: 3.1, col: 0xeaf2ff}
+ ]
+};
+function dcmConst(ST) { const k = ST.turns / 100; return {ke: DCM.ke0 * ST.B * k, Ra: DCM.Ra0 * k * k}; }
+function dcmBulbR(h) { return DCM.Rc + (DCM.Rh - DCM.Rc) * Math.pow(Math.min(Math.max(h, 0), 1.4), 0.85); }
+function dcmLedI(v, vf) { const x = (v - vf) / 0.1, sp = x > 30 ? x : Math.log1p(Math.exp(x)); return 0.1 * sp / (DCM.Rs + DCM.rd); }
+function dcmElectrics(S, ST) {
+ const {ke, Ra} = dcmConst(ST), e = ke * S.om, o = {e, ke, Ra, parts: null, cc: false};
+ if (ST.mode === "motor") {
+  let Iin = (ST.volt * ST.pol - e) / Ra;
+  if (Math.abs(Iin) > DCM.Ilim) { Iin = Math.sign(Iin) * DCM.Ilim; o.cc = true; }
+  o.Iin = Iin; o.Vt = e + Ra * Iin; o.v = 0; o.Iload = 0; o.Tem = ke * Iin; o.Ph = Iin * Iin * Ra;
+  o.Pin = o.Vt * Iin; o.Pout = 0;
+ } else {
+  const s = ST.swap, eff = s * e, Rb = dcmBulbR(S.hB);
+  const tot = v => { let I = 0; if (ST.bulbOn) I += v / Rb; if (ST.spkOn) I += v / DCM.Rsp; if (ST.ledOn) for (const L of DCM.LEDS) I += dcmLedI(v, L.vf); return I; };
+  let lo = -Math.abs(eff) - 1, hi = Math.abs(eff) + 1;
+  for (let i = 0; i < 44; i++) { const m = 0.5 * (lo + hi); if (m - eff + Ra * tot(m) > 0) hi = m; else lo = m; }
+  const v = 0.5 * (lo + hi), Il = tot(v);
+  o.v = v; o.Iload = Il; o.Iin = -s * Il; o.Vt = e + Ra * o.Iin; o.Tem = ke * o.Iin; o.Ph = o.Iin * o.Iin * Ra;
+  o.Pout = v * Il; o.Pin = 0;
+  o.parts = {bulb: ST.bulbOn ? v / Rb : 0, spk: ST.spkOn ? v / DCM.Rsp : 0, led: DCM.LEDS.map(L => ST.ledOn ? dcmLedI(v, L.vf) : 0), Rb};
+ }
+ return o;
+}
+function dcmStep(S, ST, h, Thand) {
+ const o = dcmElectrics(S, ST), nB = ST.blades / 4;
+ const Tfric = DCM.b * S.om + DCM.Tc * Math.tanh(S.om / 0.5), Tfan = DCM.kFan * nB * S.om * Math.abs(S.om);
+ let Tw = 0; if (ST.windOn) { const sl = ST.windV - S.om * DCM.Reff; Tw = DCM.Kw * nB * sl * Math.abs(sl); }
+ S.om += h * (o.Tem + Tw + Thand - Tfric - Tfan) / DCM.J;
+ S.om = Math.max(-DCM.OMMAX, Math.min(DCM.OMMAX, S.om));
+ S.th += S.om * h;
+ const pb = o.parts ? o.v * o.parts.bulb / DCM.Prated : 0;
+ S.hB += (pb - S.hB) * (1 - Math.exp(-h / DCM.tauTh));
+ S.T += h * (o.Ph - (S.T - 25) / DCM.Rth) / DCM.Cth;
+ if (o.Pout > 0) S.E += o.Pout * h;
+ if (ST.mode === "motor" && o.Pin > 0) S.Ein += o.Pin * h;
+ S.o = o; S.Tw = Tw; S.Tfric = Tfric + Tfan; S.Thand = Thand;
+ return o;
+}
+
+// P14: DC Motor & Generator (Class 10) - spin the wings by hand or wind to make electricity
+function buildDCMotor() {
+ const w = scenes.physics, S = w.scene, cvs = w.renderer.domElement, viewer = cvs.parentElement, TAU = Math.PI * 2;
+ const G = new THREE.Group(); S.add(G);
+ S.traverse(o => { if (o.isDirectionalLight && o.castShadow) { const c = o.shadow.camera; c.left = -13; c.right = 13; c.top = 12; c.bottom = -9; c.far = 60; c.updateProjectionMatrix(); o.shadow.mapSize.set(2048, 2048); } });
+ const mk = (geo, mat, x = 0, y = 0, z = 0, parent = G) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); return m; };
+ const zg = (r1, r2, len, seg = 32) => { const g = new THREE.CylinderGeometry(r1, r2, len, seg); g.rotateX(Math.PI / 2); return g; };
+ const steel = material(0x7b8ba3, 0.32, 0.9), dark = material(0x1c2740, 0.5, 0.6), chrome = material(0xe3e9f2, 0.12, 1), brass = material(0xc99a3b, 0.28, 1),
+  plastic = material(0x222b40, 0.45, 0.1), carbon = material(0x15171c, 0.6, 0.2), redM = material(0xd62828, 0.4, 0.1), blackM = material(0x16181d, 0.45, 0.1);
+ const MX = -2.4, AY = 2.55, FZ = 2.35;
+ const ST = {mode: "motor", volt: 6, pol: 1, swap: 1, bulbOn: true, ledOn: false, spkOn: false, B: 1, turns: 100, blades: 4, windOn: false, windV: 6, gear: 2, sound: true};
+ const SS = {th: 0, om: 0, hB: 0, T: 25, E: 0, Ein: 0, o: null, Tw: 0, Tfric: 0, Thand: 0};
+ SS.o = dcmElectrics(SS, ST);
+ let touched = false;
+
+ // ---------- bench ----------
+ const BW = 16.4, BD = 14.2, BCX = 2.6, BCZ = 2.4;
+ const bc = document.createElement("canvas"); bc.width = 1050; bc.height = 909; const bx = bc.getContext("2d");
+ const bg = bx.createLinearGradient(0, 0, 0, bc.height); bg.addColorStop(0, "#1a2a47"); bg.addColorStop(1, "#0f1a2e"); bx.fillStyle = bg; bx.fillRect(0, 0, bc.width, bc.height);
+ bx.strokeStyle = "rgba(255,255,255,.045)"; bx.lineWidth = 1;
+ for (let i = 0; i <= BW; i++) { bx.beginPath(); bx.moveTo(i * 64, 0); bx.lineTo(i * 64, bc.height); bx.stroke(); }
+ for (let i = 0; i <= BD; i++) { bx.beginPath(); bx.moveTo(0, i * 64); bx.lineTo(bc.width, i * 64); bx.stroke(); }
+ const benchTex = new THREE.CanvasTexture(bc); benchTex.colorSpace = THREE.SRGBColorSpace; benchTex.anisotropy = 8;
+ const side = material(0x0d1424, 0.7, 0.1);
+ const bench = mk(new THREE.BoxGeometry(BW, 0.5, BD), [side, side, new THREE.MeshStandardMaterial({map: benchTex, roughness: 0.55, metalness: 0.05}), side, side, side], BCX, -0.25, BCZ);
+ bench.userData.noShadow = true;
+
+ // ---------- motor stand ----------
+ mk(new THREE.BoxGeometry(5.1, 0.3, 5.9), dark, MX, 0.15, 0.2);
+ [-1.7, 1.45].forEach(z => mk(new THREE.BoxGeometry(2.2, 1.05, 0.22), dark, MX, 0.825, z));
+ const M = new THREE.Group(); M.position.set(MX, AY, 0); G.add(M);
+ [-1.7, 1.45].forEach(z => { mk(zg(1.8, 1.8, 0.16, 48), plastic, 0, 0, z, M); mk(zg(0.34, 0.34, 0.26), brass, 0, 0, z, M); });
+ const arcGeo = (rIn, rOut, a0, a1, len) => { const sh = new THREE.Shape(); sh.absarc(0, 0, rOut, a0, a1, false); sh.absarc(0, 0, rIn, a1, a0, true); const g = new THREE.ExtrudeGeometry(sh, {depth: len, bevelEnabled: false, curveSegments: 28}); g.translate(0, 0, -len / 2); return g; };
+ const A50 = 0.88;
+ mk(arcGeo(1.08, 1.40, Math.PI - A50, Math.PI + A50, 2.0), material(0xd33a3a, 0.3, 0.35), 0, 0, 0, M);
+ mk(arcGeo(1.08, 1.40, -A50, A50, 2.0), material(0x2f6fe0, 0.3, 0.35), 0, 0, 0, M);
+ mk(arcGeo(1.40, 1.52, Math.PI - 1.05, Math.PI + 1.05, 2.98), steel, 0, 0, -0.13, M);
+ mk(arcGeo(1.40, 1.52, -1.05, 1.05, 2.98), steel, 0, 0, -0.13, M);
+ label(M, "N pole", [-1.9, 1.85, 0], "#ff8a8a"); label(M, "S pole", [1.9, 1.85, 0], "#8ab8ff");
+
+ // brushes + springs (fixed to the stator)
+ class Spring extends THREE.Curve { constructor(sx) { super(); this.sx = sx; } getPoint(t, tg = new THREE.Vector3()) { return tg.set(this.sx * (0.80 + 0.34 * t), 0.08 * Math.cos(t * TAU * 6), -1.12 + 0.08 * Math.sin(t * TAU * 6)); } }
+ [-1, 1].forEach(sx => {
+  mk(new THREE.BoxGeometry(0.36, 0.24, 0.30), carbon, sx * 0.60, 0, -1.12, M);
+  mk(new THREE.TubeGeometry(new Spring(sx), 60, 0.017, 6, false), chrome, 0, 0, 0, M);
+  mk(new THREE.BoxGeometry(0.1, 0.5, 0.5), brass, sx * 1.17, 0, -1.12, M);
+ });
+
+ // ---------- rotor ----------
+ const R = new THREE.Group(); M.add(R);
+ mk(zg(0.09, 0.09, 5.2, 20), chrome, 0, 0, 0.3, R);
+ const D = a => a * Math.PI / 180, pts = [];
+ for (let k = 0; k < 3; k++) {
+  const f = 90 + 120 * k;
+  [[-17, .36], [-17, .70], [-38, .80], [-36, .95], [-18, .95], [0, .95], [18, .95], [36, .95], [38, .80], [17, .70], [17, .36], [35, .36], [60, .36], [85, .36]]
+   .forEach(([da, r]) => pts.push(new THREE.Vector2(r * Math.cos(D(f + da)), r * Math.sin(D(f + da)))));
+ }
+ const coreGeo = new THREE.ExtrudeGeometry(new THREE.Shape(pts), {depth: 1.8, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 1}); coreGeo.translate(0, 0, -0.9);
+ mk(coreGeo, material(0x8d99ac, 0.35, 0.9), 0, 0, 0, R);
+ mk(zg(0.36, 0.36, 1.84), steel, 0, 0, 0, R);
+ // copper windings: 3 coils x 8 loops (shown according to "turns")
+ const sup = (c, e) => Math.sign(c) * Math.pow(Math.abs(c), 2 / e), lp = [];
+ for (let i = 0; i < 40; i++) { const a = i / 40 * TAU; lp.push(new THREE.Vector3(0.23 * sup(Math.cos(a), 3.2), 1.02 * sup(Math.sin(a), 3.2), 0)); }
+ const loopGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(lp, true), 64, 0.03, 8, true);
+ const coilMats = [], coilLoops = [];
+ for (let k = 0; k < 3; k++) {
+  const f = D(90 + 120 * k), rh = new THREE.Vector3(Math.cos(f), Math.sin(f), 0), tn = new THREE.Vector3(-Math.sin(f), Math.cos(f), 0);
+  const cm = material([0xd9622b, 0xe08a2e, 0xcf8a3a][k], 0.28, 0.85, {emissive: 0xff5a10, emissiveIntensity: 0}); coilMats.push(cm);
+  const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(tn, new THREE.Vector3(0, 0, 1), rh));
+  for (let j = 0; j < 8; j++) { const m = mk(loopGeo, cm, 0, 0, 0, R); m.position.copy(rh).multiplyScalar(0.42 + j * 0.034); m.quaternion.copy(q); coilLoops.push({m, j}); }
+ }
+ // 3-segment commutator
+ mk(zg(0.40, 0.40, 0.34), plastic, 0, 0, -1.15, R);
+ for (let k = 0; k < 3; k++) {
+  const al = D(90 + 120 * k + 30 - 54), g = new THREE.CylinderGeometry(0.42, 0.42, 0.34, 14, 1, false, al + Math.PI / 2, D(108)); g.rotateX(Math.PI / 2);
+  mk(g, material(0xe0a45e, 0.2, 1), 0, 0, -1.15, R);
+ }
+ label(M, "Commutator + brushes", [0, -1.55, -1.5], "#fbbf24");
+
+ // ---------- fan ("wings") ----------
+ mk(zg(0.34, 0.34, 0.5), steel, 0, 0, FZ, R); mk(zg(0.03, 0.34, 0.5), chrome, 0, 0, FZ + 0.5, R);
+ const bsh = new THREE.Shape();
+ bsh.moveTo(0.22, -0.18); bsh.bezierCurveTo(0.8, -0.32, 1.4, -0.48, 1.78, -0.40); bsh.quadraticCurveTo(1.98, -0.30, 1.98, -0.05);
+ bsh.quadraticCurveTo(1.98, 0.30, 1.72, 0.40); bsh.bezierCurveTo(1.35, 0.46, 0.8, 0.30, 0.22, 0.18); bsh.lineTo(0.22, -0.18);
+ const bladeGeo = new THREE.ExtrudeGeometry(bsh, {depth: 0.04, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 2, curveSegments: 16}); bladeGeo.translate(0, 0, -0.02);
+ const bMat0 = material(0xff5b3d, 0.25, 0.1, {clearcoat: 0.7}), bMat1 = material(0x36b6ff, 0.25, 0.1, {clearcoat: 0.7});
+ const gMat = n => new THREE.MeshBasicMaterial({color: 0x9bdcff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide});
+ const gm1 = gMat(), gm2 = gMat();
+ const bladeG = new THREE.Group(), gh1 = new THREE.Group(), gh2 = new THREE.Group();
+ [bladeG, gh1, gh2].forEach(g => { g.position.z = FZ; R.add(g); });
+ function buildBlades(n) {
+  [bladeG, gh1, gh2].forEach(g => { while (g.children.length) g.remove(g.children[0]); });
+  for (let i = 0; i < n; i++) {
+   [[bladeG, i === 0 ? bMat0 : bMat1], [gh1, gm1], [gh2, gm2]].forEach(([par, m]) => { const arm = new THREE.Group(); arm.rotation.z = i * TAU / n; const b = new THREE.Mesh(bladeGeo, m); b.rotation.x = 0.42; if (par !== bladeG) b.userData.noShadow = true; arm.add(b); par.add(arm); });
+  }
+ }
+ buildBlades(ST.blades);
+ const blurDisc = mk(new THREE.CircleGeometry(1.98, 56), new THREE.MeshBasicMaterial({color: 0x9bdcff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide}), 0, 0, FZ + 0.02, M); blurDisc.userData.noShadow = true;
+ const ringHint = mk(new THREE.TorusGeometry(2.12, 0.03, 8, 72), new THREE.MeshBasicMaterial({color: 0x38e0ff, transparent: true, opacity: 0.7}), 0, 0, FZ, M); ringHint.userData.noShadow = true;
+ label(M, "Drag the wings", [0, 2.75, FZ + 0.2], "#7dd3fc");
+
+ // ---------- terminal block + brush leads ----------
+ mk(new THREE.BoxGeometry(0.9, 0.26, 1.6), plastic, -0.4, 0.43, 0);
+ const PA = new THREE.Vector3(-0.4, 0.95, 0.5), PB = new THREE.Vector3(-0.4, 0.95, -0.5);
+ [[PA, redM], [PB, blackM]].forEach(([p, m]) => { mk(new THREE.CylinderGeometry(0.1, 0.1, 0.5, 16), brass, p.x, p.y - 0.25 + 0.05, p.z); mk(new THREE.CylinderGeometry(0.17, 0.17, 0.14, 16), m, p.x, p.y, p.z); });
+ label(G, "A (+)", [-0.4, 1.55, 0.5], "#ff8a8a"); label(G, "B (−)", [-0.4, 1.55, -0.5], "#cbd5e1");
+ const tube = (arr, col, r = 0.035) => { const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(arr.map(a => new THREE.Vector3(...a))), 48, r, 8, false), col); m.userData.noPick = true; return m; };
+ G.add(tube([[MX + 1.25, AY, -1.12], [MX + 1.5, AY - 0.6, -1.12], [MX + 1.6, 0.45, -1.12], [-0.4, 0.5, -0.9], [-0.4, 0.8, 0.5]], material(0xc92a2a, 0.5, 0.1)));
+ G.add(tube([[MX - 1.25, AY, -1.12], [MX - 1.5, AY - 0.6, -1.12], [MX - 1.6, 0.45, -1.12], [-0.4, 0.42, -1.0], [-0.4, 0.8, -0.5]], blackM));
+
+ // ---------- DC power supply ----------
+ const PX = 2.6, PZ = -2.5, PF = PZ + 0.9;
+ const psu = new THREE.Group(); psu.position.set(PX, 0, PZ); G.add(psu);
+ mk(new THREE.BoxGeometry(3.0, 1.3, 1.8), material(0x2c3a55, 0.4, 0.6), 0, 0.65, 0, psu);
+ const lc = document.createElement("canvas"); lc.width = 256; lc.height = 96; const lx = lc.getContext("2d"); const lcdTex = new THREE.CanvasTexture(lc); lcdTex.colorSpace = THREE.SRGBColorSpace;
+ const lcd = mk(new THREE.PlaneGeometry(1.5, 0.56), new THREE.MeshBasicMaterial({map: lcdTex}), -0.35, 0.88, 0.91, psu);
+ const knob = mk(zg(0.3, 0.3, 0.16), chrome, 0.95, 0.85, 0.98, psu); mk(new THREE.BoxGeometry(0.05, 0.26, 0.05), redM, 0, 0.14, 0.1, knob);
+ const ccLed = mk(new THREE.SphereGeometry(0.07, 12, 8), new THREE.MeshStandardMaterial({color: 0x330000, emissive: 0xff2020, emissiveIntensity: 0}), 0.4, 0.38, 0.93, psu);
+ mk(new THREE.SphereGeometry(0.07, 12, 8), new THREE.MeshStandardMaterial({color: 0x003300, emissive: 0x22ff66, emissiveIntensity: 1.2}), 0.65, 0.38, 0.93, psu);
+ const PSUp = new THREE.Vector3(PX - 0.5, 0.32, PF + 0.28), PSUn = new THREE.Vector3(PX + 0.0, 0.32, PF + 0.28);
+ [[-0.5, redM], [0.0, blackM]].forEach(([dx, m]) => { mk(zg(0.1, 0.1, 0.3, 16), brass, dx, 0.32, 1.05, psu); mk(zg(0.15, 0.15, 0.1, 16), m, dx, 0.32, 1.18, psu); });
+ label(psu, "DC Supply 0–12 V · 3 A limit", [0, 1.75, 0.6], "#a5b4fc");
+
+ // ---------- load bus board ----------
+ const busP = mk(new THREE.BoxGeometry(8.4, 0.1, 0.1), redM, 5.6, 0.12, 0.35), busN = mk(new THREE.BoxGeometry(8.4, 0.1, 0.1), blackM, 5.6, 0.12, -0.05);
+ label(G, "Load bus", [1.4, 0.75, 0.15], "#94a3b8");
+
+ // ---------- LOAD 1: bulb ----------
+ const BX = 5.2, BZ = -1.9, bulbG = new THREE.Group(); bulbG.position.set(BX, 0, BZ); G.add(bulbG);
+ mk(new THREE.BoxGeometry(1.7, 0.3, 1.2), plastic, 0, 0.15, 0, bulbG); mk(new THREE.CylinderGeometry(0.46, 0.46, 0.5, 24), brass, 0, 0.55, 0, bulbG);
+ mk(new THREE.CylinderGeometry(0.34, 0.46, 0.3, 24), material(0xdfe6ee, 0.2, 0.2), 0, 0.95, 0, bulbG);
+ const glass = mk(new THREE.SphereGeometry(0.85, 40, 28), new THREE.MeshPhysicalMaterial({color: 0xffffff, transparent: true, opacity: 0.16, roughness: 0.05, clearcoat: 1, depthWrite: false}), 0, 1.85, 0, bulbG); glass.userData.noShadow = true;
+ class Fil extends THREE.Curve { getPoint(t, tg = new THREE.Vector3()) { return tg.set((t - 0.5) * 0.55, 1.72 + 0.05 * Math.sin(t * TAU * 14), 0.05 * Math.cos(t * TAU * 14)); } }
+ const filMat = new THREE.MeshStandardMaterial({color: 0x555555, emissive: 0xff7a1a, emissiveIntensity: 0, roughness: 0.4, metalness: 0.7});
+ mk(new THREE.TubeGeometry(new Fil(), 120, 0.014, 6, false), filMat, 0, 0, 0, bulbG);
+ [-0.28, 0.28].forEach(x => mk(new THREE.CylinderGeometry(0.012, 0.012, 0.8, 6), chrome, x, 1.32, 0, bulbG));
+ const glowTex = c => makeGlowSpriteTexture(c, "rgba(0,0,0,0)");
+ const spr = (col, s) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex(col), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0})); sp.scale.setScalar(s); sp.userData.noPick = true; return sp; };
+ const halo = spr("rgba(255,190,90,0.95)", 5); halo.position.set(0, 1.75, 0); bulbG.add(halo);
+ const bLight = new THREE.PointLight(0xffb060, 0, 12, 1.6); bLight.position.set(BX, 1.9, BZ + 0.5); G.add(bLight);
+ const BT = [new THREE.Vector3(BX - 0.35, 0.34, BZ + 0.45), new THREE.Vector3(BX + 0.35, 0.34, BZ + 0.45)];
+ BT.forEach((p, i) => { mk(new THREE.CylinderGeometry(0.09, 0.09, 0.16, 12), i ? blackM : redM, p.x, p.y - 0.06, p.z); });
+ label(bulbG, "Bulb 6 V · 3 W", [0, 3.1, 0], "#fde68a");
+
+ // ---------- LOAD 2: LED array ----------
+ const LX = 5.6, LZ = 2.2, ledG = new THREE.Group(); ledG.position.set(LX, 0, LZ); G.add(ledG);
+ const pc = document.createElement("canvas"); pc.width = 512; pc.height = 224; const px = pc.getContext("2d");
+ px.fillStyle = "#0e4a37"; px.fillRect(0, 0, 512, 224); px.fillStyle = "#e5e7eb"; px.font = "bold 22px Arial"; px.textAlign = "center";
+ DCM.LEDS.forEach((L, i) => { px.fillText(L.n, 64 + i * 96, 205); px.font = "16px Arial"; px.fillText(L.vf.toFixed(2) + " V", 64 + i * 96, 184); px.font = "bold 22px Arial"; });
+ const pcbTex = new THREE.CanvasTexture(pc); pcbTex.colorSpace = THREE.SRGBColorSpace;
+ mk(new THREE.BoxGeometry(3.8, 0.14, 1.7), [side, side, new THREE.MeshStandardMaterial({map: pcbTex, roughness: 0.6}), side, side, side], 0, 0.07, 0, ledG);
+ const ledMats = [], ledHalos = [];
+ DCM.LEDS.forEach((L, i) => {
+  const x = (i - 2) * 0.72, c = new THREE.Color(L.col);
+  const m = new THREE.MeshPhysicalMaterial({color: c.clone().multiplyScalar(0.4), emissive: c, emissiveIntensity: 0, transparent: true, opacity: 0.93, roughness: 0.18, clearcoat: 1}); ledMats.push(m);
+  mk(new THREE.CylinderGeometry(0.2, 0.2, 0.42, 20), m, x, 0.36, 0.05, ledG);
+  const dm = mk(new THREE.SphereGeometry(0.2, 20, 12, 0, TAU, 0, Math.PI / 2), m, x, 0.57, 0.05, ledG);
+  mk(new THREE.CylinderGeometry(0.25, 0.25, 0.05, 20), m, x, 0.17, 0.05, ledG);
+  [-0.07, 0.07].forEach(dx => mk(new THREE.BoxGeometry(0.025, 0.2, 0.025), chrome, x + dx, 0.2, 0.05, ledG));
+  const res = mk(new THREE.CylinderGeometry(0.06, 0.06, 0.5, 10), material(0xd9c8a0, 0.6, 0.05), x, 0.2, -0.5, ledG); res.rotation.x = Math.PI / 2;
+  [[0, 0x7c3f12], [0.1, 0xdc2626], [0.2, 0x7c3f12]].forEach(([dz, bcol]) => { const b = mk(new THREE.CylinderGeometry(0.066, 0.066, 0.035, 10), material(bcol, 0.5, 0.1), x, 0.2, -0.5 + dz - 0.1, ledG); b.rotation.x = Math.PI / 2; });
+  const h = spr(`rgba(${c.r * 255 | 0},${c.g * 255 | 0},${c.b * 255 | 0},0.95)`, 2.4); h.position.set(x, 0.65, 0.05); ledG.add(h); ledHalos.push(h);
+ });
+ const lLight = new THREE.PointLight(0xffffff, 0, 9, 1.8); lLight.position.set(LX, 1.4, LZ + 0.4); G.add(lLight);
+ const LT = [new THREE.Vector3(LX - 0.5, 0.3, LZ - 0.95), new THREE.Vector3(LX + 0.5, 0.3, LZ - 0.95)];
+ LT.forEach((p, i) => mk(new THREE.CylinderGeometry(0.09, 0.09, 0.16, 12), i ? blackM : redM, p.x, p.y - 0.1, p.z));
+ label(ledG, "LED array (5 × 150 Ω)", [0, 1.7, 0.2], "#86efac");
+
+ // ---------- LOAD 3: speaker ----------
+ const SX = 8.7, SZ = -1.8, spkG = new THREE.Group(); spkG.position.set(SX, 0, SZ); G.add(spkG);
+ mk(new THREE.BoxGeometry(2.4, 2.5, 1.2), material(0x1a1d26, 0.55, 0.1), 0, 1.25, 0, spkG);
+ const cone = new THREE.Group(); cone.position.set(0, 1.1, 0.6); spkG.add(cone);
+ const prof = [[0.92, 0], [0.7, -0.12], [0.4, -0.30], [0.28, -0.36], [0.2, -0.33], [0.0, -0.28]].map(([r, y]) => new THREE.Vector2(r, y));
+ const lg = new THREE.LatheGeometry(prof, 36); lg.rotateX(Math.PI / 2);
+ mk(lg, new THREE.MeshStandardMaterial({color: 0x2a2f3a, roughness: 0.7, side: THREE.DoubleSide}), 0, 0, 0, cone);
+ const surround = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.07, 10, 40), material(0x0e0f12, 0.8, 0.05)); surround.position.set(0, 1.1, 0.6); spkG.add(surround);
+ mk(new THREE.TorusGeometry(1.03, 0.05, 8, 40), chrome, 0, 1.1, 0.62, spkG);
+ mk(new THREE.CylinderGeometry(0.2, 0.2, 0.06, 20), steel, 0, 2.05, 0.6, spkG).rotation.x = Math.PI / 2;
+ const waves = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(new THREE.RingGeometry(0.97, 1.03, 48), new THREE.MeshBasicMaterial({color: 0x7dd3fc, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide})); m.position.set(0, 1.1, 0.7); m.userData.noPick = true; spkG.add(m); return m; });
+ const ST_T = [new THREE.Vector3(SX - 0.4, 0.35, SZ + 0.78), new THREE.Vector3(SX + 0.4, 0.35, SZ + 0.78)];
+ ST_T.forEach((p, i) => mk(zg(0.09, 0.09, 0.2, 12), i ? blackM : redM, p.x, p.y, p.z));
+ label(spkG, "Speaker 16 Ω", [0, 3.2, 0], "#a5f3fc");
+
+ // ---------- wind blower ----------
+ const blow = new THREE.Group(); blow.position.set(MX, AY, 7.2); G.add(blow);
+ mk(zg(1.15, 1.15, 1.1, 36), material(0x394a6b, 0.4, 0.5), 0, 0, 0, blow); mk(zg(1.2, 1.2, 0.12, 36), chrome, 0, 0, -0.55, blow);
+ mk(new THREE.BoxGeometry(1.2, 0.2, 1.6), dark, 0, -1.4, 0, blow); mk(new THREE.BoxGeometry(0.3, 1.4, 0.3), dark, 0, -0.75, 0, blow);
+ const imp = new THREE.Group(); imp.position.z = -0.5; blow.add(imp);
+ for (let i = 0; i < 5; i++) { const b = mk(new THREE.BoxGeometry(0.95, 0.24, 0.03), chrome, 0, 0, 0, imp); b.position.set(Math.cos(i * TAU / 5) * 0.5, Math.sin(i * TAU / 5) * 0.5, 0); b.rotation.z = i * TAU / 5; }
+ label(blow, "Wind blower", [0, 1.9, 0], "#bae6fd");
+ const NP = 90, pp = new Float32Array(NP * 3), pr = [], pa = [], pzv = [];
+ for (let i = 0; i < NP; i++) { pr.push(Math.random() * 1.0); pa.push(Math.random() * TAU); pzv.push(2.2 + Math.random() * 4.4); }
+ const pGeo = new THREE.BufferGeometry(); pGeo.setAttribute("position", new THREE.BufferAttribute(pp, 3));
+ const windPts = new THREE.Points(pGeo, new THREE.PointsMaterial({color: 0xcfeeff, size: 0.12, transparent: true, opacity: 0.7, depthWrite: false})); windPts.frustumCulled = false; windPts.userData.noPick = true; G.add(windPts);
+
+ // ---------- wires with moving charge dots ----------
+ const wiresG = new THREE.Group(); G.add(wiresG); let flows = [];
+ const dotGeo = new THREE.SphereGeometry(0.06, 8, 6), dotMat = new THREE.MeshBasicMaterial({color: 0xffd34d});
+ function addWire(arr, col, share) {
+  const curve = new THREE.CatmullRomCurve3(arr.map(a => a.isVector3 ? a.clone() : new THREE.Vector3(...a)));
+  const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 40, 0.045, 8, false), col); m.userData.noPick = true; wiresG.add(m);
+  const dots = []; for (let i = 0; i < 7; i++) { const d = new THREE.Mesh(dotGeo, dotMat); d.userData.noPick = true; d.userData.noShadow = true; wiresG.add(d); dots.push(d); }
+  flows.push({curve, dots, share, ph: Math.random()});
+ }
+ const redW = material(0xd62828, 0.5, 0.1), blkW = material(0x23262d, 0.5, 0.1);
+ const arch = (a, b, h = 0.5) => [a, new THREE.Vector3((a.x + b.x) / 2, h, (a.z + b.z) / 2), b];
+ const busPt = (x, plus) => new THREE.Vector3(x, 0.17, plus ? 0.35 : -0.05);
+ function buildWires() {
+  while (wiresG.children.length) { const c = wiresG.children[0]; wiresG.remove(c); if (c.geometry && c.geometry !== dotGeo) c.geometry.dispose(); }
+  flows = [];
+  if (ST.mode === "motor") {
+   addWire(arch(PSUp, PA, 0.6), redW, o => o.Iin); addWire(arch(PB, PSUn, 0.45), blkW, o => o.Iin);
+  } else {
+   const toPlus = ST.swap > 0 ? PA : PB, toMinus = ST.swap > 0 ? PB : PA;
+   addWire(arch(toPlus, busPt(1.4, true), 0.55), redW, o => o.Iload); addWire(arch(busPt(1.4, false), toMinus, 0.45), blkW, o => o.Iload);
+   if (ST.bulbOn) { addWire(arch(busPt(BT[0].x, true), BT[0], 0.5), redW, o => o.parts ? o.parts.bulb : 0); addWire(arch(BT[1], busPt(BT[1].x, false), 0.5), blkW, o => o.parts ? o.parts.bulb : 0); }
+   if (ST.ledOn) { addWire(arch(busPt(LT[0].x, true), LT[0], 0.5), redW, o => o.parts ? o.parts.led.reduce((a, b) => a + b, 0) : 0); addWire(arch(LT[1], busPt(LT[1].x, false), 0.5), blkW, o => o.parts ? o.parts.led.reduce((a, b) => a + b, 0) : 0); }
+   if (ST.spkOn) { addWire(arch(busPt(ST_T[0].x, true), ST_T[0], 0.5), redW, o => o.parts ? o.parts.spk : 0); addWire(arch(ST_T[1], busPt(ST_T[1].x, false), 0.5), blkW, o => o.parts ? o.parts.spk : 0); }
+  }
+ }
+
+ // ---------- audio ----------
+ let actx = null, osc = null, og = null;
+ function ensureAudio() {
+  try {
+   if (actx) { if (actx.state === "suspended") actx.resume(); return; }
+   actx = new (window.AudioContext || window.webkitAudioContext)(); og = actx.createGain(); og.gain.value = 0;
+   const flt = actx.createBiquadFilter(); flt.type = "lowpass"; flt.frequency.value = 1800;
+   osc = actx.createOscillator(); osc.type = "sawtooth"; osc.frequency.value = 80; osc.connect(flt); flt.connect(og); og.connect(actx.destination); osc.start();
+  } catch (_) { actx = null; }
+ }
+
+ // ---------- HUD + CSS ----------
+ if (!document.getElementById("dcmStyle")) {
+  const st = document.createElement("style"); st.id = "dcmStyle";
+  st.textContent = `.dcm-hud{position:absolute;left:12px;bottom:34px;z-index:3;display:grid;gap:6px;pointer-events:none;color:#e6edff;font-size:11px;max-width:230px}
+.dcm-card{background:rgba(8,14,28,.74);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.13);border-radius:12px;padding:8px 11px}
+.dcm-seg{display:flex;gap:4px;pointer-events:auto}.dcm-seg button{flex:1;background:#1b2a47;color:#fff;border:1px solid #ffffff25;border-radius:9px;padding:7px 8px;font-size:11px;font-weight:700}
+.dcm-seg button.on{background:linear-gradient(120deg,#627dff,#a15bff);border-color:transparent}
+.dcm-big{font-size:26px;font-weight:900;line-height:1}.dcm-big small{font-size:10px;color:#8fa4cc;margin-left:4px;font-weight:600}
+.dcm-g{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;margin-top:6px}.dcm-g span{color:#8fa4cc}.dcm-g b{text-align:right}
+.dcm-st{font-size:11px;line-height:1.4}.dcm-warn{color:#fbbf24}
+.dcm-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}.dcm-tile{background:var(--panel2);border:1px solid var(--border);border-radius:11px;padding:9px}
+.dcm-tile span{display:block;font-size:10px;color:var(--muted)}.dcm-tile b{font-size:16px}
+.dcm-bar{height:7px;border-radius:5px;background:var(--panel2);overflow:hidden;margin-top:6px}.dcm-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4ade80,#fbbf24,#ef4444)}
+@media(max-width:700px){.dcm-hud{max-width:170px;font-size:10px}.dcm-big{font-size:20px}}`;
+  document.head.appendChild(st);
+ }
+ const hud = document.createElement("div"); hud.className = "dcm-hud"; hud.id = "dcmHud";
+ hud.innerHTML = `<div class="dcm-seg" id="dcSeg"><button data-act="mode" data-v="motor">⚙ Motor</button><button data-act="mode" data-v="gen">⚡ Generator</button></div>
+  <div class="dcm-card"><div class="dcm-big"><span id="hRpm">0</span><small id="hDir">RPM</small></div>
+  <div class="dcm-g"><span>Voltage</span><b id="hV">0.00 V</b><span>Current</span><b id="hI">0 mA</b><span>Power</span><b id="hP">0 mW</b></div>
+  <div class="dcm-st" id="hSt" style="margin-top:6px"></div></div>`;
+ viewer.appendChild(hud);
+
+ // ---------- Tools drawer + controls ----------
+ document.getElementById("mmDrawer")?.remove();
+ const dr = document.createElement("div"); dr.id = "mmDrawer"; dr.className = "mm-drawer";
+ dr.innerHTML = `<button class="mm-tab" data-d="toggle" aria-expanded="false" aria-controls="mmPanel">🧰 TOOLS</button>
+  <div class="mm-panel" id="mmPanel">
+   <div><h4>⚡ LOAD (generator mode)</h4><div class="mm-grid"><button data-act="load" data-v="bulb">💡 Bulb</button><button data-act="load" data-v="led">🔴 LEDs</button></div><button data-act="load" data-v="spk" style="width:100%;margin-top:6px">🔊 Speaker</button></div>
+   <div><h4>🌬 FREE ENERGY</h4><button data-act="wind" style="width:100%">🌬 Wind blower</button><div class="mm-grid" style="margin-top:6px"><button data-act="kick" data-v="1">⟲ Spin</button><button data-act="kick" data-v="-1">⟳ Spin</button></div><button data-act="brake" style="width:100%;margin-top:6px">✋ Brake</button></div>
+   <div><h4>⚙ HAND GEAR</h4><div class="mm-grid"><button data-act="gear" data-v="1">×1</button><button data-act="gear" data-v="2">×2</button><button data-act="gear" data-v="3">×3</button><button data-act="gear" data-v="4">×4</button></div></div>
+   <div><h4>🔌 WIRING</h4><button data-act="swap" style="width:100%">⇄ Swap load leads</button><button data-act="pol" style="width:100%;margin-top:6px">± Reverse battery</button></div>
+   <div><h4>🔊 SOUND & DATA</h4><div class="mm-grid"><button data-act="sound">🔊 Sound</button><button data-act="reset">↺ Reset Wh</button></div></div>
+  </div>`;
+ viewer.appendChild(dr);
+ $("physicsControls").innerHTML = `
+  <div class="control"><label>Battery voltage (motor mode)</label><input id="dcVolt" type="range" min="0" max="12" step="0.5" value="6"><b id="dcVoltV">6.0 V</b></div>
+  <div class="control"><label>Wind speed (blower)</label><input id="dcWind" type="range" min="0" max="10" step="0.5" value="0"><b id="dcWindV">Off</b></div>
+  <div class="control"><label>Magnet strength (B)</label><input id="dcB" type="range" min="50" max="150" step="5" value="100"><b id="dcBV">100 %</b></div>
+  <div class="control"><label>Coil turns (N)</label><input id="dcN" type="range" min="60" max="160" step="10" value="100"><b id="dcNV">100 turns</b></div>
+  <div class="control"><label>Number of wings</label><input id="dcBl" type="range" min="2" max="6" step="1" value="4"><b id="dcBlV">4 blades</b></div>
+  <div class="control"><label>Mode</label><div class="mm-grid" id="dcMode2" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button class="btn" data-act="mode" data-v="motor">⚙ Motor</button><button class="btn" data-act="mode" data-v="gen">⚡ Generator</button></div></div>
+  <div class="control" style="grid-column:1/-1"><div class="dcm-tiles" id="dcTiles"></div><div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:10px"><canvas id="dcAx" width="220" height="200" style="width:220px;height:200px;max-width:100%;background:#0b1424;border-radius:12px;border:1px solid var(--border)"></canvas><div style="flex:1;min-width:200px;font-size:11px;color:var(--muted);line-height:1.7">Live <strong style="color:var(--text)">Fleming's left-hand rule</strong> view (looking along the shaft): ⊙ current towards you, ⊗ current away, red arrows = force on the wires, curved arrow = torque. Field B runs from N → S.<div style="margin-top:8px"><b style="color:var(--text)">Hand effort</b><div class="dcm-bar"><i id="dcEff"></i></div></div></div></div></div>`;
+ const tiles = [["rpm", "Speed"], ["emf", "Voltage"], ["amp", "Current"], ["pow", "Electric power"], ["mech", "Mechanical power"], ["eff", "Efficiency"], ["en", "Energy made"], ["tmp", "Coil temp"]];
+ $("dcTiles").innerHTML = tiles.map(([id, t]) => `<div class="dcm-tile"><span>${t}</span><b id="t_${id}">–</b></div>`).join("");
+ $("physicsInfo").innerHTML = `<strong>DC Motor & Generator (Class 10):</strong> A current-carrying coil in a magnetic field feels a force <strong>F = B·I·L</strong> (direction by <strong>Fleming's left-hand rule</strong>). The <strong>split-ring commutator</strong> reverses the current every half turn so the coil keeps turning → <strong>electrical energy → motion (motor)</strong>.<br>
+  Turn the same machine by hand or wind and the coil cuts field lines: <strong>e = B·N·A·ω</strong> (Faraday's law) → <strong>motion → electricity (generator)</strong>. Heavier loads draw more current and the magnetic force opposes your push (<strong>Lenz's law</strong>) — try the bulb, then add the speaker!<br>
+  <strong>Try:</strong> ① Generator mode → drag the wings in circles: bulb glows. ② Tick LEDs: red lights first, blue/white need more speed (higher forward voltage). ③ Spin clockwise: LEDs stay dark (one-way diode) but the bulb still glows — swap the leads to fix it. ④ Switch on the wind blower. ⑤ More magnet strength or turns → more voltage.<br>
+  <span class="muted">Note: it is not truly "free" — the energy comes from your muscles or the wind.</span>`;
+
+ // ---------- state sync ----------
+ const $$ = s => document.querySelectorAll(s);
+ function sync() {
+  $$("#dcSeg [data-v], #dcMode2 [data-v]").forEach(b => b.classList.toggle("on", b.dataset.v === ST.mode));
+  const on = {bulb: ST.bulbOn, led: ST.ledOn, spk: ST.spkOn}; dr.querySelectorAll("[data-act=load]").forEach(b => b.classList.toggle("on", on[b.dataset.v]));
+  dr.querySelectorAll("[data-act=gear]").forEach(b => b.classList.toggle("on", +b.dataset.v === ST.gear));
+  dr.querySelector("[data-act=wind]").classList.toggle("on", ST.windOn); dr.querySelector("[data-act=sound]").classList.toggle("on", ST.sound);
+  dr.querySelector("[data-act=swap]").classList.toggle("on", ST.swap < 0); dr.querySelector("[data-act=pol]").classList.toggle("on", ST.pol < 0);
+  $("dcWindV").textContent = ST.windOn ? ST.windV.toFixed(1) + " m/s" : "Off"; blow.visible = ST.windOn; windPts.visible = ST.windOn;
+  psu.visible = true; busP.visible = busN.visible = ST.mode === "gen";
+  bulbG.visible = true; buildWires();
+ }
+ const act = (a, v) => {
+  if (a === "mode") { ST.mode = v; if (v === "gen") ST.bulbOn = ST.bulbOn || !(ST.ledOn || ST.spkOn); }
+  else if (a === "load") { const k = {bulb: "bulbOn", led: "ledOn", spk: "spkOn"}[v]; ST[k] = !ST[k]; ST.mode = "gen"; if (v === "spk" && ST.spkOn) ensureAudio(); }
+  else if (a === "wind") { ST.windOn = !ST.windOn; if (ST.windOn && ST.windV < 1) { ST.windV = 6; $("dcWind").value = 6; } }
+  else if (a === "kick") SS.om += 30 * +v; else if (a === "brake") SS.om *= 0.15;
+  else if (a === "gear") ST.gear = +v; else if (a === "swap") ST.swap *= -1; else if (a === "pol") ST.pol *= -1;
+  else if (a === "sound") { ST.sound = !ST.sound; if (ST.sound) ensureAudio(); } else if (a === "reset") { SS.E = 0; SS.Ein = 0; }
+  sync();
+ };
+ const onClick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.d === "toggle") { const o = dr.classList.toggle("open"); b.setAttribute("aria-expanded", o); b.textContent = o ? "✕ CLOSE" : "🧰 TOOLS"; return; }
+  if (b.dataset.act) act(b.dataset.act, b.dataset.v);
+ };
+ dr.addEventListener("click", onClick); hud.addEventListener("click", onClick); $("physicsControls").addEventListener("click", onClick);
+ $("dcVolt").oninput = e => { ST.volt = +e.target.value; $("dcVoltV").textContent = ST.volt.toFixed(1) + " V"; knob.rotation.z = -ST.volt / 12 * 4.2 + 2.1; };
+ $("dcWind").oninput = e => { ST.windV = +e.target.value; ST.windOn = ST.windV > 0; sync(); };
+ $("dcB").oninput = e => { ST.B = +e.target.value / 100; $("dcBV").textContent = e.target.value + " %"; };
+ $("dcN").oninput = e => { ST.turns = +e.target.value; $("dcNV").textContent = ST.turns + " turns"; };
+ $("dcBl").oninput = e => { ST.blades = +e.target.value; $("dcBlV").textContent = ST.blades + " blades"; buildBlades(ST.blades); };
+ knob.rotation.z = -ST.volt / 12 * 4.2 + 2.1;
+ sync();
+
+ // ---------- drag the wings by hand ----------
+ const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -FZ), hp = new THREE.Vector3();
+ const polar = e => { const r = cvs.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, w.camera); if (!ray.ray.intersectPlane(plane, hp)) return null; return {a: Math.atan2(hp.y - AY, hp.x - MX), r: Math.hypot(hp.x - MX, hp.y - AY)}; };
+ const wrap = a => { while (a > Math.PI) a -= TAU; while (a < -Math.PI) a += TAU; return a; };
+ let drag = null;
+ const onDown = e => {
+  if (e.button > 0) return; const p = polar(e); if (!p || p.r > 2.2 || p.r < 0.2) return;
+  drag = {last: p.a, tgt: SS.th, wh: 0, t: performance.now()}; touched = true; w.controls.enabled = false; e.stopImmediatePropagation(); try { cvs.setPointerCapture(e.pointerId); } catch (_) {} cvs.style.cursor = "grabbing";
+  if (ST.spkOn || ST.sound) ensureAudio();
+ };
+ const onMove = e => {
+  const p = polar(e);
+  if (!drag) { if (e.buttons === 0) cvs.style.cursor = p && p.r < 2.2 && p.r > 0.2 ? "grab" : ""; return; }
+  if (!p) return; const now = performance.now(), d = wrap(p.a - drag.last) * ST.gear; drag.last = p.a; drag.tgt += d;
+  drag.wh = drag.wh * 0.6 + (d / Math.max((now - drag.t) / 1000, 0.006)) * 0.4; drag.t = now;
+ };
+ const onUp = () => { if (!drag) return; drag = null; w.controls.enabled = true; cvs.style.cursor = ""; };
+ cvs.addEventListener("pointerdown", onDown, true); cvs.addEventListener("pointermove", onMove); cvs.addEventListener("pointerup", onUp); cvs.addEventListener("pointercancel", onUp);
+
+ // ---------- axial (Fleming) diagram ----------
+ const axc = $("dcAx").getContext("2d");
+ const arrow = (c, x0, y0, x1, y1, hs = 6) => { const a = Math.atan2(y1 - y0, x1 - x0); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x1 - hs * Math.cos(a - 0.45), y1 - hs * Math.sin(a - 0.45)); c.lineTo(x1 - hs * Math.cos(a + 0.45), y1 - hs * Math.sin(a + 0.45)); c.closePath(); c.fill(); };
+ function drawAxial(o) {
+  const c = axc, cx = 110, cy = 98, rc = 46, I = o.Iin;
+  c.clearRect(0, 0, 220, 200);
+  c.fillStyle = "#d33a3a"; c.fillRect(4, 48, 34, 100); c.fillStyle = "#2f6fe0"; c.fillRect(182, 48, 34, 100);
+  c.fillStyle = "#fff"; c.font = "bold 16px sans-serif"; c.textAlign = "center"; c.fillText("N", 21, 104); c.fillText("S", 199, 104);
+  c.strokeStyle = c.fillStyle = "#8fa9ff"; c.lineWidth = 1.2; [62, 80, 98, 116, 134].forEach(y => arrow(c, 42, y, 178, y));
+  c.fillText("B", 110, 50);
+  c.strokeStyle = "#3b4a6b"; c.lineWidth = 1; c.beginPath(); c.arc(cx, cy, rc, 0, TAU); c.stroke();
+  for (let k = 0; k < 3; k++) { c.strokeStyle = "#e0a45e"; c.lineWidth = 4; c.beginPath(); const a0 = -SS.th + D(30 + 120 * k - 54), a1 = -SS.th + D(30 + 120 * k + 54); c.arc(cx, cy, 15, a0, a1); c.stroke(); }
+  c.fillStyle = "#15171c"; c.fillRect(cx - 28, cy - 4, 8, 8); c.fillRect(cx + 20, cy - 4, 8, 8);
+  const pa2 = [SS.th, SS.th + Math.PI];
+  c.strokeStyle = "#d9822b"; c.lineWidth = 3; c.beginPath(); c.moveTo(cx + rc * Math.cos(pa2[0]), cy - rc * Math.sin(pa2[0])); c.lineTo(cx + rc * Math.cos(pa2[1]), cy - rc * Math.sin(pa2[1])); c.stroke();
+  pa2.forEach(a => {
+   const x = cx + rc * Math.cos(a), y = cy - rc * Math.sin(a), s = (Math.cos(a) >= 0 ? 1 : -1) * I, mag = Math.abs(I) > 0.005;
+   c.fillStyle = "#1e293b"; c.strokeStyle = "#fff"; c.lineWidth = 1.4; c.beginPath(); c.arc(x, y, 9, 0, TAU); c.fill(); c.stroke();
+   if (mag) { c.fillStyle = "#fff"; c.strokeStyle = "#fff"; if (s > 0) { c.beginPath(); c.arc(x, y, 2.5, 0, TAU); c.fill(); } else { c.beginPath(); c.moveTo(x - 5, y - 5); c.lineTo(x + 5, y + 5); c.moveTo(x + 5, y - 5); c.lineTo(x - 5, y + 5); c.stroke(); } }
+   if (mag) { const L = Math.min(36, 8 + Math.abs(I) * 22), dy = s > 0 ? -L : L; c.strokeStyle = c.fillStyle = "#ff5a5a"; c.lineWidth = 2.4; arrow(c, x, y + (s > 0 ? -10 : 10), x, y + dy + (s > 0 ? -10 : 10), 7); }
+  });
+  c.fillStyle = "#9db4ff"; c.font = "10px sans-serif"; c.fillText(I > 0.005 ? "torque ⟲ (anticlockwise)" : I < -0.005 ? "torque ⟳ (clockwise)" : "no torque", cx, 190);
+ }
+
+ // ---------- main loop ----------
+ const H = 1 / 240, KP = 2.2, KD = 0.13, TMAX = 2.0; let acc = 0, uiT = 0, lcdT = 0, ripple = 0;
+ const lerp = THREE.MathUtils.lerp, clamp = THREE.MathUtils.clamp;
+ const fmtP = p => Math.abs(p) < 1 ? (p * 1000).toFixed(0) + " mW" : p.toFixed(2) + " W";
+ const fmtI = i => Math.abs(i) < 1 ? (i * 1000).toFixed(0) + " mA" : i.toFixed(2) + " A";
+ w.animated.push((dt, t) => {
+  if (window.running !== false) {
+   acc = Math.min(acc + dt, 8 * H);
+   while (acc >= H) {
+    let Th = 0;
+    if (drag) { if (performance.now() - drag.t > 70) drag.wh *= 0.85; Th = clamp(KP * (drag.tgt - SS.th) + KD * (drag.wh - SS.om), -TMAX, TMAX); }
+    dcmStep(SS, ST, H, Th); acc -= H;
+   }
+  }
+  const o = SS.o, rps = Math.abs(SS.om) / TAU, blurK = clamp((rps - 2.5) / 8, 0, 1);
+  R.rotation.z = SS.th; gh1.rotation.z = -SS.om * 0.011; gh2.rotation.z = -SS.om * 0.022;
+  gm1.opacity = 0.34 * blurK; gm2.opacity = 0.2 * blurK; blurDisc.material.opacity = 0.16 * blurK;
+  ringHint.material.opacity = touched ? Math.max(0, ringHint.material.opacity - dt * 2) : 0.45 + 0.3 * Math.sin(t * 3);
+  const hot = clamp((SS.T - 55) / 70, 0, 1), vis = Math.round(clamp(ST.turns / 20, 3, 8));
+  coilLoops.forEach(l => { l.m.visible = l.j < vis; });
+  coilMats.forEach((m, k) => { m.emissiveIntensity = clamp(Math.abs(o.Iin) / 3, 0, 1) * Math.abs(Math.cos(SS.th + D(90 + 120 * k))) * 0.7 + hot * 0.9; });
+  // bulb
+  const bb = Math.pow(clamp(SS.hB, 0, 1.5), 0.6), bcol = new THREE.Color().setHSL(lerp(0.02, 0.11, clamp(SS.hB * 1.4, 0, 1)), 1, lerp(0.45, 0.8, clamp(SS.hB, 0, 1)));
+  filMat.emissive.copy(bcol); filMat.emissiveIntensity = bb * 5; halo.material.opacity = clamp(bb * 0.9, 0, 1); halo.material.color.copy(bcol); halo.scale.setScalar(2 + bb * 3.2); bLight.intensity = bb * 22; bLight.color.copy(bcol);
+  // LEDs
+  let ls = 0; const lc2 = new THREE.Color(0, 0, 0);
+  DCM.LEDS.forEach((L, i) => { const Il = o.parts ? o.parts.led[i] : 0, b = Math.pow(clamp(Il / 0.02, 0, 1.6), 0.7); ledMats[i].emissiveIntensity = b * 4; ledHalos[i].material.opacity = clamp(b, 0, 1) * 0.9; ledHalos[i].scale.setScalar(1.2 + b * 1.6); ls += b; lc2.add(new THREE.Color(L.col).multiplyScalar(b)); });
+  lLight.intensity = ls * 3; if (ls > 0) lLight.color.copy(lc2).multiplyScalar(1 / ls).addScalar(0.15);
+  // speaker cone + sound waves
+  const sa = o.parts ? o.parts.spk : 0; ripple += SS.om * 6 * dt;
+  cone.position.z = 0.6 + clamp(sa * 0.35, -0.22, 0.22) + Math.sin(ripple) * 0.03 * clamp(Math.abs(sa) * 3, 0, 1);
+  const amp = clamp(Math.abs(sa) * 2.2, 0, 1);
+  waves.forEach((m, i) => { const ph = ((t * 1.4 + i / 4) % 1); m.scale.setScalar(1 + ph * 2.4); m.position.z = 0.7 + ph * 0.6; m.material.opacity = amp * (1 - ph) * 0.55; });
+  // PSU
+  ccLed.material.emissiveIntensity = o.cc && ST.mode === "motor" ? 3 : 0;
+  // blower + wind particles
+  if (ST.windOn) {
+   imp.rotation.z -= dt * ST.windV * 3; const v = ST.windV * 1.1;
+   for (let i = 0; i < NP; i++) { pzv[i] -= v * dt; if (pzv[i] < 1.9) { pzv[i] = 6.4 + Math.random() * 0.4; pr[i] = Math.random() * 1.0; pa[i] = Math.random() * TAU; } if (pzv[i] < 3.6) pa[i] += dt * 2.5; pp[i * 3] = MX + Math.cos(pa[i]) * pr[i]; pp[i * 3 + 1] = AY + Math.sin(pa[i]) * pr[i]; pp[i * 3 + 2] = pzv[i]; }
+   pGeo.attributes.position.needsUpdate = true;
+  }
+  // charge dots
+  flows.forEach(f => { const val = f.share(o), sp = clamp(val * 0.55, -1.6, 1.6); f.ph = (f.ph + sp * dt + 1) % 1; f.dots.forEach((d, i) => { d.visible = Math.abs(val) > 0.004; if (d.visible) d.position.copy(f.curve.getPointAt((f.ph + i / f.dots.length) % 1)); }); });
+  // audio
+  if (actx && og) {
+   let g = 0, f0 = 60 + Math.abs(SS.om) * 4.2;
+   if (ST.sound) { if (ST.mode === "gen" && ST.spkOn) g = clamp(Math.abs(sa) * 0.5, 0, 0.32) * (Math.abs(SS.om) > 2 ? 1 : 0); else if (ST.mode === "motor") g = clamp(Math.abs(SS.om) / 90, 0, 0.07); }
+   const n = actx.currentTime; osc.frequency.setTargetAtTime(clamp(f0, 40, 900), n, 0.05); og.gain.setTargetAtTime(g, n, 0.06);
+  }
+  // UI at ~10 Hz
+  uiT += dt; if (uiT > 0.1) {
+   uiT = 0;
+   const rpm = Math.abs(SS.om) * 60 / TAU, gen = ST.mode === "gen", V = gen ? o.v : o.Vt, I = gen ? o.Iload : o.Iin, P = gen ? o.Pout : o.Pin, Pm = o.Tem * SS.om;
+   $("hRpm").textContent = rpm.toFixed(0); $("hDir").textContent = rpm < 1 ? "RPM" : SS.om > 0 ? "RPM ⟲ ACW" : "RPM ⟳ CW";
+   $("hV").textContent = (gen && !(ST.bulbOn || ST.ledOn || ST.spkOn) ? o.e * ST.swap : V).toFixed(2) + " V"; $("hI").textContent = fmtI(Math.abs(I)); $("hP").textContent = fmtP(Math.max(P, 0));
+   let msg = "";
+   if (gen) {
+    const any = ST.bulbOn || ST.ledOn || ST.spkOn;
+    msg = !any ? "Open circuit — pick a load in 🧰 TOOLS." : drag || rpm > 5 ? `⚡ Generating ${fmtP(Math.max(P, 0))}` : "Spin the wings (drag in circles) or switch on the wind blower.";
+    if (ST.ledOn && SS.om < -3 && ST.swap > 0) msg += ` <span class="dcm-warn">LEDs are one-way: spin ⟲ anticlockwise or swap leads.</span>`;
+    if (SS.hB > 1.25) msg += ` <span class="dcm-warn">Bulb over-voltage!</span>`; if (o.parts && o.parts.led.some(x => x > 0.03)) msg += ` <span class="dcm-warn">LEDs too bright!</span>`;
+   } else {
+    msg = rpm > 3 ? `⚙ Motor: electrical → motion (${fmtP(Math.max(P, 0))} in)` : "Motor stopped — raise the battery voltage.";
+    if (drag) msg += ` <span class="dcm-warn">You are holding it: current ↑</span>`; if (o.cc) msg += ` <span class="dcm-warn">3 A current limit!</span>`; if (SS.T > 70) msg += ` <span class="dcm-warn">Coil hot (${SS.T.toFixed(0)}°C)!</span>`;
+   }
+   $("hSt").innerHTML = msg;
+   $("t_rpm").textContent = rpm.toFixed(0) + " rpm"; $("t_emf").textContent = (gen ? V : o.e).toFixed(2) + " V"; $("t_amp").textContent = fmtI(Math.abs(I)); $("t_pow").textContent = fmtP(Math.max(P, 0));
+   $("t_mech").textContent = fmtP(Math.abs(Pm)); $("t_eff").textContent = gen ? (Math.abs(Pm) > 1e-4 ? clamp(P / Math.abs(Pm) * 100, 0, 100).toFixed(0) + " %" : "–") : (o.Pin > 1e-3 ? clamp(Pm / o.Pin * 100, 0, 100).toFixed(0) + " %" : "–");
+   $("t_en").textContent = gen ? (SS.E / 3.6).toFixed(2) + " mWh" : (SS.Ein / 3.6).toFixed(2) + " mWh used"; $("t_tmp").textContent = SS.T.toFixed(0) + " °C";
+   $("dcEff").style.width = (drag ? clamp(Math.abs(SS.Thand) / ST.gear / 0.15, 0.03, 1) * 100 : 0) + "%";
+   drawAxial(o);
+  }
+  lcdT += dt; if (lcdT > 0.2) { lcdT = 0; lx.fillStyle = "#c3d9a0"; lx.fillRect(0, 0, 256, 96); lx.fillStyle = "#1a2310"; lx.font = "bold 44px monospace"; lx.textAlign = "left"; lx.fillText((ST.mode === "motor" ? ST.volt * ST.pol : 0).toFixed(1) + " V", 12, 46); lx.font = "bold 28px monospace"; lx.fillText((ST.mode === "motor" ? Math.abs(o.Iin) : 0).toFixed(2) + " A", 12, 84); lcdTex.needsUpdate = true; }
+ });
+
+ // ---------- cleanup ----------
+ window.__spkStop = () => { try { og && actx && og.gain.setTargetAtTime(0, actx.currentTime, 0.02); actx && actx.suspend(); } catch (_) {} };
+ window.__wireCleanup = () => {
+  cvs.removeEventListener("pointerdown", onDown, true); cvs.removeEventListener("pointermove", onMove); cvs.removeEventListener("pointerup", onUp); cvs.removeEventListener("pointercancel", onUp);
+  try { osc && osc.stop(); actx && actx.close(); } catch (_) {} actx = null; hud.remove(); dr.remove(); w.controls.enabled = true; cvs.style.cursor = "";
+  window.__spkStop = null; window.__wireCleanup = null;
+ };
+ G.traverse(o => { if (o.isMesh || o.isSprite) o.userData.noPick = true; });
+ setCamera("physics", [4.6, 6.6, 15.4], [2.2, 1.7, 0.4]);
 }
 
 // ==========================================
