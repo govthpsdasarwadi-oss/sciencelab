@@ -478,6 +478,7 @@ html.splash-on,html.splash-on body{overflow:hidden}
   <div class="nav-label">LEARNING</div>
   <nav class="nav">
    <button data-page="quiz">✎ NCERT Quiz (18)</button>
+   <button data-page="fun">🫧 Fun: Bubble Pop</button>
    <button data-page="about">ⓘ About Lab</button>
   </nav>
  </div>
@@ -697,6 +698,65 @@ html.splash-on,html.splash-on body{overflow:hidden}
  </div>
 </section>
 
+<!-- FUN: BUBBLE POP -->
+<style>
+.bp-wrap{display:grid;gap:14px}
+.bp-stage{position:relative;height:min(68vh,600px);min-height:340px;border-radius:17px;overflow:hidden;border:1px solid var(--border);background:radial-gradient(ellipse at 50% 30%,#14315a,#050a16 85%);box-shadow:inset 0 0 40px rgba(0,0,0,.6);touch-action:none}
+.bp-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:.55;display:none}
+.bp-stage.cam video{display:block}
+.bp-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bp-hud{position:absolute;left:14px;top:14px;display:flex;gap:8px;pointer-events:none;flex-wrap:wrap}
+.bp-chip{background:rgba(8,13,25,.62);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.1);color:#fff;border-radius:10px;padding:7px 12px;font-size:12px}
+.bp-chip b{font-size:16px;margin-left:4px}
+.bp-msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:rgba(5,10,22,.72);backdrop-filter:blur(3px);color:#fff;z-index:3}
+.bp-msg.hide{display:none}
+.bp-msg div{max-width:430px}
+.bp-msg h3{font-size:20px;margin-bottom:10px}
+.bp-msg p{font-size:13px;line-height:1.7;color:#c5d0ec;margin-bottom:16px}
+.bp-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.bp-notes{margin:0;padding-left:18px;display:grid;gap:6px;font-size:12px;line-height:1.7;color:var(--muted)}
+.bp-notes strong{color:var(--text)}
+.bp-status{font-size:12px;color:var(--muted)}
+</style>
+<section class="page" id="fun">
+ <div class="bp-wrap">
+  <div class="card">
+   <h2>🫧 Fun: Bubble Popping</h2>
+   <p class="muted" style="margin:8px 0 0">Try popping the falling drops with your hands.</p>
+  </div>
+  <div class="bp-stage" id="bpStage">
+   <video id="bpVideo" playsinline muted></video>
+   <canvas id="bpCanvas" aria-label="Bubble popping game"></canvas>
+   <div class="bp-hud" aria-live="polite">
+    <div class="bp-chip">Popped<b id="bpScore">0</b></div>
+    <div class="bp-chip">Best<b id="bpBest">0</b></div>
+    <div class="bp-chip" id="bpHands">Hands: 0</div>
+   </div>
+   <div class="bp-msg" id="bpMsg">
+    <div>
+     <h3 id="bpMsgTitle">Ready to play?</h3>
+     <p id="bpMsgText">Allow camera access when your browser asks, then wave your hands in front of the camera to pop the falling drops.</p>
+     <div class="bp-actions">
+      <button class="btn primary" id="bpStart">Start camera</button>
+     </div>
+    </div>
+   </div>
+  </div>
+  <div class="card">
+   <ul class="bp-notes">
+    <li>If your PC doesn’t have a camera, it won’t work.</li>
+    <li>When the web browser asks for access to the camera, please allow it. <strong>Personal data is never stored on the server</strong> — video is processed only in your browser.</li>
+    <li>Please use a high-performance CPU for smooth image processing.</li>
+   </ul>
+   <div class="bp-actions" style="justify-content:flex-start;margin-top:12px">
+    <button class="btn" id="bpStop">Stop camera</button>
+    <button class="btn" id="bpReset">Reset score</button>
+    <span class="bp-status" id="bpStatus" role="status"></span>
+   </div>
+  </div>
+ </div>
+</section>
+
 <!-- ABOUT -->
 <section class="page" id="about">
  <div class="card">
@@ -869,6 +929,7 @@ const titles = {
  biology: ["Biology Laboratory", "NCERT Class 6–10 Anatomy, Cells & Life Processes."],
  space: ["Space Exploration", "Discover our planetary system."],
  quiz: ["NCERT Science Challenge", "Test your Class 6–10 science knowledge."],
+ fun: ["Fun Zone", "Pop the falling drops with your hands."],
  about: ["About Science Lab", "Interactive NCERT 3D science education."]
 };
 
@@ -2094,51 +2155,339 @@ function buildHeatConduction() {
  });
 }
 
-// P5: Liquid Pressure & Depth (Class 8)
+// P5: Liquid Pressure & Depth (Class 8) — realistic glass tank, tap-fill, Torricelli jets
 function buildLiquidPressure() {
- const w = scenes.physics;
- const tank = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 4.2, 32, 1, true), new THREE.MeshPhysicalMaterial({color: 0xbae6fd, transparent: true, opacity: 0.28, side: THREE.DoubleSide}));
- tank.position.set(0, 1.5, 0); w.scene.add(tank);
+ const w = scenes.physics, S = w.scene, cvs = w.renderer.domElement;
+ const G = new THREE.Group(); S.add(G);
 
- const water = new THREE.Mesh(new THREE.CylinderGeometry(1.34, 1.34, 3.2, 32), new THREE.MeshPhysicalMaterial({color: 0x0284c7, transparent: true, opacity: 0.65, roughness: 0.1}));
- water.position.set(0, 1.0, 0); w.scene.add(water);
+ // ---------- constants (1 scene unit = 10 cm) ----------
+ const TX = -3.4, HX = 1.2, HZ = 0.8, WB = 1.3, TH = 4.5, MAXL = 4.2, GV = 7;
+ const WW = 2 * (HX - 0.04), WD = 2 * (HZ - 0.04), AREA = WW * WD;
+ const X0 = TX + HX + 0.3, R_HOLE = 0.065, AH = Math.PI * R_HOLE * R_HOLE;
+ const BW = 14, BD = 6, BXC = 1, YS = 7.38;
+ const ST = {level: 2.8, rho: 1.0, rate: 1.0, tapOn: false, flow: 0, arrows: true, sound: true};
+ const HOLES = [0.6, 1.4, 2.2, 3.0].map((hh, i) => ({i, hh, open: true, acc: 0, amt: 0}));
 
- const jets = [];
- [0.3, 1.1, 1.9].forEach(y => {
-  const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.25, 12), material(0x94a3b8, 0.3, 0.8));
-  nozzle.rotation.z = -Math.PI / 2; nozzle.position.set(1.42, y, 0); w.scene.add(nozzle);
-  const streamPts = [];
-  for (let i = 0; i <= 20; i++) streamPts.push(new THREE.Vector3(1.5, y, 0));
-  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(streamPts), new THREE.LineBasicMaterial({color: 0x38bdf8}));
-  w.scene.add(line);
-  jets.push({y, line});
+ const chrome = material(0xdfe6ee, 0.14, 1), steel = material(0x5b6b84, 0.4, 0.85), dark = material(0x1c2740, 0.5, 0.6), red = material(0xb3191f, 0.5, 0.05);
+ const mk = (geo, mat, x = 0, y = 0, z = 0, parent = G, noShadow = false) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); if (noShadow) m.userData.noShadow = true; parent.add(m); return m; };
+
+ // make the shadow camera big enough for this wide scene
+ S.traverse(o => { if (o.isDirectionalLight && o.castShadow) { const c = o.shadow.camera; c.left = -14; c.right = 14; c.top = 14; c.bottom = -8; c.far = 60; c.updateProjectionMatrix(); o.shadow.mapSize.set(2048, 2048); } });
+
+ // ---------- liquid colour from density ----------
+ const STOPS = [[0.7, 0xe0a93a], [1.0, 0x2f9bf2], [1.3, 0x38c9b8], [1.6, 0x9a82f5]];
+ const liquidColor = r => { for (let i = 0; i < STOPS.length - 1; i++) if (r <= STOPS[i + 1][0]) { const t = (r - STOPS[i][0]) / (STOPS[i + 1][0] - STOPS[i][0]); return new THREE.Color(STOPS[i][1]).lerp(new THREE.Color(STOPS[i + 1][1]), Math.min(1, Math.max(0, t))); } return new THREE.Color(STOPS[STOPS.length - 1][1]); };
+ const liquidName = r => r < 0.9 ? "oil / kerosene-like" : r <= 1.05 ? "water" : r <= 1.35 ? "salt solution (brine)" : "heavy liquid (glycerine-type)";
+ let LC = liquidColor(1.0);
+
+ // ---------- lab bench with floor ruler ----------
+ const bc = document.createElement("canvas"); bc.width = BW * 100; bc.height = BD * 100; const bx = bc.getContext("2d");
+ 
+ bx.strokeStyle = "rgba(255,255,255,.035)"; bx.lineWidth = 1;
+ for (let x = 0; x <= BW; x++) { bx.beginPath(); bx.moveTo(x * 100, 0); bx.lineTo(x * 100, bc.height); bx.stroke(); }
+ for (let z = 0; z <= BD; z++) { bx.beginPath(); bx.moveTo(0, z * 100); bx.lineTo(bc.width, z * 100); bx.stroke(); }
+ const rx0 = (X0 - (BXC - BW / 2)) * 100;
+ bx.fillStyle = "rgba(255,225,120,.35)"; bx.fillRect(rx0 - 1, 0, 2, bc.height);
+ bx.fillStyle = "#f2e6b8"; bx.fillRect(rx0 - 12, 548, 912, 44);
+ bx.fillStyle = "#1b1b1b"; bx.font = "bold 15px Arial, sans-serif"; bx.textAlign = "center";
+ for (let cm = 0; cm <= 90; cm++) { const x = rx0 + cm * 10; bx.fillRect(x - 0.5, 548, 1, cm % 10 === 0 ? 22 : cm % 5 === 0 ? 15 : 9); if (cm % 10 === 0) bx.fillText(String(cm), x, 582); }
+ bx.textAlign = "left"; bx.font = "12px Arial, sans-serif"; bx.fillText("cm", rx0 + 922, 582);
+ const benchTex = new THREE.CanvasTexture(bc); benchTex.colorSpace = THREE.SRGBColorSpace; benchTex.anisotropy = 8;
+ const benchTop = new THREE.MeshStandardMaterial({map: benchTex, transparent: true, roughness: 0.5, metalness: 0.05, depthWrite: false}), benchSide = new THREE.MeshBasicMaterial({visible: false});
+ const bench = mk(new THREE.BoxGeometry(BW, 0.5, BD), [benchSide, benchSide, benchTop, benchSide, benchSide, benchSide], BXC, -0.25, 0);
+ bench.receiveShadow = true; bench.userData.noShadow = true; bench.renderOrder = 0;
+ 
+
+ // wet map (puddles painted where the jets land)
+ const wc = document.createElement("canvas"); wc.width = BW * 100; wc.height = BD * 100; const wctx = wc.getContext("2d");
+ const wetTex = new THREE.CanvasTexture(wc); wetTex.colorSpace = THREE.SRGBColorSpace; let wetDirty = false;
+ const wet = mk(new THREE.PlaneGeometry(BW, BD), new THREE.MeshPhysicalMaterial({map: wetTex, transparent: true, roughness: 0.04, metalness: 0, clearcoat: 1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2}), BXC, 0.004, 0, G, true);
+ wet.rotation.x = -Math.PI / 2; wet.renderOrder = 1;
+ const paintWet = (x, z) => {
+  const px = (x - (BXC - BW / 2)) * 100, py = (z + BD / 2) * 100; if (px < 0 || px > wc.width || py < 0 || py > wc.height) return;
+  const r = 8 + Math.random() * 10, gx = px + (Math.random() - 0.5) * 16, gy = py + (Math.random() - 0.5) * 16, c = LC.clone().lerp(new THREE.Color(1, 1, 1), 0.25);
+  const rgb = `${Math.round(c.r * 255)},${Math.round(c.g * 255)},${Math.round(c.b * 255)}`, g = wctx.createRadialGradient(gx, gy, 0, gx, gy, r);
+  g.addColorStop(0, `rgba(${rgb},.20)`); g.addColorStop(1, `rgba(${rgb},0)`); wctx.fillStyle = g; wctx.fillRect(gx - r, gy - r, 2 * r, 2 * r); wetDirty = true;
+ };
+
+ // ---------- stand + tank ----------
+ mk(new THREE.BoxGeometry(2.7, 0.14, 1.9), steel, TX, 1.03, 0);
+ [[-1.2, -0.8], [1.2, -0.8], [-1.2, 0.8], [1.2, 0.8]].forEach(([x, z]) => mk(new THREE.BoxGeometry(0.12, 1.03, 0.12), dark, TX + x, 0.515, z));
+ mk(new THREE.BoxGeometry(2.6, 0.2, 1.8), dark, TX, 1.2, 0);
+
+ const glassMat = new THREE.MeshPhysicalMaterial({color: 0xcfe8ff, transparent: true, opacity: 0.16, roughness: 0.03, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05, depthWrite: false, side: THREE.DoubleSide});
+ const glass = (sx, sy, sz, x, z) => { const m = mk(new THREE.BoxGeometry(sx, sy, sz), glassMat, TX + x, WB + TH / 2, z, G, true); m.renderOrder = 4; return m; };
+ glass(2 * HX + 0.06, TH, 0.04, 0, HZ); glass(2 * HX + 0.06, TH, 0.04, 0, -HZ); glass(0.04, TH, 2 * HZ, HX, 0); glass(0.04, TH, 2 * HZ, -HX, 0);
+ [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => mk(new THREE.CylinderGeometry(0.04, 0.04, TH + 0.04, 10), chrome, TX + a * HX, WB + TH / 2, b * HZ));
+ [[0, HZ, 2 * HX + 0.1, 0.06], [0, -HZ, 2 * HX + 0.1, 0.06]].forEach(([x, z, sx, sz]) => mk(new THREE.BoxGeometry(sx, 0.06, sz), chrome, TX + x, WB + TH, z));
+ [[HX], [-HX]].forEach(([x]) => mk(new THREE.BoxGeometry(0.06, 0.06, 2 * HZ), chrome, TX + x, WB + TH, 0));
+
+ // vertical ruler on the front glass (cm)
+ const rc = document.createElement("canvas"); rc.width = 64; rc.height = 880; const rctx = rc.getContext("2d");
+ rctx.fillStyle = "rgba(8,14,28,.38)"; rctx.fillRect(0, 0, 64, 880); rctx.fillStyle = "#ffffff"; rctx.font = "bold 19px Arial, sans-serif"; rctx.textAlign = "left";
+ for (let cm = 0; cm <= 44; cm++) { const y = 880 - cm * 20; rctx.fillRect(0, y - 1, cm % 10 === 0 ? 38 : cm % 5 === 0 ? 24 : 13, 2); if (cm % 10 === 0 && cm > 0) rctx.fillText(String(cm), 40, y + 7); }
+ const rTex = new THREE.CanvasTexture(rc); rTex.colorSpace = THREE.SRGBColorSpace;
+ const ruler = mk(new THREE.PlaneGeometry(0.32, 4.4), new THREE.MeshBasicMaterial({map: rTex, transparent: true, depthWrite: false}), TX - HX + 0.22, WB + 2.2, HZ + 0.035, G, true); ruler.renderOrder = 6;
+
+ // ---------- water ----------
+ const waterMat = new THREE.MeshPhysicalMaterial({color: LC, transparent: true, opacity: 0.72, roughness: 0.08, metalness: 0, clearcoat: 0.4, envMapIntensity: 0.5, depthWrite: false, side: THREE.DoubleSide});
+ const wGeo = new THREE.BoxGeometry(1, 1, 1); wGeo.translate(0, 0.5, 0);
+ const water = mk(wGeo, waterMat, TX, WB, 0, G, true); water.renderOrder = 2;
+ const sGeo = new THREE.PlaneGeometry(WW, WD, 28, 18); sGeo.rotateX(-Math.PI / 2);
+ const surfMat = waterMat.clone(); surfMat.opacity = 0.8;
+ const surf = mk(sGeo, surfMat, TX, WB + ST.level, 0, G, true); surf.renderOrder = 3;
+ const sp = sGeo.attributes.position, nV = sp.count, bxs = new Float32Array(nV), bzs = new Float32Array(nV);
+ for (let i = 0; i < nV; i++) { bxs[i] = sp.getX(i); bzs[i] = sp.getZ(i); }
+ const lvlLine = mk(new THREE.BoxGeometry(1, 0.012, 0.012), new THREE.MeshBasicMaterial({color: 0xbfe6ff, transparent: true, opacity: 0.9}), 0, 0, HZ + 0.05, G, true); lvlLine.renderOrder = 6;
+
+ // ripples where the tap water lands
+ const rings = [0, 1, 2].map(() => { const m = mk(new THREE.RingGeometry(0.82, 1, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide}), TX, WB, 0, G, true); m.renderOrder = 5; return m; });
+
+ // ---------- small canvas sprites (tags) ----------
+ const mkTag = (cw, ch, sx, sy) => { const c = document.createElement("canvas"); c.width = cw; c.height = ch; const x = c.getContext("2d"), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const sprite = new THREE.Sprite(new THREE.SpriteMaterial({map: t, transparent: true, depthWrite: false, depthTest: false})); sprite.scale.set(sx, sy, 1); sprite.renderOrder = 10;
+  return {sprite, draw(text, col = "#e8f1ff", border = "rgba(130,160,255,.6)") { x.clearRect(0, 0, cw, ch); x.fillStyle = "rgba(8,14,28,.86)"; x.beginPath(); x.roundRect(4, 4, cw - 8, ch - 8, ch / 3); x.fill(); x.strokeStyle = border; x.lineWidth = 3; x.stroke(); x.fillStyle = col; x.font = `bold ${Math.round(ch * 0.46)}px Inter, Arial, sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(text, cw / 2, ch / 2 + 2); t.needsUpdate = true; }}; };
+ const lvlTag = mkTag(320, 90, 1.12, 0.32); G.add(lvlTag.sprite);
+
+ // ---------- the tap above the tank ----------
+ const tapG = new THREE.Group(); G.add(tapG);
+ const RX = TX - 3.5, AY = 8.15;
+ mk(new THREE.CylinderGeometry(0.4, 0.46, 0.12, 24), steel, RX, 0.06, 0, tapG);
+ mk(new THREE.CylinderGeometry(0.13, 0.13, AY, 20), chrome, RX, AY / 2, 0, tapG);
+ mk(new THREE.SphereGeometry(0.17, 20, 16), chrome, RX, AY, 0, tapG);
+ const arm = mk(new THREE.CylinderGeometry(0.13, 0.13, TX - RX, 20), chrome, (TX + RX) / 2, AY, 0, tapG); arm.rotation.z = Math.PI / 2;
+ mk(new THREE.SphereGeometry(0.17, 20, 16), chrome, TX, AY, 0, tapG);
+ mk(new THREE.CylinderGeometry(0.13, 0.13, 0.6, 20), chrome, TX, AY - 0.3, 0, tapG);
+ mk(new THREE.CylinderGeometry(0.17, 0.145, 0.24, 20), steel, TX, YS + 0.12, 0, tapG);
+ const valve = new THREE.Group(); valve.position.set(TX - 1.35, AY, 0); tapG.add(valve);
+ mk(new THREE.CylinderGeometry(0.24, 0.24, 0.36, 24), steel, 0, 0, 0, valve);
+ mk(new THREE.CylinderGeometry(0.06, 0.06, 0.42, 12), chrome, 0, 0.3, 0, valve);
+ const handle = new THREE.Group(); handle.position.y = 0.52; valve.add(handle);
+ mk(new THREE.BoxGeometry(1.0, 0.09, 0.15), red, 0, 0, 0, handle); mk(new THREE.SphereGeometry(0.12, 16, 12), red, 0.5, 0, 0, handle); mk(new THREE.SphereGeometry(0.12, 16, 12), red, -0.5, 0, 0, handle);
+ handle.rotation.y = Math.PI / 2;
+ const tapTag = mkTag(320, 90, 1.25, 0.35); tapTag.sprite.position.set(TX + 1.15, AY + 0.62, 0); tapG.add(tapTag.sprite);
+
+ // inflow stream (flowing streaks)
+ const sc = document.createElement("canvas"); sc.width = 64; sc.height = 256; const sx = sc.getContext("2d");
+ sx.fillStyle = "#9fd2ff"; sx.fillRect(0, 0, 64, 256);
+ for (let i = 0; i < 26; i++) { sx.fillStyle = `rgba(255,255,255,${0.25 + Math.random() * 0.5})`; sx.fillRect(Math.random() * 60, Math.random() * 256, 2 + Math.random() * 3, 20 + Math.random() * 60); }
+ for (let i = 0; i < 14; i++) { sx.fillStyle = `rgba(30,100,190,${0.2 + Math.random() * 0.3})`; sx.fillRect(Math.random() * 60, Math.random() * 256, 3 + Math.random() * 4, 15 + Math.random() * 50); }
+ const sTex = new THREE.CanvasTexture(sc); sTex.wrapS = sTex.wrapT = THREE.RepeatWrapping; sTex.colorSpace = THREE.SRGBColorSpace;
+ const streamMat = new THREE.MeshPhysicalMaterial({color: 0xffffff, map: sTex, transparent: true, opacity: 0.72, roughness: 0.05, clearcoat: 1, depthWrite: false, side: THREE.DoubleSide});
+ const stream = mk(new THREE.CylinderGeometry(1, 0.78, 1, 18, 1, true), streamMat, TX, YS, 0, G, true); stream.renderOrder = 5; stream.visible = false;
+ const st = {vis: false, top: YS, bot: YS};
+
+ // ---------- nozzles on the right wall ----------
+ const nozzles = HOLES.map(h => {
+  const g = new THREE.Group(); g.position.set(X0, WB + h.hh, 0); G.add(g); h.grp = g;
+  const tube = mk(new THREE.CylinderGeometry(0.1, 0.1, 0.34, 18).rotateZ(Math.PI / 2), chrome, -0.17, 0, 0, g);
+  mk(new THREE.TorusGeometry(0.1, 0.03, 10, 22).rotateY(Math.PI / 2), chrome, 0, 0, 0, g);
+  mk(new THREE.CircleGeometry(R_HOLE, 18).rotateY(Math.PI / 2), new THREE.MeshBasicMaterial({color: 0x050912}), 0.001, 0, 0, g);
+  h.plug = mk(new THREE.CylinderGeometry(0.085, 0.115, 0.22, 18).rotateZ(Math.PI / 2), red, 0.03, 0, 0, g);
+  const b = mkTag(72, 72, 0.3, 0.3); b.draw(String(h.i + 1), "#ffd479", "rgba(255,212,121,.8)"); b.sprite.position.set(-0.15, 0.3, 0.12); g.add(b.sprite);
+  return g;
  });
 
- objects.liqLevel = 2.8; objects.density = 1.0;
- $("physicsControls").innerHTML = `
-  <div class="control"><label>Water height (h)</label><input id="lHeight" type="range" min="1.2" max="3.4" step="0.1" value="2.8"><b id="lHeightV">2.8 m</b></div>
-  <div class="control"><label>Liquid density (ρ)</label><input id="lDens" type="range" min="0.7" max="1.6" step="0.1" value="1.0"><b id="lDensV">1.0 g/cm³</b></div>
-  <div class="control"><label>Hydrostatic law</label><b style="color:#38bdf8">P = h · ρ · g</b></div>`;
- const updateJets = () => {
-  water.scale.y = objects.liqLevel / 3.2;
-  water.position.y = -0.6 + (objects.liqLevel * 0.5);
-  jets.forEach(j => {
-   const depth = Math.max(0, objects.liqLevel - (j.y + 0.6));
-   const speed = Math.sqrt(Math.max(0.02, depth * objects.density)) * 1.45;
-   const pts = [];
-   for (let i = 0; i <= 20; i++) {
-    const t = i / 20 * 0.8;
-    const x = 1.5 + speed * t;
-    const y = j.y - 1.2 * t * t;
-    pts.push(new THREE.Vector3(x, Math.max(-0.55, y), 0));
-   }
-   j.line.geometry.setFromPoints(pts);
-  });
+ // ---------- pressure arrows inside the tank ----------
+ const aMat = new THREE.MeshBasicMaterial({color: 0xff9a00, transparent: true, opacity: 1, depthWrite: false});
+ const shaftG = new THREE.CylinderGeometry(0.04, 0.04, 1, 8).rotateZ(-Math.PI / 2).translate(0.5, 0, 0);
+ const headG = new THREE.ConeGeometry(0.11, 0.24, 12).rotateZ(-Math.PI / 2).translate(0.11, 0, 0);
+ const arrows = [0.2, 0.6, 1.0, 1.4, 1.8, 2.2, 2.6, 3.0, 3.4, 3.8].map(hh => { const g = new THREE.Group(), s = mk(shaftG, aMat, 0, 0, 0, g, true), hd = mk(headG, aMat, 0, 0, 0, g, true); s.renderOrder = hd.renderOrder = 7; G.add(g); return {g, s, hd, y: WB + hh}; });
+ const profGeo = new THREE.BufferGeometry(), profPos = new Float32Array((arrows.length + 2) * 3); profGeo.setAttribute("position", new THREE.BufferAttribute(profPos, 3));
+ const prof = new THREE.Line(profGeo, new THREE.LineBasicMaterial({color: 0xffe08a})); prof.frustumCulled = false; prof.renderOrder = 7; prof.userData.noShadow = true; G.add(prof);
+ const TIPX = TX + HX - 0.05, AZ = 0.3;
+
+ // ---------- droplet pool (jets, splashes, bubbles) ----------
+ const NP = 3000, PX = new Float32Array(NP), PY = new Float32Array(NP), PZ = new Float32Array(NP), VX = new Float32Array(NP), VY = new Float32Array(NP), VZ = new Float32Array(NP), LF = new Float32Array(NP), SZ = new Float32Array(NP), TY = new Uint8Array(NP), AL = new Uint8Array(NP);
+ const dropMat = new THREE.MeshStandardMaterial({color: 0xffffff, roughness: 0.2, metalness: 0, transparent: true, opacity: 0.92});
+ const drops = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 6, 4), dropMat, NP); drops.frustumCulled = false; drops.userData.noShadow = true; drops.renderOrder = 4;
+ const hideM = new THREE.Matrix4().makeScale(0, 0, 0), white = new THREE.Color(1, 1, 1);
+ for (let i = 0; i < NP; i++) { drops.setMatrixAt(i, hideM); drops.setColorAt(i, white); }
+ G.add(drops);
+ let cur = 0, colDirty = false;
+ const colJet = () => LC.clone().lerp(white, 0.3), colSplash = () => LC.clone().lerp(white, 0.6), colBub = () => LC.clone().lerp(white, 0.8);
+ const spawn = (x, y, z, vx, vy, vz, type, size, life, col) => {
+  for (let k = 0; k < NP; k++) { const i = (cur + k) % NP; if (!AL[i]) { cur = (i + 1) % NP; AL[i] = 1; PX[i] = x; PY[i] = y; PZ[i] = z; VX[i] = vx; VY[i] = vy; VZ[i] = vz; TY[i] = type; SZ[i] = size; LF[i] = life; drops.setColorAt(i, col); colDirty = true; return; } }
  };
- $("lHeight").oninput = e => { objects.liqLevel = +e.target.value; $("lHeightV").textContent = (+e.target.value).toFixed(1) + " m"; updateJets(); };
- $("lDens").oninput = e => { objects.density = +e.target.value; $("lDensV").textContent = (+e.target.value).toFixed(1) + " g/cm³"; updateJets(); };
- $("physicsInfo").innerHTML = "<strong>Formula (Class 8):</strong> Liquid pressure increases with depth: <strong>P = hρg</strong>. Lower holes experience greater pressure and shoot water farther outward.";
- updateJets();
+
+ // ---------- sound (filtered water noise, starts on first click) ----------
+ const AC = window.AudioContext || window.webkitAudioContext; let actx = null, ng = null;
+ const ensureAudio = () => {
+  if (!AC || !ST.sound) return;
+  if (!actx) {
+   actx = new AC(); const n = actx.sampleRate * 2, b = actx.createBuffer(1, n, actx.sampleRate), d = b.getChannelData(0); let last = 0;
+   for (let i = 0; i < n; i++) { last = (last + 0.08 * (Math.random() * 2 - 1)) / 1.08; d[i] = last * 3.4; }
+   const src = actx.createBufferSource(); src.buffer = b; src.loop = true; const bp = actx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1500; bp.Q.value = 0.35;
+   ng = actx.createGain(); ng.gain.value = 0; src.connect(bp); bp.connect(ng); ng.connect(actx.destination); src.start();
+  }
+  if (actx.state === "suspended") actx.resume();
+ };
+
+ // ---------- UI ----------
+ const dens = "g/cm³";
+ $("physicsControls").innerHTML = `
+  <div class="control"><label>🚰 Tap above the tank</label><button class="btn primary" id="lpTap" style="width:100%"></button><b id="lpTapV" style="font-size:11px;color:var(--muted)">…or click the red handle on the tap</b></div>
+  <div class="control"><label>Tap flow rate</label><input id="lpRate" type="range" min="0.4" max="2" step="0.1" value="1"><b id="lpRateV">1.0 ×</b></div>
+  <div class="control"><label>Liquid density (ρ)</label><input id="lDens" type="range" min="0.7" max="1.6" step="0.1" value="1.0"><b id="lDensV"></b></div>
+  <div class="control"><label>Water height (h) — drag to set directly</label><input id="lHeight" type="range" min="0" max="42" step="1" value="28"><b id="lHeightV"></b></div>
+  <div class="control" style="grid-column:1/-1"><label>Experiment tools</label><div style="display:flex;flex-wrap:wrap;gap:6px">
+   <button class="btn" id="lpEmpty">⬇ Empty tank</button><button class="btn" id="lpAll">🔒 Close all holes</button><button class="btn" id="lpArr">↔ Pressure arrows: ON</button><button class="btn" id="lpSnd">🔊 Sound: ON</button><button class="btn" id="lpWipe">🧽 Wipe floor</button></div>
+   <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${HOLES.map(h => `<button class="btn" data-hole="${h.i}" id="lpB${h.i}" style="padding:6px 10px;font-size:11px"></button>`).join("")}</div></div>`;
+ $("physicsInfo").innerHTML = `<div id="lpMsg" style="margin-bottom:8px;color:var(--accent);font-weight:700;min-height:18px"></div><strong>Formula (Class 8):</strong> Liquid pressure increases with depth: <strong>P = h·ρ·g</strong>. Turn the tap on and watch the water rise: the <span style="color:#ffb020"><b>orange arrows</b></span> grow longer with depth, and the lower holes shoot water farther. A jet leaves with speed <b>v = √(2gd)</b> and lands at a distance <b>≈ 2√(d·H)</b> (d = depth of the hole, H = its height above the floor). Change the density: pressure on the wall (arrow length and kPa) changes, but jet speed stays the same, because a denser liquid is also heavier to push.`;
+
+ const msg = t => { const m = $("lpMsg"); if (m) m.textContent = t; };
+ const sY = () => WB + ST.level;
+ const refreshTap = () => {
+  $("lpTap").textContent = ST.tapOn ? "⏹ Turn tap OFF" : "💧 Turn tap ON";
+  tapTag.draw(ST.tapOn ? "TAP  ON" : "TAP  OFF", ST.tapOn ? "#7dd3fc" : "#fca5a5", ST.tapOn ? "rgba(125,211,252,.8)" : "rgba(252,165,165,.7)");
+ };
+ const setTap = on => {
+  ensureAudio();
+  if (on && ST.level >= MAXL - 0.03) { msg("The tank is already full. Open a hole, or lower the water, then turn the tap on."); return; }
+  ST.tapOn = on; if (on) { st.vis = true; st.top = YS; st.bot = YS; msg("Tap ON: water falls from the tap. Watch the level rise and the jets get stronger."); } else msg("Tap OFF: the tank now only drains through the open holes.");
+  refreshTap();
+ };
+ const toggleHole = i => { const h = HOLES[i]; h.open = !h.open; ensureAudio(); const any = HOLES.some(x => x.open); $("lpAll").textContent = any ? "🔒 Close all holes" : "🔓 Open all holes"; msg(`Hole ${i + 1} ${h.open ? "opened" : "closed with a rubber stopper"}.`); };
+ const setDensity = r => { ST.rho = r; LC = liquidColor(r); waterMat.color.copy(LC).multiplyScalar(0.62); surfMat.color.copy(LC).multiplyScalar(0.72); waterMat.emissive.copy(LC).multiplyScalar(0.05); surfMat.emissive.copy(LC).multiplyScalar(0.05); dropMat.emissive.copy(LC).multiplyScalar(0.22); $("lDensV").textContent = r.toFixed(1) + " " + dens + " · " + liquidName(r); };
+ $("lpTap").onclick = () => setTap(!ST.tapOn);
+ $("lpRate").oninput = e => { ST.rate = +e.target.value; $("lpRateV").textContent = ST.rate.toFixed(1) + " ×"; };
+ $("lDens").oninput = e => setDensity(+e.target.value);
+ $("lHeight").oninput = e => { ST.level = Math.min(MAXL, +e.target.value / 10); };
+ $("lpEmpty").onclick = () => { ST.level = 0; ST.tapOn = false; refreshTap(); msg("Tank emptied."); };
+ $("lpAll").onclick = () => { const any = HOLES.some(x => x.open); HOLES.forEach(h => h.open = !any); $("lpAll").textContent = !any ? "🔒 Close all holes" : "🔓 Open all holes"; msg(any ? "All holes closed: no water can leave." : "All holes open."); ensureAudio(); };
+ $("lpArr").onclick = e => { ST.arrows = !ST.arrows; e.target.textContent = "↔ Pressure arrows: " + (ST.arrows ? "ON" : "OFF"); };
+ $("lpSnd").onclick = e => { ST.sound = !ST.sound; e.target.textContent = (ST.sound ? "🔊" : "🔇") + " Sound: " + (ST.sound ? "ON" : "OFF"); if (ST.sound) ensureAudio(); };
+ $("lpWipe").onclick = () => { wctx.clearRect(0, 0, wc.width, wc.height); wetDirty = true; };
+ $("physicsControls").addEventListener("click", e => { const b = e.target.closest("[data-hole]"); if (b) toggleHole(+b.dataset.hole); }); const _unused = e => { const b = e.target.closest("[data-hole]"); if (b) toggleHole(+b.dataset.hole); };
+ setDensity(1.0); refreshTap();
+
+ // ---------- clicking / hovering 3D parts ----------
+ const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+ const pick = (e, objs) => { const r = cvs.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, w.camera); return ray.intersectObjects(objs, true)[0]; };
+ const clickables = () => [{obj: valve, fn: () => setTap(!ST.tapOn)}, ...HOLES.map(h => ({obj: h.grp, fn: () => toggleHole(h.i)}))];
+ const which = e => { const cl = clickables(), h = pick(e, cl.map(c => c.obj)); if (!h) return null; for (const c of cl) { let o = h.object; while (o) { if (o === c.obj) return c; o = o.parent; } } return null; };
+ const onDown = e => { const c = which(e); if (c) { e.stopImmediatePropagation(); c.fn(); } };
+ const onMove = e => { if (e.buttons) return; cvs.style.cursor = which(e) ? "pointer" : ""; };
+ cvs.addEventListener("pointerdown", onDown, true); cvs.addEventListener("pointermove", onMove);
+ window.__spkStop = () => { cvs.removeEventListener("pointerdown", onDown, true); cvs.removeEventListener("pointermove", onMove); try { if (ng && actx) ng.gain.setTargetAtTime(0, actx.currentTime, 0.03); actx && actx.close(); } catch (_) {} actx = null; ng = null; };
+
+ // ---------- camera ----------
+ setCamera("physics", [2.4, 4.9, 14.6], [0.9, 4.0, 0]);
+
+ // ---------- simulation + animation ----------
+ const dum = new THREE.Object3D();
+ let T = 0, lblT = 0, accS = 0, accB = 0;
+ const surfaceWave = (t, agit, imp) => {
+  for (let i = 0; i < nV; i++) {
+   const x = bxs[i], z = bzs[i], r = Math.hypot(x, z);
+   const y = agit * 0.03 * (Math.sin(x * 2.6 + t * 2.1) * 0.5 + Math.sin(z * 3.4 - t * 1.7) * 0.5) + imp * 0.045 * Math.sin(r * 13 - t * 9) * Math.exp(-r * 1.3) / (1 + r * 2.5);
+   sp.setY(i, y);
+  }
+  sp.needsUpdate = true; sGeo.computeVertexNormals();
+ };
+ let agit = 0.4, impSm = 0;
+
+ w.animated.push(dt0 => {
+  const dt = window.running === false ? 0 : Math.min(dt0, 0.05); T += dt;
+  const sy = sY();
+
+  // tap handle + flow smoothing
+  ST.flow += ((ST.tapOn ? 1 : 0) - ST.flow) * Math.min(1, dt * 5);
+  handle.rotation.y += ((ST.tapOn ? 0 : Math.PI / 2) - handle.rotation.y) * Math.min(1, dt * 10);
+
+  // inflow stream front/tail
+  if (st.vis) {
+   if (ST.tapOn) st.top = YS; else st.top = Math.max(st.bot, st.top - 9 * dt);
+   if (st.bot > sy) st.bot = Math.max(sy, st.bot - 9 * dt); else st.bot = sy;
+   if (!ST.tapOn && st.top <= st.bot + 0.02) { st.vis = false; st.top = st.bot = YS; }
+  }
+  const len = st.top - st.bot, impact = st.vis && len > 0.05 && st.bot <= sy + 0.02;
+  stream.visible = st.vis && len > 0.02;
+  if (stream.visible) {
+   const r = (0.03 + 0.045 * ST.rate) * (0.3 + 0.7 * ST.flow) * (1 + 0.04 * Math.sin(T * 41));
+   stream.position.y = (st.top + st.bot) / 2; stream.scale.set(r, len, r); sTex.repeat.set(1, Math.max(1, len * 0.6)); sTex.offset.y += dt * 3.2; streamMat.color.copy(LC).lerp(white, 0.55);
+  }
+
+  // water level (tap in, Torricelli out)
+  const qin = impact ? ST.rate * 0.9 : 0; let qout = 0;
+  HOLES.forEach(h => { if (h.open && ST.level > h.hh + 0.01) qout += AH * Math.sqrt(2 * GV * (ST.level - h.hh)); });
+  ST.level = Math.min(MAXL, Math.max(0, ST.level + (qin - qout) / AREA * dt));
+  if (ST.level >= MAXL - 0.001 && ST.tapOn) { ST.tapOn = false; refreshTap(); msg("Tank full: the tap was closed automatically."); }
+  const sy2 = sY();
+  water.visible = ST.level > 0.004; water.scale.set(WW, Math.max(0.001, ST.level), WD); surf.visible = water.visible; surf.position.y = sy2;
+  lvlLine.visible = water.visible; lvlLine.position.set(TX + (HX + 0.03 - 1.45) / 2, sy2, HZ + 0.05); lvlLine.scale.x = HX + 0.03 + 1.45;
+
+  // surface agitation + ripples
+  impSm += ((impact ? 1 : 0) - impSm) * Math.min(1, dt * 6); agit += ((0.4 + 1.2 * impSm + 0.3 * HOLES.filter(h => h.open).length / 4) - agit) * Math.min(1, dt * 4);
+  if (surf.visible) surfaceWave(T, agit, impSm * ST.rate);
+  rings.forEach((m, k) => { const p = ((T * 0.85 + k / 3) % 1); m.visible = impSm > 0.05 && water.visible; m.position.set(TX, sy2 + 0.012, 0); const s = 0.08 + p * 0.78; m.scale.set(s, 1, s); m.material.opacity = (1 - p) * 0.55 * impSm; });
+
+  // jets
+  let jets = 0;
+  HOLES.forEach(h => {
+   h.amt += ((h.open ? 1 : 0) - h.amt) * Math.min(1, dt * 8);
+   h.plug.position.set(0.03 + 0.1 * h.amt, -0.34 * h.amt, 0.22 * h.amt); h.plug.rotation.z = -1.1 * h.amt;
+   const d = ST.level - h.hh;
+   if (!h.open || d <= 0.012 || dt === 0) return;
+   jets++;
+   const v = Math.sqrt(2 * GV * d), spacing = 0.04; h.acc += v * dt / spacing; const n = Math.floor(h.acc); h.acc -= n;
+   for (let k = 0; k < n; k++) {
+    const age = dt * (1 - (k + 0.5) / n), j = 1 + age * 1.5;
+    spawn(X0 + v * age, WB + h.hh - 0.5 * GV * age * age, 0, v * (1 + (Math.random() - 0.5) * 0.012), -GV * age + (Math.random() - 0.5) * 0.12 * j, (Math.random() - 0.5) * 0.1 * j, 0, 0.046 + Math.random() * 0.008, 2.2, colJet());
+   }
+  });
+
+  // tap impact splashes + bubbles
+  if (impact && water.visible && dt > 0) {
+   accS += ST.rate * 55 * dt; accB += ST.rate * 22 * dt;
+   for (; accS >= 1; accS--) spawn(TX + (Math.random() - 0.5) * 0.22, sy2 + 0.02, (Math.random() - 0.5) * 0.22, (Math.random() - 0.5) * 0.9, 1.3 + Math.random() * 1.8, (Math.random() - 0.5) * 0.9, 3, 0.02 + Math.random() * 0.012, 0.9, colSplash());
+   for (; accB >= 1; accB--) spawn(TX + (Math.random() - 0.5) * 0.3, sy2 - 0.05 - Math.random() * 0.3, (Math.random() - 0.5) * 0.3, (Math.random() - 0.5) * 0.25, 0.5 + Math.random() * 0.6, (Math.random() - 0.5) * 0.25, 2, 0.018 + Math.random() * 0.014, 3, colBub());
+  }
+
+  // droplet physics
+  let landed = 0;
+  for (let i = 0; i < NP; i++) {
+   if (!AL[i]) continue;
+   const ty = TY[i];
+   if (dt > 0) {
+    LF[i] -= dt; if (ty !== 2) VY[i] -= GV * dt; else { VX[i] += (Math.random() - 0.5) * dt * 1.5; VZ[i] += (Math.random() - 0.5) * dt * 1.5; }
+    PX[i] += VX[i] * dt; PY[i] += VY[i] * dt; PZ[i] += VZ[i] * dt;
+   }
+   let dead = LF[i] <= 0;
+   if (ty === 0 || ty === 1) { if (PY[i] <= 0.02) { dead = true; if (ty === 0) { landed++; if (Math.random() < 0.7) paintWet(PX[i], PZ[i]); if (Math.random() < 0.35) spawn(PX[i], 0.03, PZ[i], VX[i] * 0.18 + (Math.random() - 0.5) * 0.7, 0.8 + Math.random() * 1.5, (Math.random() - 0.5) * 1.2, 1, 0.018 + Math.random() * 0.01, 0.7, colSplash()); } } }
+   else if (ty === 3) { if (PY[i] <= sy2 && VY[i] < 0) dead = true; }
+   else if (ty === 2) { if (PY[i] >= sy2 - 0.03 || PY[i] < WB) dead = true; }
+   if (dead) { AL[i] = 0; drops.setMatrixAt(i, hideM); }
+   else { dum.position.set(PX[i], PY[i], PZ[i]); dum.scale.setScalar(SZ[i]); dum.updateMatrix(); drops.setMatrixAt(i, dum.matrix); }
+  }
+  drops.instanceMatrix.needsUpdate = true; if (colDirty) { drops.instanceColor.needsUpdate = true; colDirty = false; }
+  if (wetDirty) { wetTex.needsUpdate = true; wetDirty = false; }
+
+  // pressure arrows
+  let pc = 0; const lenOf = a => Math.max(0, sy2 - a.y) * ST.rho * 0.28;
+  profPos[pc++] = TIPX; profPos[pc++] = sy2; profPos[pc++] = AZ;
+  for (let k = arrows.length - 1; k >= 0; k--) {
+   const a = arrows[k], depth = sy2 - a.y, vis = ST.arrows && depth > 0.08 && water.visible; a.g.visible = vis;
+   if (vis) { const L = lenOf(a), hs = Math.min(1, L / 0.24); a.g.position.set(TIPX - L, a.y, AZ); a.hd.scale.setScalar(hs); a.hd.position.x = L - 0.24 * hs; a.s.scale.x = Math.max(0.001, L - 0.24 * hs); profPos[pc++] = TIPX - L; profPos[pc++] = a.y; profPos[pc++] = AZ; }
+  }
+  profPos[pc++] = TIPX; profPos[pc++] = WB; profPos[pc++] = AZ;
+  profGeo.setDrawRange(0, pc / 3); profGeo.attributes.position.needsUpdate = true; prof.visible = ST.arrows && water.visible;
+
+  // sound
+  if (ng && actx) { const tg = ST.sound && window.running !== false ? Math.min(0.22, (impact ? 0.07 + 0.05 * ST.rate : 0) + jets * 0.028 + (landed > 0 ? 0.02 : 0)) : 0; ng.gain.setTargetAtTime(tg, actx.currentTime, 0.1); }
+
+  // labels + readouts (~6 Hz)
+  lblT += dt0; if (lblT > 0.16) {
+   lblT = 0;
+   lvlTag.sprite.position.set(TX - 1.95, sy2, HZ + 0.05); lvlTag.sprite.visible = water.visible; lvlTag.draw(`h = ${(ST.level * 10).toFixed(1)} cm`, "#bfe6ff");
+   $("lHeightV").textContent = `${(ST.level * 10).toFixed(1)} cm of ${liquidName(ST.rho).split(" ")[0]}`;
+   const hs = $("lHeight"); if (hs && document.activeElement !== hs) hs.value = Math.round(ST.level * 10);
+   HOLES.forEach(h => {
+    const b = $("lpB" + h.i); b.textContent = `Hole ${h.i + 1} · ${h.open ? "open" : "closed"}`; b.style.borderColor = h.open ? "#38bdf8" : "#f87171";
+   });
+  }
+ });
+ if (!$("lpMsg").textContent) msg("Click the red handle on the tap (or the button below) to fill the tank. Click a nozzle to open/close that hole.");
+ lvlTag.draw("h = 28.0 cm", "#bfe6ff");
 }
 
 // P6: Sound Vibrations & Waves (Class 8)
@@ -8453,5 +8802,182 @@ window.lewisLabInit = () => { if (!window.__lwReady) { window.__lwReady = true; 
 
 </script>
 
+
+<script type="module">
+/* Fun: Bubble Pop — hand tracking runs fully in the browser (MediaPipe Tasks Vision). Nothing is uploaded. */
+const $=id=>document.getElementById(id);
+const stage=$('bpStage'),video=$('bpVideo'),cv=$('bpCanvas'),ctx=cv.getContext('2d');
+const msg=$('bpMsg'),msgTitle=$('bpMsgTitle'),msgText=$('bpMsgText'),startBtn=$('bpStart');
+const scoreEl=$('bpScore'),bestEl=$('bpBest'),handsEl=$('bpHands'),statusEl=$('bpStatus');
+const VISION='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+const MODEL='https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+let mouseMode=false,landmarker=null,stream=null,camOn=false,score=0,best=0,drops=[],bursts=[],hands=[],lastSpawn=0,lastT=0,lastVid=-1,rafId=0,loading=false,pointer=null;
+try{best=+localStorage.getItem('bpBest')||0}catch(e){}
+bestEl.textContent=best;
+
+function fit(){
+  const r=stage.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);
+  cv.width=Math.max(1,r.width*d);cv.height=Math.max(1,r.height*d);
+  ctx.setTransform(d,0,0,d,0,0);
+}
+new ResizeObserver(fit).observe(stage);fit();
+
+function showMsg(title,text,btn){
+  msgTitle.textContent=title;msgText.textContent=text;
+  startBtn.textContent=btn||'Start camera';startBtn.style.display=btn===null?'none':'';
+  msg.classList.remove('hide');
+}
+const hideMsg=()=>msg.classList.add('hide');
+
+function spawn(w){
+  const r=18+Math.random()*26;
+  drops.push({x:r+Math.random()*(w-2*r),y:-r,r,vy:70+Math.random()*90+Math.min(score*1.2,120),
+    sway:Math.random()*Math.PI*2,hue:185+Math.random()*50});
+}
+function pop(d){
+  score++;scoreEl.textContent=score;
+  if(score>best){best=score;bestEl.textContent=best;try{localStorage.setItem('bpBest',best)}catch(e){}}
+  for(let i=0;i<14;i++){const a=Math.random()*6.283,v=60+Math.random()*140;
+    bursts.push({x:d.x,y:d.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,hue:d.hue})}
+  bursts.push({x:d.x,y:d.y,ring:d.r,life:1,hue:d.hue});
+  blip();
+}
+let ac=null;
+function blip(){
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    const o=ac.createOscillator(),g=ac.createGain();o.type='sine';
+    o.frequency.setValueAtTime(500+Math.random()*300,ac.currentTime);
+    o.frequency.exponentialRampToValueAtTime(1200,ac.currentTime+.08);
+    g.gain.setValueAtTime(.06,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.12);
+    o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.13);}catch(e){}
+}
+
+function detect(now){
+  if(!camOn||!landmarker||video.readyState<2||video.currentTime===lastVid)return;
+  lastVid=video.currentTime;
+  try{
+    const res=landmarker.detectForVideo(video,now);
+    const r=stage.getBoundingClientRect(),vw=video.videoWidth,vh=video.videoHeight;
+    // map video (object-fit:cover, mirrored) to stage coordinates
+    const sc=Math.max(r.width/vw,r.height/vh),ox=(r.width-vw*sc)/2,oy=(r.height-vh*sc)/2;
+    hands=(res.landmarks||[]).map(h=>h.map(p=>({x:r.width-(p.x*vw*sc+ox),y:p.y*vh*sc+oy})));
+  }catch(e){hands=[]}
+  handsEl.textContent='Hands: '+hands.length;
+}
+
+function loop(t){
+  rafId=requestAnimationFrame(loop);
+  if(!$('fun').classList.contains('active')){lastT=t;return}   // pause when page not visible
+  const dt=Math.min((t-(lastT||t))/1000,.05);lastT=t;
+  const w=stage.clientWidth,h=stage.clientHeight;
+  detect(t);
+  if(camOn||mouseMode){ /* playing */
+    if(t-lastSpawn>Math.max(350,900-score*8)){spawn(w);lastSpawn=t}
+  }
+  ctx.clearRect(0,0,w,h);
+
+  // touch points: fingertips + palm centre of each hand, or pointer fallback
+  const pts=[];
+  hands.forEach(hd=>{[0,4,8,12,16,20,9].forEach(i=>{const p=hd[i];if(p)pts.push({x:p.x,y:p.y,r:i===0||i===9?30:20})})});
+  if(pointer)pts.push({x:pointer.x,y:pointer.y,r:22});
+
+  for(let i=drops.length-1;i>=0;i--){
+    const d=drops[i];d.y+=d.vy*dt;d.sway+=dt*2;d.x+=Math.sin(d.sway)*18*dt;
+    if(d.y-d.r>h){drops.splice(i,1);continue}
+    if(pts.some(p=>Math.hypot(p.x-d.x,p.y-d.y)<p.r+d.r*.8)){pop(d);drops.splice(i,1);continue}
+    const g=ctx.createRadialGradient(d.x-d.r*.35,d.y-d.r*.35,d.r*.1,d.x,d.y,d.r);
+    g.addColorStop(0,'hsla('+d.hue+',90%,92%,.85)');
+    g.addColorStop(.6,'hsla('+d.hue+',85%,62%,.28)');
+    g.addColorStop(1,'hsla('+d.hue+',90%,70%,.55)');
+    ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,6.283);ctx.fillStyle=g;ctx.fill();
+    ctx.lineWidth=1.5;ctx.strokeStyle='hsla('+d.hue+',100%,85%,.8)';ctx.stroke();
+    ctx.beginPath();ctx.ellipse(d.x-d.r*.35,d.y-d.r*.4,d.r*.22,d.r*.12,-.6,0,6.283);
+    ctx.fillStyle='rgba(255,255,255,.8)';ctx.fill();
+  }
+  for(let i=bursts.length-1;i>=0;i--){
+    const b=bursts[i];b.life-=dt*(b.ring?2.2:1.6);
+    if(b.life<=0){bursts.splice(i,1);continue}
+    ctx.globalAlpha=b.life;
+    if(b.ring){ctx.beginPath();ctx.arc(b.x,b.y,b.ring+(1-b.life)*40,0,6.283);
+      ctx.lineWidth=2;ctx.strokeStyle='hsl('+b.hue+',100%,85%)';ctx.stroke()}
+    else{b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=260*dt;
+      ctx.beginPath();ctx.arc(b.x,b.y,2.6,0,6.283);ctx.fillStyle='hsl('+b.hue+',100%,80%)';ctx.fill()}
+    ctx.globalAlpha=1;
+  }
+  // hand skeleton overlay
+  const links=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+  ctx.lineWidth=3;ctx.strokeStyle='rgba(120,255,210,.75)';ctx.fillStyle='rgba(255,255,255,.95)';
+  hands.forEach(hd=>{
+    links.forEach(([a,b])=>{ctx.beginPath();ctx.moveTo(hd[a].x,hd[a].y);ctx.lineTo(hd[b].x,hd[b].y);ctx.stroke()});
+    [4,8,12,16,20].forEach(i=>{ctx.beginPath();ctx.arc(hd[i].x,hd[i].y,6,0,6.283);ctx.fill()});
+  });
+}
+
+async function startCamera(){
+  if(loading)return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    showMsg('Camera not available','This browser can’t access a camera. Open the lab in Chrome, Edge or Firefox over https:// or from a local file, and make sure a camera is connected.',null);
+    enablePointerFallback();return;}
+  loading=true;startBtn.disabled=true;startBtn.textContent='Starting…';statusEl.textContent='Waiting for camera permission…';
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:'user'},audio:false});
+  }catch(e){
+    loading=false;startBtn.disabled=false;statusEl.textContent='';
+    const denied=e&&(e.name==='NotAllowedError'||e.name==='SecurityError');
+    const none=e&&(e.name==='NotFoundError'||e.name==='OverconstrainedError');
+    showMsg(denied?'Camera access blocked':none?'No camera found':'Camera could not start',
+      denied?'Allow camera access using the camera icon in the address bar, then press Try again.'
+      :none?'This PC has no camera, so hand tracking won’t work. You can still pop drops with your mouse or finger.'
+      :'Close other apps that use the camera, then press Try again.','Try again');
+    if(none)enablePointerFallback();
+    return;
+  }
+  video.srcObject=stream;
+  try{await video.play()}catch(e){}
+  try{
+    statusEl.textContent='Loading hand tracker (first time takes a few seconds)…';
+    if(!landmarker){
+      const {FilesetResolver,HandLandmarker}=await import(VISION+'/+esm');
+      const fs=await FilesetResolver.forVisionTasks(VISION+'/wasm');
+      const opts=d=>({baseOptions:{modelAssetPath:MODEL,delegate:d},runningMode:'VIDEO',numHands:2});
+      try{landmarker=await HandLandmarker.createFromOptions(fs,opts('GPU'))}
+      catch(e){landmarker=await HandLandmarker.createFromOptions(fs,opts('CPU'))}
+    }
+  }catch(e){
+    stopCamera();loading=false;startBtn.disabled=false;statusEl.textContent='';
+    showMsg('Hand tracker did not load','The tracking files could not be downloaded. Check your internet connection and press Try again.','Try again');
+    enablePointerFallback();return;
+  }
+  mouseMode=false;camOn=true;loading=false;startBtn.disabled=false;stage.classList.add('cam');
+  statusEl.textContent='Camera on. Wave your hands to pop the drops.';
+  drops=[];lastSpawn=0;hideMsg();
+}
+function stopCamera(){
+  camOn=false;hands=[];handsEl.textContent='Hands: 0';
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+  video.srcObject=null;stage.classList.remove('cam');
+}
+function enablePointerFallback(){
+  if(stage._pf)return;stage._pf=true;
+  const b=document.createElement('button');b.className='btn';b.textContent='Play with mouse or finger';
+  b.onclick=()=>{mouseMode=true;drops=[];lastSpawn=0;hideMsg();statusEl.textContent='Mouse mode: move over the drops to pop them.'};
+  startBtn.parentNode.appendChild(b);
+  const mv=e=>{const r=stage.getBoundingClientRect();pointer={x:e.clientX-r.left,y:e.clientY-r.top}};
+  stage.addEventListener('pointermove',mv);stage.addEventListener('pointerdown',mv);
+  stage.addEventListener('pointerleave',()=>pointer=null);stage.addEventListener('pointerup',e=>{if(e.pointerType==='touch')pointer=null});
+}
+
+startBtn.onclick=startCamera;
+$('bpStop').onclick=()=>{mouseMode=false;stopCamera();drops=[];statusEl.textContent='';showMsg('Camera stopped','Press Start camera to play again.','Start camera')};
+$('bpReset').onclick=()=>{score=0;scoreEl.textContent=0;drops=[]};
+
+// release the camera when the user leaves the Fun page or hides the tab
+const stopIfAway=()=>{if(camOn&&(!$('fun').classList.contains('active')||document.hidden)){stopCamera();drops=[];statusEl.textContent='';showMsg('Camera stopped','Press Start camera to play again.','Start camera')}};
+new MutationObserver(stopIfAway).observe($('fun'),{attributes:true,attributeFilter:['class']});
+document.addEventListener('visibilitychange',stopIfAway);
+addEventListener('pagehide',stopCamera);
+
+rafId=requestAnimationFrame(loop);
+</script>
 </body>
 </html>
