@@ -501,7 +501,7 @@ html.splash-on,html.splash-on body{overflow:hidden}
    <button class="active" data-page="home">⌂ Overview</button>
    <button data-page="physics">⚡ Physics 3D (15)</button>
    <button data-page="chemistry">⚛ Chemistry 3D (10) + Experiments + Lewis Dot</button>
-   <button data-page="biology">🧬 Biology 3D (12)</button>
+   <button data-page="biology">🧬 Biology 3D (13)</button>
    <button data-page="space">🪐 Space 3D</button>
   </nav>
  </div>
@@ -538,7 +538,7 @@ html.splash-on,html.splash-on body{overflow:hidden}
   <div class="school-name"><span class="school-mark">🏫</span><span>ಸರಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ ದಾಸರವಾಡಿ<span class="school-caption">ನಮ್ಮ ಶಾಲೆಯ 3D ವಿಜ್ಞಾನ ಪ್ರಯೋಗಾಲಯ</span></span></div>
   <br><span class="pill">NCERT CLASS 6–10 INTERACTIVE 3D CURRICULUM</span>
   <h2>Welcome to the<br>3D Science Universe.</h2>
-  <p>Explore 36 realistic PBR 3D scientific models across Physics, Chemistry, Biology, and Space with live controls, formulas, interactive structure inspectors, and class-wise filtering.</p>
+  <p>Explore 37 realistic PBR 3D scientific models across Physics, Chemistry, Biology, and Space with live controls, formulas, interactive structure inspectors, and class-wise filtering.</p>
   <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:17px">
    <button class="btn primary" onclick="go('physics')">Start Physics Lab →</button>
    <button class="btn" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.2)" onclick="go('space')">Explore 3D Universe</button>
@@ -548,7 +548,7 @@ html.splash-on,html.splash-on body{overflow:hidden}
  <div class="labgrid">
   <div class="card labcard" role="button" tabindex="0" onclick="go('physics')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();go('physics')}"><div class="emoji">⚡</div><h3>Physics Lab (Class 6–10)</h3><p>Magnets, Pinhole Camera, Pendulum, Conduction, Fluid Pressure, Tuning Fork, Newton's Cradle, Buoyancy, Circuits, Prism, Lenses, Solenoid & DC Motor/Generator.</p></div>
   <div class="card labcard" role="button" tabindex="0" onclick="go('chemistry')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();go('chemistry')}"><div class="emoji">⚛</div><h3>Chemistry Lab (Class 6–10)</h3><p>Filtration, Neutralization pH, Rusting, Candle Flame Zones, Fractional Distillation, Bohr Atom, States of Matter, Electrolysis, H₂ Gas Test & Carbon Allotropes.</p></div>
-  <div class="card labcard" role="button" tabindex="0" onclick="go('biology')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();go('biology')}"><div class="emoji">🧬</div><h3>Biology Lab (Class 6–10)</h3><p>Flower Dissection, Skeletal Joints, Stomata, Digestive System, Plant/Animal Cells, Amoeba Fission, Neuron, Xylem/Phloem, Leaf Anatomy, Heart, Nephron & DNA.</p></div>
+  <div class="card labcard" role="button" tabindex="0" onclick="go('biology')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();go('biology')}"><div class="emoji">🧬</div><h3>Biology Lab (Class 6–10)</h3><p>Flower Dissection, Skeletal Joints, Stomata, Digestive System, Plant/Animal Cells, Amoeba Fission, Neuron, Xylem/Phloem, Leaf Anatomy, Heart, Lung Model &amp; Breathing, Nephron & DNA.</p></div>
   <div class="card labcard" role="button" tabindex="0" onclick="go('space')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();go('space')}"><div class="emoji">🪐</div><h3>Space Lab</h3><p>Textured 3D solar system with Earth's Moon, Saturn's Cassini rings, Great Red Spot, and solar corona.</p></div>
   <div class="card labcard" role="button" tabindex="0" onclick="go('quiz')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();go('quiz')}"><div class="emoji">🧠</div><h3>NCERT Science Quiz</h3><p>18 curriculum-aligned questions across Class 6 to 10 with instant explanations and replay.</p></div>
  </div>
@@ -793,7 +793,7 @@ html.splash-on,html.splash-on body{overflow:hidden}
  <div class="card">
   <h2>ಸರಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ ದಾಸರವಾಡಿ</h2>
   <h3 style="margin-top:8px">About the 3D Science Lab</h3>
-  <p class="info">An interactive 3D learning environment built with Three.js r170 (WebGL), physically based rendering (PBR), procedural textures, and real-time environment lighting. The 36 models are designed to make abstract concepts in NCERT Class 6–10 Physics, Chemistry, Biology, and Astronomy tangible and intuitive.</p>
+  <p class="info">An interactive 3D learning environment built with Three.js r170 (WebGL), physically based rendering (PBR), procedural textures, and real-time environment lighting. The 37 models are designed to make abstract concepts in NCERT Class 6–10 Physics, Chemistry, Biology, and Astronomy tangible and intuitive.</p>
   <p class="info">Note: Simulations are educational visual models scaled for clarity rather than strict laboratory measurement instruments.</p>
  </div>
 </section>
@@ -6177,6 +6177,7 @@ const bioCatalog = [
  {id: "neuron", cls: "9", name: "Brain → Neuron → Structure", sub: "NCERT Class 9 · Tissues · Double-tap the glowing spot to zoom in, level by level", cam: [0, 1.2, 10.4], build: buildNeuron},
  {id: "vascular", cls: "9", name: "Xylem & Phloem Transport", sub: "NCERT Class 9 · Tissues (Plant) · Double-tap the stem, then double-tap the cut window", cam: [0, 0.9, 10.4], build: buildVascular},
  {id: "leaf", cls: "7", name: "Leaf Anatomy · Zoom into a Leaf", sub: "NCERT Class 7 · Nutrition in Plants · Double-tap the glowing spot to zoom in, level by level", cam: [0, 0.9, 10.4], build: buildLeaf},
+ {id: "lungs", cls: "7", name: "Lung Model and Breathing", sub: "NCERT Class 7 & 10 · Respiration · Switch between Human Lungs, Bell-jar model and Alveoli", cam: [0, 1.3, 10.2], build: buildLungs},
  {id: "heart", cls: "10", name: "Human Body → Heart → Chambers", sub: "NCERT Class 10 · Life Processes · Double-tap chest, then double-tap heart", cam: [0, 1.3, 10.6], build: buildHeart},
  {id: "nephron", cls: "10", name: "Structure of a Nephron", sub: "NCERT Class 10 · Excretion", cam: [0, 3.0, 9.5], build: buildNephron},
  {id: "dna", cls: "10", name: "DNA Double Helix Structure", sub: "NCERT Class 10 · Heredity and Evolution", cam: [0, 3.5, 9.8], build: buildDNA}
@@ -6210,6 +6211,452 @@ function loadBioExp(id) {
  $("bioExtraCard").style.display = "none";
  exp.build();
  finishModel("biology");
+}
+
+function buildLungs() {
+ const w = scenes.biology;
+ const V3 = (x, y, z) => new THREE.Vector3(x, y, z), V2 = (x, y) => new THREE.Vector2(x, y);
+ const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+ const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+ const mix = (a, b, t) => a + (b - a) * t;
+ let seed = 20260611;
+ const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+ const n3 = (x, y, z) => Math.sin(x * 1.7 + Math.sin(y * 2.3 + 1.1) * 1.3) * Math.sin(y * 1.9 + Math.sin(z * 2.1 + 0.4) * 1.2) * Math.sin(z * 2.2 + Math.sin(x * 1.4) * 1.1);
+ const randUnit = () => { const v = V3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5); if (v.lengthSq() < 1e-6) v.set(0, 1, 0); return v.normalize(); };
+ const mkCanvas = s => { const c = document.createElement("canvas"); c.width = c.height = s; return c; };
+ const TAU = Math.PI * 2;
+
+ // =====================================================================
+ //  PROCEDURAL TEXTURES
+ // =====================================================================
+ const lungTex = (() => {
+  const S = 512, c = mkCanvas(S), x = c.getContext("2d");
+  x.fillStyle = "#f6e4e4"; x.fillRect(0, 0, S, S);
+  for (let i = 0; i < 520; i++) {
+   const px = rnd() * S, py = rnd() * S, r = 10 + rnd() * 26;
+   const g = x.createRadialGradient(px, py, r * 0.15, px, py, r);
+   g.addColorStop(0, "rgba(255,244,244,0.55)"); g.addColorStop(0.7, "rgba(236,196,200,0.22)"); g.addColorStop(1, "rgba(150,90,105,0.18)");
+   x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, TAU); x.fill();
+  }
+  x.strokeStyle = "rgba(120,70,90,0.10)"; x.lineWidth = 1.3;
+  for (let i = 0; i < 260; i++) {
+   let px = rnd() * S, py = rnd() * S; x.beginPath(); x.moveTo(px, py);
+   for (let k = 0; k < 4; k++) { px += (rnd() - 0.5) * 46; py += (rnd() - 0.5) * 46; x.lineTo(px, py); }
+   x.stroke();
+  }
+  for (let i = 0; i < 90; i++) { x.fillStyle = `rgba(48,42,56,${0.10 + rnd() * 0.18})`; x.beginPath(); x.arc(rnd() * S, rnd() * S, 0.8 + rnd() * 2.2, 0, TAU); x.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 2); t.anisotropy = 8; return t;
+ })();
+ const bumpTex = (() => {
+  const S = 256, c = mkCanvas(S), x = c.getContext("2d");
+  x.fillStyle = "#808080"; x.fillRect(0, 0, S, S);
+  for (let i = 0; i < 420; i++) {
+   const px = rnd() * S, py = rnd() * S, r = 5 + rnd() * 13, v = rnd() > 0.5 ? 255 : 40;
+   const g = x.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, `rgba(${v},${v},${v},0.5)`); g.addColorStop(1, `rgba(${v},${v},${v},0)`);
+   x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, TAU); x.fill();
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 3); return t;
+ })();
+ const muscleTex = (() => {
+  const W = 512, H = 256, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+  x.fillStyle = "#8f2f33"; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < 420; i++) { const px = rnd() * W, a = 0.05 + rnd() * 0.16, l = rnd() > 0.5 ? 255 : 30; x.strokeStyle = `rgba(${l},${l * 0.6 | 0},${l * 0.6 | 0},${a})`; x.lineWidth = 1 + rnd() * 3; x.beginPath(); x.moveTo(px, rnd() * 60); x.lineTo(px + (rnd() - 0.5) * 10, H); x.stroke(); }
+  const g = x.createLinearGradient(0, 0, 0, H * 0.42); g.addColorStop(0, "rgba(236,214,190,1)"); g.addColorStop(0.7, "rgba(226,190,170,0.75)"); g.addColorStop(1, "rgba(160,60,60,0)");
+  x.fillStyle = g; x.fillRect(0, 0, W, H * 0.42);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+ })();
+ const spriteTex = (() => {
+  const c = mkCanvas(64), x = c.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.35, "rgba(255,255,255,0.65)"); g.addColorStop(1, "rgba(255,255,255,0)");
+  x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c);
+ })();
+
+ // helpers
+ const paintTube = (geo, rad, fn) => {
+  const n = geo.attributes.position.count, C = new Float32Array(n * 3), segs = n / (rad + 1) - 1;
+  for (let v = 0; v < n; v++) { const c = fn(Math.floor(v / (rad + 1)) / segs); C[v * 3] = c.r; C[v * 3 + 1] = c.g; C[v * 3 + 2] = c.b; }
+  geo.setAttribute("color", new THREE.BufferAttribute(C, 3)); return geo;
+ };
+ const labels = [];
+ const lab = (parent, text, lp, tp, col) => {
+  const m = label(parent, text, lp, col); m.scale.set(2.5, 0.625, 1); labels.push(m);
+  const sx = lp[0] + Math.sign(tp[0] - lp[0]) * 1.2;
+  const g = new THREE.BufferGeometry().setFromPoints([V3(sx, lp[1], lp[2]), V3(tp[0], tp[1], tp[2])]);
+  const l = new THREE.Line(g, new THREE.LineBasicMaterial({color: col, transparent: true, opacity: 0.6, depthTest: false}));
+  l.renderOrder = 20; parent.add(l); labels.push(l); return m;
+ };
+ const tmpC = new THREE.Color();
+
+ const root = new THREE.Group(); root.position.y = -0.7; w.scene.add(root);
+ const gL = new THREE.Group(), gB = new THREE.Group(), gA = new THREE.Group();
+ root.add(gL, gB, gA); gB.visible = false; gA.visible = false;
+
+ // =====================================================================
+ //  1.  HUMAN LUNGS  (lobed, PBR, branching airways, alveolar clusters)
+ // =====================================================================
+ const RX = 0.95, RY = 1.65, RZ = 0.9;
+ const cN = V3(1, -0.25, 0.8).normalize();
+ const lobeCol = {U: [1.0, 0.70, 0.73], M: [0.98, 0.62, 0.68], L: [0.93, 0.58, 0.64]};
+ function lungGeo(right) {
+  const g = new THREE.SphereGeometry(1, 96, 72), P = g.attributes.position, N = P.count, C = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+   const a = P.getX(i), b = P.getY(i), c = P.getZ(i);
+   const x = -c, y = b, z = a;                      // seam of the sphere ends up on the hidden posterior side
+   const f = 1 - 0.42 * smooth(-0.2, 1, y), dp = 1 - 0.30 * smooth(-0.2, 1, y), m = 1 - 0.58 * smooth(0, 0.35, x);
+   let px = x * RX * f * m, py = y * RY, pz = z * RZ * dp;
+   const bs = smooth(-0.45, -1, y), r2 = Math.min(1, x * x + z * z);
+   py += 0.34 * bs * (1 - r2);                      // concave base that sits on the diaphragm
+   px -= 0.05 * smooth(0.4, 0.9, x) * Math.exp(-((y - 0.1) * (y - 0.1) / 0.15 + z * z / 0.25));   // hilum dent
+   let s = 1;
+   const d1 = y + 0.9 * z, lat = smooth(0.55, -0.1, x);
+   s *= 1 - 0.11 * Math.exp(-(d1 / 0.075) * (d1 / 0.075)) * lat;           // oblique fissure
+   let d2 = 0;
+   if (right) {
+    d2 = y - 0.18 - 0.10 * z; const msk = smooth(-0.05, 0.4, z) * lat * smooth(-0.1, 0.1, d1);
+    s *= 1 - 0.09 * Math.exp(-(d2 / 0.07) * (d2 / 0.07)) * msk;           // horizontal fissure (right lung only)
+   } else {
+    const dot = x * cN.x + y * cN.y + z * cN.z; s *= 1 - 0.55 * Math.exp(-(1 - dot) / 0.085);   // cardiac notch
+    px *= 0.95; py *= 0.98;
+   }
+   s *= 1 + 0.010 * n3(x * 9, y * 9, z * 9) + 0.004 * n3(x * 23, y * 23, z * 23);
+   P.setXYZ(i, px * s, py * s, pz * s);
+   const tU = smooth(-0.06, 0.06, d1), k = 1 + 0.05 * n3(x * 5 + 3, y * 5, z * 5);
+   const up = [0, 0, 0].map((_, q) => right ? mix(lobeCol.M[q], lobeCol.U[q], smooth(-0.06, 0.06, d2)) : lobeCol.U[q]);
+   for (let q = 0; q < 3; q++) C[i * 3 + q] = mix(lobeCol.L[q], up[q], tU) * k;
+  }
+  g.setAttribute("color", new THREE.BufferAttribute(C, 3)); g.computeVertexNormals(); return g;
+ }
+ const lungMat = new THREE.MeshPhysicalMaterial({color: 0xffffff, map: lungTex, vertexColors: true, roughness: 0.42, metalness: 0, clearcoat: 0.75, clearcoatRoughness: 0.28,
+  sheen: 0.8, sheenRoughness: 0.35, sheenColor: new THREE.Color(0xffb8c0), bumpMap: bumpTex, bumpScale: 1.5, side: THREE.DoubleSide});
+ const bronchMat = material(0xf2b6a8, 0.42, 0, {clearcoat: 0.6, clearcoatRoughness: 0.3});
+ const alvMat = material(0xff8fa3, 0.35, 0, {clearcoat: 0.8});
+ const hilum = V3(0.40, 0.55, -0.02), LC = V3(-0.27, 0, 0);
+ const inLung = p => ((p.x + 0.27) / 0.72) ** 2 + (p.y / 1.5) ** 2 + (p.z / 0.75) ** 2;
+ function buildTree(parent, right) {
+  const leaves = [], paths = [];
+  const grow = (p0, d, len, rad, depth, path) => {
+   let p1 = p0.clone().addScaledVector(d, len);
+   const q = inLung(p1); if (q > 1) p1 = LC.clone().add(p1.clone().sub(LC).multiplyScalar(1 / (Math.sqrt(q) * 1.04)));
+   const mid = p0.clone().lerp(p1, 0.5); mid.x += (rnd() - 0.5) * len * 0.18; mid.y += (rnd() - 0.5) * len * 0.18; mid.z += (rnd() - 0.5) * len * 0.18;
+   const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([p0.clone(), mid, p1.clone()]), 8, rad, 8, false), bronchMat);
+   parent.add(tube);
+   const np = path.concat([{v: mid, r: rad * 0.9}, {v: p1, r: rad * 0.9}]);
+   if (depth <= 0) { leaves.push(p1); paths.push(np); return; }
+   const dn = p1.clone().sub(p0).normalize();
+   for (let k = 0; k < 2; k++) {
+    const ax = randUnit().cross(dn); if (ax.lengthSq() < 1e-6) ax.set(0, 0, 1); ax.normalize();
+    const nd = dn.clone().applyAxisAngle(ax, (k === 0 ? 1 : -1) * (0.45 + rnd() * 0.35));
+    const out = p1.clone().sub(LC).normalize();
+    nd.multiplyScalar(0.75).addScaledVector(out, 0.25).normalize();
+    grow(p1, nd, len * 0.74, Math.max(0.012, rad * 0.74), depth - 1, np);
+   }
+  };
+  const trunks = right ? [[-0.45, 0.85, 0.1], [-0.5, -0.85, -0.12], [-0.85, -0.1, 0.55]] : [[-0.45, 0.85, 0.1], [-0.5, -0.85, -0.12], [-0.7, -0.3, 0.6]];
+  trunks.forEach(t => grow(hilum.clone(), V3(...t).normalize(), 0.62, 0.085, 4, [{v: hilum.clone(), r: 0.08}]));
+  const per = 9, inst = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), alvMat, leaves.length * per), o = new THREE.Object3D();
+  let ii = 0;
+  leaves.forEach(p => { for (let k = 0; k < per; k++) { o.position.set(p.x + (rnd() - 0.5) * 0.22, p.y + (rnd() - 0.5) * 0.22, p.z + (rnd() - 0.5) * 0.22); o.scale.setScalar(0.035 + rnd() * 0.03); o.updateMatrix(); inst.setMatrixAt(ii++, o.matrix); } });
+  parent.add(inst);
+  return paths;
+ }
+ const lungs = [-1, 1].map(side => {
+  const right = side < 0, wrap = new THREE.Group(), inner = new THREE.Group();
+  inner.position.y = -RY; wrap.add(inner);
+  const mesh = new THREE.Mesh(lungGeo(right), lungMat); mesh.renderOrder = 5; inner.add(mesh);
+  const paths = buildTree(inner, right);
+  wrap.position.set(side * 0.85, 3.25, 0); wrap.scale.x = right ? 1 : -1; gL.add(wrap);
+  wrap.updateMatrix(); inner.updateMatrix();
+  return {wrap, inner, sx: right ? 1 : -1, paths, mat: new THREE.Matrix4()};
+ });
+
+ // trachea with C-shaped cartilage rings, carina and main bronchi
+ const memb = material(0xe8a79a, 0.5, 0, {transparent: true, opacity: 0.55, clearcoat: 0.5, depthWrite: false, side: THREE.DoubleSide});
+ const trachea = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(0, 4.55, 0), V3(0, 3.7, 0.02), V3(0, 2.97, 0)]), 40, 0.17, 20, false), memb);
+ trachea.renderOrder = 2; trachea.userData.noShadow = true; gL.add(trachea);
+ const funnel = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.19, 0.4, 32, 1, true), memb); funnel.position.y = 4.62; funnel.userData.noShadow = true; gL.add(funnel);
+ const cart = material(0xe9edf2, 0.35, 0, {clearcoat: 0.6});
+ for (let k = 0; k < 15; k++) {
+  const y = 4.3 - k * 0.088, pts = [];
+  for (let j = 0; j <= 18; j++) { const th = -Math.PI / 2 + 0.5 + (TAU - 1.0) * j / 18; pts.push(V3(Math.cos(th) * 0.185, y, Math.sin(th) * 0.185)); }
+  gL.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.026, 8, false), cart));
+ }
+ const carina = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 16), bronchMat); carina.position.set(0, 2.97, 0); gL.add(carina);
+ [-1, 1].forEach(s => {
+  const cv = new THREE.CatmullRomCurve3([V3(0, 2.97, 0), V3(s * 0.14, 2.72, 0), V3(s * 0.32, 2.40, 0), V3(s * 0.45, 2.15, -0.02)]);
+  gL.add(new THREE.Mesh(new THREE.TubeGeometry(cv, 20, 0.105, 14, false), bronchMat));
+  for (let k = 0; k < 5; k++) { const p = cv.getPoint(0.12 + k * 0.17), tg = cv.getTangent(0.12 + k * 0.17); const r = new THREE.Mesh(new THREE.TorusGeometry(0.108, 0.02, 8, 20), cart); r.position.copy(p); r.quaternion.setFromUnitVectors(V3(0, 0, 1), tg); gL.add(r); }
+ });
+
+ // heart (context for the cardiac notch)
+ const heart = new THREE.Group(); heart.position.set(0.18, 0.95, 0.12); gL.add(heart);
+ (() => {
+  const hg = new THREE.SphereGeometry(1, 48, 36), HP = hg.attributes.position, HC = new Float32Array(HP.count * 3);
+  for (let i = 0; i < HP.count; i++) {
+   const x = -HP.getZ(i), y = HP.getY(i), z = HP.getX(i), s = smooth(0.1, -1, y);
+   const bump = 1 + 0.015 * n3(x * 6, y * 6, z * 6);
+   HP.setXYZ(i, (x * 0.46 * (1 - 0.5 * s) + 0.30 * s) * bump, y * 0.62 * bump, z * 0.40 * (1 - 0.25 * s) * bump);
+   const fat = Math.exp(-Math.pow((y - 0.28) / 0.07, 2)) * 0.5 + Math.exp(-Math.pow((x - 0.25 * y) / 0.09, 2)) * 0.28 * smooth(0.3, -0.5, y);
+   tmpC.setRGB(0.72, 0.13, 0.19).lerp(new THREE.Color(0.9, 0.72, 0.42), fat);
+   if (y > 0.3) tmpC.multiplyScalar(0.82);
+   HC[i * 3] = tmpC.r; HC[i * 3 + 1] = tmpC.g; HC[i * 3 + 2] = tmpC.b;
+  }
+  hg.setAttribute("color", new THREE.BufferAttribute(HC, 3)); hg.computeVertexNormals();
+  heart.add(new THREE.Mesh(hg, new THREE.MeshPhysicalMaterial({color: 0xffffff, vertexColors: true, roughness: 0.38, clearcoat: 0.85, clearcoatRoughness: 0.25, sheen: 0.4, sheenColor: new THREE.Color(0xff9aa5), bumpMap: bumpTex, bumpScale: 0.8})));
+  const vessel = (pts, r, col) => heart.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => V3(...p))), 24, r, 12, false), material(col, 0.4, 0, {clearcoat: 0.7})));
+  vessel([[0.0, 0.5, 0], [0.0, 0.95, 0], [0.12, 1.2, -0.05], [0.3, 1.1, -0.1], [0.36, 0.8, -0.12]], 0.11, 0xc4283a);
+  vessel([[0.12, 0.48, 0.2], [0.05, 0.9, 0.18], [-0.12, 1.15, 0.1]], 0.09, 0x5b7bd5);
+  vessel([[-0.25, 0.5, -0.05], [-0.25, 1.3, -0.05]], 0.07, 0x4a63c2);
+ })();
+
+ // diaphragm dome
+ const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 24, 0, TAU, 0, Math.PI / 2),
+  new THREE.MeshPhysicalMaterial({map: muscleTex, color: 0xffffff, roughness: 0.5, clearcoat: 0.45, clearcoatRoughness: 0.4, side: THREE.DoubleSide, sheen: 0.4, sheenColor: new THREE.Color(0xff8888)}));
+ dome.scale.set(1.85, 0.62, 1.05); dome.position.y = -0.28; gL.add(dome);
+
+ // rib cage, sternum and spine
+ const boneMat = new THREE.MeshPhysicalMaterial({color: 0xffffff, vertexColors: true, roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.5, bumpMap: bumpTex, bumpScale: 0.6});
+ const boneSolid = new THREE.MeshPhysicalMaterial({color: 0xe9dfc8, roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.5, bumpMap: bumpTex, bumpScale: 0.6});
+ const BONE = new THREE.Color(0xe9dfc8), CART = new THREE.Color(0xcfe0e8);
+ const ribs = new THREE.Group(); gL.add(ribs);
+ const ribGroups = [];
+ for (let i = 0; i < 10; i++) {
+  const yb = 3.4 - i * 0.34, a = 1.35 + 0.70 * Math.sin(Math.min(1, (i + 0.8) / 5.5) * Math.PI / 2), bz = 1.0;
+  [-1, 1].forEach(s => {
+   const grp = new THREE.Group(); grp.position.set(0, yb, -bz); ribs.add(grp);
+   const pts = [];
+   for (let k = 0; k <= 26; k++) {
+    const t = k / 26, psi = -Math.PI / 2 + 0.2 + t * (Math.PI - 0.28);
+    pts.push(V3(s * a * Math.cos(psi), -0.58 * ((psi + Math.PI / 2) / Math.PI) - 0.12 * Math.sin(Math.PI * t), bz * (Math.sin(psi) + 1)));
+   }
+   const tg = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, 0.05, 8, false);
+   paintTube(tg, 8, t => tmpC.copy(BONE).lerp(CART, smooth(0.78, 0.88, t)));
+   grp.add(new THREE.Mesh(tg, boneMat)); ribGroups.push(grp);
+  });
+ }
+ const sternum = new THREE.Mesh(new THREE.CapsuleGeometry(0.15, 2.2, 6, 14), boneSolid); sternum.scale.z = 0.45; sternum.position.set(0, 1.9, 1.04); ribs.add(sternum);
+ for (let k = 0; k < 14; k++) {
+  const y = 3.6 - k * 0.265;
+  const vb = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.21, 0.2, 18), boneSolid); vb.position.set(0, y, -1.02);
+  const sp = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.14, 0.28), boneSolid); sp.position.set(0, y - 0.02, -1.27); sp.rotation.x = 0.5;
+  const tp = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.05, 0.07), boneSolid); tp.position.set(0, y, -1.05);
+  const dsc = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.07, 16), material(0x8aa0b4, 0.6, 0)); dsc.position.set(0, y - 0.135, -1.02);
+  ribs.add(vb, sp, tp, dsc);
+ }
+
+ [["Trachea (windpipe)", [-2.7, 4.35, 0], [-0.2, 4.0, 0], "#7dd3fc"], ["Bronchi", [2.7, 3.55, 0], [0.3, 2.55, 0], "#fcd34d"],
+  ["Right lung · 3 lobes", [-3.4, 2.4, 0], [-1.2, 2.4, 0.8], "#f9a8d4"], ["Left lung · 2 lobes", [3.4, 2.4, 0], [1.2, 2.4, 0.8], "#f9a8d4"],
+  ["Heart", [3.4, 0.95, 0], [0.5, 0.95, 0.4], "#fca5a5"], ["Ribs (rib cage)", [-3.4, 0.9, 0], [-2.0, 1.29, 0], "#e7e5e4"],
+  ["Diaphragm", [-3.4, -0.6, 0], [-1.1, 0.22, 0], "#fb7185"]].forEach(a => lab(gL, ...a));
+
+ // =====================================================================
+ //  2.  BELL-JAR MODEL  (NCERT activity: lungs & diaphragm)
+ // =====================================================================
+ const glass = new THREE.MeshPhysicalMaterial({color: 0xcfe8ff, roughness: 0.03, metalness: 0, transparent: true, opacity: 0.17, clearcoat: 1, clearcoatRoughness: 0.02, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.6});
+ const prof = [V2(1.55, 0), V2(1.57, 0.04), V2(1.55, 0.08), V2(1.55, 2.6)];
+ for (let i = 1; i <= 14; i++) { const a = i / 14 * Math.PI / 2; prof.push(V2(0.3 + 1.25 * Math.cos(a), 2.6 + 0.8 * Math.sin(a))); }
+ prof.push(V2(0.3, 3.5));
+ const jar = new THREE.Mesh(new THREE.LatheGeometry(prof, 72), glass); jar.userData.noShadow = true; jar.renderOrder = 6; gB.add(jar);
+ const rim = new THREE.Mesh(new THREE.TorusGeometry(1.56, 0.045, 12, 72), material(0xd6ecff, 0.1, 0, {transparent: true, opacity: 0.4, depthWrite: false})); rim.rotation.x = Math.PI / 2; rim.position.y = 0.03; rim.userData.noShadow = true; gB.add(rim);
+ const cork = new THREE.Mesh(new THREE.CylinderGeometry(0.40, 0.33, 0.5, 32), new THREE.MeshPhysicalMaterial({color: 0xb98253, roughness: 0.92, bumpMap: bumpTex, bumpScale: 2.5})); cork.position.y = 3.62; gB.add(cork);
+ const tubeGlass = new THREE.MeshPhysicalMaterial({color: 0xdff1ff, roughness: 0.04, transparent: true, opacity: 0.4, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false});
+ const stem = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(0, 4.55, 0), V3(0, 2.75, 0)]), 24, 0.07, 14, false), tubeGlass); stem.userData.noShadow = true; stem.renderOrder = 7; gB.add(stem);
+ const latex = new THREE.MeshPhysicalMaterial({color: 0xe8667a, roughness: 0.28, clearcoat: 0.8, clearcoatRoughness: 0.15, sheen: 0.5, sheenColor: new THREE.Color(0xffb0c0), transparent: true, opacity: 0.86});
+ const balloons = [-1, 1].map(s => {
+  const arm = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(0, 2.75, 0), V3(s * 0.07, 2.62, 0), V3(s * 0.30, 2.38, 0), V3(s * 0.55, 2.15, 0), V3(s * 0.62, 2.02, 0)]), 30, 0.065, 12, false), tubeGlass);
+  arm.userData.noShadow = true; arm.renderOrder = 7; gB.add(arm);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.16, 18), latex); neck.position.set(s * 0.62, 2.0, 0); gB.add(neck);
+  const tie = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.013, 8, 20), material(0xf8fafc, 0.8, 0)); tie.rotation.x = Math.PI / 2; tie.position.set(s * 0.62, 2.02, 0); gB.add(tie);
+  const bal = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 30), latex); gB.add(bal); bal.userData.s = s; return bal;
+ });
+ const SR = 1.62, RG = 14, SG = 48;
+ const sheetGeo = new THREE.BufferGeometry(), sp = new Float32Array((1 + RG * SG) * 3), sRad = new Float32Array(1 + RG * SG), idx = [];
+ for (let r = 1; r <= RG; r++) for (let s = 0; s < SG; s++) { const i = 1 + (r - 1) * SG + s, a = s / SG * TAU, rr = SR * r / RG; sp[i * 3] = Math.cos(a) * rr; sp[i * 3 + 2] = Math.sin(a) * rr; sRad[i] = rr; }
+ for (let s = 0; s < SG; s++) idx.push(0, 1 + (s + 1) % SG, 1 + s);
+ for (let r = 1; r < RG; r++) for (let s = 0; s < SG; s++) { const a = 1 + (r - 1) * SG + s, b = 1 + (r - 1) * SG + (s + 1) % SG, c = 1 + r * SG + s, d = 1 + r * SG + (s + 1) % SG; idx.push(a, b, c, b, d, c); }
+ sheetGeo.setAttribute("position", new THREE.BufferAttribute(sp, 3)); sheetGeo.setIndex(idx);
+ const sheet = new THREE.Mesh(sheetGeo, new THREE.MeshPhysicalMaterial({color: 0xe9b8a0, roughness: 0.4, clearcoat: 0.5, sheen: 0.6, sheenColor: new THREE.Color(0xffd6c4), side: THREE.DoubleSide, transparent: true, opacity: 0.93})); gB.add(sheet);
+ const cord = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.05, 10, 72), material(0x8b5a2b, 0.8, 0)); cord.rotation.x = Math.PI / 2; gB.add(cord);
+ const knob = new THREE.Mesh(new THREE.SphereGeometry(0.15, 24, 18), material(0xe0a24a, 0.45, 0.1, {clearcoat: 0.6})); gB.add(knob);
+ const knobStem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1, 8), material(0xe0a24a, 0.5, 0.1)); gB.add(knobStem);
+ const arrDn = new THREE.ArrowHelper(V3(0, -1, 0), V3(0.7, -0.15, 0), 0.8, 0xfbbf24, 0.22, 0.14), arrUp = new THREE.ArrowHelper(V3(0, 1, 0), V3(0.7, -0.95, 0), 0.8, 0xfbbf24, 0.22, 0.14);
+ const airIn = new THREE.ArrowHelper(V3(0, -1, 0), V3(0, 5.15, 0), 0.55, 0x38bdf8, 0.2, 0.14), airOut = new THREE.ArrowHelper(V3(0, 1, 0), V3(0, 4.6, 0), 0.55, 0xfb923c, 0.2, 0.14);
+ gB.add(arrDn, arrUp, airIn, airOut);
+ const setSheet = pull => {
+  for (let i = 0; i < sRad.length; i++) { const q = sRad[i] / SR; sp[i * 3 + 1] = -pull * Math.pow(Math.max(0, 1 - q * q), 1.25); }
+  sheetGeo.attributes.position.needsUpdate = true; sheetGeo.computeVertexNormals();
+  knob.position.y = -pull - 0.42; knobStem.scale.y = 0.42; knobStem.position.y = -pull - 0.21;
+ };
+ [["Bell jar = chest cavity", [-3.3, 1.6, 0], [-1.5, 1.6, 0], "#bae6fd"], ["Y-tube = trachea & bronchi", [-3.3, 3.5, 0], [-0.1, 3.0, 0], "#7dd3fc"],
+  ["Balloons = lungs", [3.3, 1.3, 0], [0.9, 1.3, 0], "#fda4af"], ["Rubber sheet = diaphragm", [3.3, -0.7, 0], [1.0, -0.15, 0], "#fcd34d"],
+  ["Cork (sealed top)", [3.3, 3.6, 0], [0.4, 3.62, 0], "#d6b98c"]].forEach(a => lab(gB, ...a));
+
+ // =====================================================================
+ //  3.  ALVEOLI  (gas exchange)
+ // =====================================================================
+ const cluster = new THREE.Group(); cluster.position.set(0.9, 1.6, 0); gA.add(cluster);
+ const sacMat = new THREE.MeshPhysicalMaterial({color: 0xffb3c1, roughness: 0.2, transparent: true, opacity: 0.38, clearcoat: 1, clearcoatRoughness: 0.1, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.4});
+ const capMat = new THREE.MeshPhysicalMaterial({color: 0xffffff, vertexColors: true, roughness: 0.35, clearcoat: 0.7});
+ const sacs = [];
+ for (let k = 0; k < 12; k++) {
+  const yy = 1 - 2 * (k + 0.5) / 12, rr = Math.sqrt(1 - yy * yy), ph = k * 2.39996;
+  sacs.push({c: V3(Math.cos(ph) * rr, yy, Math.sin(ph) * rr).multiplyScalar(0.80), r: 0.50 + rnd() * 0.12});
+ }
+ sacs.push({c: V3(0, 0, 0), r: 0.5});
+ const PURP = new THREE.Color(0x5b3fd0), REDC = new THREE.Color(0xff2d2d);
+ sacs.forEach(S => {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(S.r, 32, 24), sacMat); m.position.copy(S.c); m.userData.noShadow = true; m.renderOrder = 6; cluster.add(m);
+  for (let k = 0; k < 7; k++) {
+   const A = randUnit(), t = randUnit(), B = t.sub(A.clone().multiplyScalar(t.dot(A))).normalize(), Cn = A.clone().cross(B);
+   const span = Math.PI * (1.1 + rnd() * 0.7), start = rnd() * TAU, phs = rnd() * TAU, wob = 0.10 + rnd() * 0.08, pts = [];
+   for (let j = 0; j <= 28; j++) {
+    const th = start + span * j / 28;
+    const d = A.clone().multiplyScalar(Math.cos(th)).addScaledVector(B, Math.sin(th)).addScaledVector(Cn, wob * Math.sin(3 * th + phs)).normalize();
+    pts.push(d.multiplyScalar(S.r * 1.015).add(S.c));
+   }
+   const tg = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 56, 0.016, 5, false);
+   paintTube(tg, 5, t2 => tmpC.copy(PURP).lerp(REDC, t2)); cluster.add(new THREE.Mesh(tg, capMat));
+  }
+ });
+ const duct = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(-3.6, 3.2, 0), V3(-2.6, 2.7, 0), V3(-1.4, 2.2, 0), V3(-0.4, 1.9, 0), V3(0.2, 1.8, 0)]), 40, 0.24, 20, false),
+  material(0xe8a79a, 0.5, 0, {transparent: true, opacity: 0.55, clearcoat: 0.5, depthWrite: false, side: THREE.DoubleSide})); duct.userData.noShadow = true; duct.renderOrder = 2; gA.add(duct);
+ const vess = (pts, r, col) => gA.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => V3(...p))), 32, r, 12, false), material(col, 0.4, 0, {clearcoat: 0.7})));
+ vess([[-3.4, -0.4, 0.3], [-2.2, 0.0, 0.3], [-0.9, 0.4, 0.2], [0.3, 0.85, 0.1]], 0.13, 0x5a46c8);
+ vess([[1.5, 0.85, 0.1], [2.4, 0.4, 0.2], [3.3, -0.1, 0.3]], 0.13, 0xe0302f);
+ const NG = 64, gasGeo = new THREE.SphereGeometry(1, 10, 8);
+ const gasO = new THREE.InstancedMesh(gasGeo, new THREE.MeshBasicMaterial({color: 0x5ad1ff, toneMapped: false}), NG);
+ const gasC = new THREE.InstancedMesh(gasGeo, new THREE.MeshBasicMaterial({color: 0xffa03a, toneMapped: false}), NG);
+ gasO.frustumCulled = gasC.frustumCulled = false; cluster.add(gasO, gasC);
+ const gd = []; for (let i = 0; i < NG; i++) gd.push({s: Math.floor(rnd() * sacs.length), d: randUnit(), ph: rnd(), sp: 0.6 + rnd() * 0.6});
+ const dummy = new THREE.Object3D();
+ [["Terminal bronchiole", [-3.0, 3.75, 0], [-2.2, 2.65, 0], "#fcd34d"], ["Alveoli (air sacs)", [0.9, 3.75, 0], [0.9, 2.7, 0], "#f9a8d4"],
+  ["Blood capillaries", [3.5, 2.7, 0], [1.9, 2.1, 0.5], "#fca5a5"], ["O₂ → blood", [3.5, 1.8, 0], [1.9, 1.7, 0.2], "#38bdf8"], ["CO₂ → air", [3.5, 1.0, 0], [1.9, 1.3, 0.2], "#fb923c"],
+  ["Deoxygenated blood in", [-3.2, -1.1, 0], [-2.2, -0.2, 0.3], "#a78bfa"], ["Oxygenated blood out", [3.4, -0.9, 0], [2.6, 0.1, 0.3], "#f87171"]].forEach(a => lab(gA, ...a));
+
+ // =====================================================================
+ //  AIR-FLOW PARTICLES  (follow the real airway tree)
+ // =====================================================================
+ const mkPath = (rootPts, loc, wi) => {
+  const P = {pts: rootPts.map(v => ({v: V3(...v), loc: false, r: 0.12})), wi, cum: [0], tot: 0};
+  (loc || []).forEach(e => P.pts.push({v: e.v, loc: true, r: e.r}));
+  return P;
+ };
+ const tmpA = V3(0, 0, 0), tmpB = V3(0, 0, 0);
+ const toWorld = (pt, out) => { out.copy(pt.v); if (pt.loc) out.applyMatrix4(lungs[pt.wi].mat); return out; };
+ const refreshMats = () => lungs.forEach(L => { L.wrap.updateMatrix(); L.inner.updateMatrix(); L.mat.multiplyMatrices(L.wrap.matrix, L.inner.matrix); });
+ const finishPath = P => { P.cum = [0]; for (let i = 1; i < P.pts.length; i++) { P.pts[i].wi = P.wi; P.pts[i - 1].wi = P.wi; P.cum.push(P.cum[i - 1] + toWorld(P.pts[i], tmpA).distanceTo(toWorld(P.pts[i - 1], tmpB))); } P.tot = P.cum[P.cum.length - 1]; return P; };
+ refreshMats();
+ const trachR = [[0, 4.8, 0], [0, 4.3, 0], [0, 3.6, 0], [0, 2.97, 0]];
+ const pathsLung = [];
+ lungs.forEach((L, wi) => { const s = -L.sx; L.paths.forEach(lp => pathsLung.push(finishPath(mkPath(trachR.concat([[s * 0.14, 2.72, 0], [s * 0.32, 2.40, 0]]), lp, wi)))); });
+ const pathsBell = [-1, 1].map(s => finishPath(mkPath([[0, 4.9, 0], [0, 3.5, 0], [0, 2.75, 0], [s * 0.07, 2.62, 0], [s * 0.30, 2.38, 0], [s * 0.55, 2.15, 0], [s * 0.62, 2.0, 0], [s * 0.62, 1.7, 0]])));
+ const pathsAlv = [finishPath(mkPath([[-3.8, 3.3, 0], [-2.6, 2.7, 0], [-1.4, 2.2, 0], [-0.4, 1.9, 0], [0.45, 1.75, 0]]))];
+ const NP = 170, pPos = new Float32Array(NP * 3), pU = new Float32Array(NP), pS = new Float32Array(NP), pI = new Int16Array(NP), pJ = new Float32Array(NP * 3);
+ for (let i = 0; i < NP; i++) { pU[i] = rnd(); pS[i] = 0.7 + rnd() * 0.6; pJ[i * 3] = rnd() * 2 - 1; pJ[i * 3 + 1] = rnd() * 2 - 1; pJ[i * 3 + 2] = rnd() * 2 - 1; }
+ const pGeo = new THREE.BufferGeometry(); pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
+ const pMat = new THREE.PointsMaterial({size: 0.085, map: spriteTex, transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true, color: 0x8fe3ff});
+ const points = new THREE.Points(pGeo, pMat); points.frustumCulled = false; points.renderOrder = 10; root.add(points);
+ let paths = pathsLung;
+ const assignPaths = set => { paths = set; for (let i = 0; i < NP; i++) pI[i] = Math.floor(rnd() * set.length); };
+ assignPaths(pathsLung);
+ const samplePath = (P, u, jx, jy, jz, out) => {
+  const tg = u * P.tot; let i = 1; while (i < P.cum.length - 1 && P.cum[i] < tg) i++;
+  const A = P.pts[i - 1], B = P.pts[i], sg = clamp((tg - P.cum[i - 1]) / Math.max(1e-6, P.cum[i] - P.cum[i - 1]), 0, 1);
+  toWorld(A, tmpA); toWorld(B, tmpB); out.copy(tmpA).lerp(tmpB, sg);
+  const r = mix(A.r, B.r, sg) * 0.55; out.x += jx * r; out.y += jy * r; out.z += jz * r;
+ };
+
+ // =====================================================================
+ //  CONTROLS & STATE
+ // =====================================================================
+ const st = {mode: "lung", auto: true, ph: 0, rate: 16, depth: 1, man: 0, b: 0, bPrev: 0, flow: 0, airOn: true, last: "", gT: 0};
+ $("bioControls").innerHTML = `
+  <div class="control"><label>View</label><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn selected" id="lgM_lung">🫁 Human lungs</button><button class="btn" id="lgM_bell">🧪 Bell-jar model</button><button class="btn" id="lgM_alv">🔬 Alveoli</button></div></div>
+  <div class="control"><label>Breathing</label><button class="btn" id="lgAuto" style="width:100%">⏸ Pause auto-breathing</button></div>
+  <div class="control"><label>Breathing rate</label><input id="lgRate" type="range" min="6" max="40" step="1" value="16"><b id="lgRateV">16 breaths / min (normal)</b></div>
+  <div class="control"><label>Breath depth</label><input id="lgDepth" type="range" min="30" max="100" step="5" value="100"><b id="lgDepthV">Normal breath (100%)</b></div>
+  <div class="control"><label>Manual: exhale ⟷ inhale</label><input id="lgMan" type="range" min="0" max="100" step="1" value="0"><b id="lgManV">Drag to breathe yourself</b></div>
+  <div class="control" id="lgOpBox"><label>Lung tissue opacity (see the airways)</label><input id="lgOp" type="range" min="12" max="100" step="2" value="100"><b id="lgOpV">Solid lungs</b></div>
+  <div class="control"><label>Show</label><div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px"><span id="lgRibBox"><input type="checkbox" id="lgRib" checked> Rib cage</span><span><input type="checkbox" id="lgAir" checked> Air flow</span><span><input type="checkbox" id="lgLab" checked> Labels</span></div></div>
+  <div class="control"><label>Live breathing data</label><div id="lgData" style="font-size:13px;line-height:1.65"></div></div>`;
+ const cams = {lung: [0, 1.3, 10.2], bell: [0, 1.3, 10.4], alv: [0, 1.3, 9.4]};
+ const setMode = m => {
+  st.mode = m; gL.visible = m === "lung"; gB.visible = m === "bell"; gA.visible = m === "alv";
+  ["lung", "bell", "alv"].forEach(k => $("lgM_" + k).classList.toggle("selected", k === m));
+  $("lgOpBox").style.display = m === "lung" ? "" : "none"; $("lgRibBox").style.display = m === "lung" ? "" : "none";
+  assignPaths(m === "lung" ? pathsLung : m === "bell" ? pathsBell : pathsAlv);
+  setCamera("biology", cams[m], [0, 0.8, 0]); st.last = "";
+  $("bioSceneName").textContent = m === "lung" ? "Lung Model and Breathing" : m === "bell" ? "Bell-jar Model of Breathing" : "Alveoli · Gas Exchange";
+ };
+ $("lgM_lung").onclick = () => setMode("lung"); $("lgM_bell").onclick = () => setMode("bell"); $("lgM_alv").onclick = () => setMode("alv");
+ const setAuto = on => { st.auto = on; $("lgAuto").textContent = on ? "⏸ Pause auto-breathing" : "▶ Resume auto-breathing"; if (!on) { st.man = st.b / Math.max(0.05, st.depth); $("lgMan").value = Math.round(clamp(st.man, 0, 1) * 100); } };
+ $("lgAuto").onclick = () => setAuto(!st.auto);
+ $("lgRate").oninput = e => { st.rate = +e.target.value; $("lgRateV").textContent = st.rate + " breaths / min" + (st.rate < 12 ? " (slow)" : st.rate > 25 ? " (fast · exercise)" : " (normal)"); };
+ $("lgDepth").oninput = e => { st.depth = +e.target.value / 100; $("lgDepthV").textContent = (st.depth > 0.85 ? "Normal breath" : st.depth > 0.55 ? "Shallow breath" : "Very shallow") + " (" + Math.round(st.depth * 100) + "%)"; };
+ $("lgMan").oninput = e => { if (st.auto) setAuto(false); st.man = +e.target.value / 100; $("lgManV").textContent = st.man > 0.66 ? "Deep inhalation" : st.man > 0.33 ? "Half-filled" : "Exhaled"; };
+ $("lgOp").oninput = e => { const v = +e.target.value / 100; lungMat.opacity = v; lungMat.transparent = v < 0.995; lungMat.depthWrite = v >= 0.995; lungMat.needsUpdate = true; $("lgOpV").textContent = v > 0.95 ? "Solid lungs" : v > 0.5 ? "Translucent" : "Airway view (bronchial tree)"; };
+ $("lgRib").onchange = e => { ribs.visible = e.target.checked; };
+ $("lgAir").onchange = e => { st.airOn = e.target.checked; points.visible = st.airOn; };
+ $("lgLab").onchange = e => { labels.forEach(l => { l.visible = e.target.checked; }); };
+ $("bioInfo").innerHTML = "<strong>Lung Model &amp; Breathing (Class 7 &amp; 10):</strong> Breathing is a muscular movement. During <b>inhalation</b> the ribs move <b>up and out</b> and the <b>diaphragm contracts and moves down</b>, so the chest cavity gets bigger, the pressure inside falls and air rushes in through the trachea and bronchi. During <b>exhalation</b> the ribs move down and in, the diaphragm relaxes and moves up, the pressure rises and air is pushed out. In the millions of <b>alveoli</b>, O₂ diffuses into the blood and CO₂ diffuses out. Inhaled air: O₂ ≈ 21 %, CO₂ ≈ 0.04 % · Exhaled air: O₂ ≈ 16 %, CO₂ ≈ 4 %. <em>Try the bell-jar model: the rubber sheet is the diaphragm, the balloons are the lungs.</em>";
+
+ // =====================================================================
+ //  ANIMATION
+ // =====================================================================
+ const apply = b => {
+  lungs.forEach(L => { L.wrap.scale.set(L.sx * (1 + 0.08 * b), 1 + 0.12 * b, 1 + 0.10 * b); });
+  dome.position.y = -0.28 - 0.18 * b; dome.scale.y = 0.62 * (1 - 0.30 * b);
+  ribGroups.forEach(g => { g.rotation.x = -0.075 * b; g.scale.x = 1 + 0.05 * b; });
+  sternum.position.y = 1.9 + 0.14 * b; sternum.position.z = 1.04 + 0.05 * b;
+  heart.scale.setScalar(1 + 0.012 * Math.sin(st.gT * 6.5));
+  balloons.forEach(B => { const r = 0.32 + 0.28 * b; B.scale.set(r, r * 1.18, r); B.position.set(B.userData.s * 0.62, 2.0 - r * 1.12, 0); });
+  setSheet(-0.22 + 1.12 * b);
+  cluster.scale.setScalar(1 + 0.14 * b);
+ };
+ const flowSm = {v: 0};
+ w.animated.push((dt0, el) => {
+  const dt = Math.min(dt0, 0.05);
+  if (dt <= 0) return;
+  let b;
+  if (st.auto) {
+   st.ph = (st.ph + dt * st.rate / 60) % 1;
+   const p = st.ph, wv = p < 0.4 ? 0.5 - 0.5 * Math.cos(Math.PI * p / 0.4) : 0.5 + 0.5 * Math.cos(Math.PI * (p - 0.4) / 0.6);
+   b = wv * st.depth;
+  } else b = st.b + (st.man - st.b) * Math.min(1, dt * 7);
+  st.b = b; st.gT += dt * (0.35 + 0.4 * b);
+  const dbdt = (b - st.bPrev) / dt; st.bPrev = b;
+  flowSm.v += (clamp(dbdt * 1.2, -1, 1) - flowSm.v) * Math.min(1, dt * 6); st.flow = flowSm.v;
+  apply(b);
+  // airflow particles
+  if (st.airOn) {
+   pMat.color.setRGB(mix(1.0, 0.55, 0.5 + 0.5 * st.flow), mix(0.62, 0.9, 0.5 + 0.5 * st.flow), mix(0.3, 1.0, 0.5 + 0.5 * st.flow));
+   refreshMats();
+   for (let i = 0; i < NP; i++) {
+    let u = pU[i] + dbdt * 0.9 * pS[i] * dt; u = ((u % 1) + 1) % 1; pU[i] = u;
+    samplePath(paths[pI[i]], u, pJ[i * 3], pJ[i * 3 + 1], pJ[i * 3 + 2], tmpA); pPos[i * 3] = tmpA.x; pPos[i * 3 + 1] = tmpA.y; pPos[i * 3 + 2] = tmpA.z;
+   }
+   pGeo.attributes.position.needsUpdate = true;
+  }
+  // bell-jar helpers
+  if (st.mode === "bell") { const inh = st.flow > 0.05, exh = st.flow < -0.05; arrDn.visible = inh; arrUp.visible = exh; airIn.visible = inh; airOut.visible = exh; }
+  // alveoli gas exchange
+  if (st.mode === "alv") {
+   for (let i = 0; i < NG; i++) {
+    const g = gd[i], S = sacs[g.s], t = (st.gT * g.sp * 1.3 + g.ph) % 1, fade = Math.pow(Math.sin(Math.PI * t), 0.6) * 0.05 + 0.012;
+    dummy.position.copy(S.c).addScaledVector(g.d, S.r * (0.1 + 1.15 * t)); dummy.scale.setScalar(fade); dummy.updateMatrix(); gasO.setMatrixAt(i, dummy.matrix);
+    dummy.position.copy(S.c).addScaledVector(g.d, S.r * (1.25 - 1.15 * t)); dummy.updateMatrix(); gasC.setMatrixAt(i, dummy.matrix);
+   }
+   gasO.instanceMatrix.needsUpdate = true; gasC.instanceMatrix.needsUpdate = true;
+  }
+  // live data panel
+  const inh = st.flow > 0.04, exh = st.flow < -0.04, vol = (2.4 + 0.5 * b).toFixed(2);
+  let html;
+  if (st.mode === "lung") html = `<b style="color:${inh ? "#38bdf8" : exh ? "#fb923c" : "#cbd5e1"}">${inh ? "⬇ INHALATION" : exh ? "⬆ EXHALATION" : "⏸ Pause"}</b><br>Diaphragm: ${inh ? "contracts · moves DOWN" : exh ? "relaxes · moves UP" : "—"}<br>Ribs: ${inh ? "move UP &amp; OUT" : exh ? "move DOWN &amp; IN" : "—"}<br>Chest volume: ${inh ? "increases" : exh ? "decreases" : "steady"}<br>Pressure in lungs: ${inh ? "LOWER than outside → air rushes in" : exh ? "HIGHER than outside → air pushed out" : "equal to outside"}<br>Air in lungs: <b>${vol} L</b> · Tidal volume ≈ ${Math.round(500 * st.depth)} mL`;
+  else if (st.mode === "bell") html = `<b style="color:${inh ? "#38bdf8" : exh ? "#fb923c" : "#cbd5e1"}">${inh ? "⬇ Rubber sheet pulled DOWN" : exh ? "⬆ Rubber sheet pushed UP" : "⏸ Pause"}</b><br>Volume inside jar: ${inh ? "increases" : exh ? "decreases" : "steady"}<br>Air pressure inside jar: ${inh ? "falls" : exh ? "rises" : "—"}<br>Balloons: <b>${inh ? "inflate" : exh ? "deflate" : "—"}</b> (air ${inh ? "enters" : exh ? "leaves" : "—"} through the Y-tube)`;
+  else html = `<b style="color:#38bdf8">O₂</b> diffuses from the alveolus → blood<br><b style="color:#fb923c">CO₂</b> diffuses from the blood → alveolus<br>Alveoli: <b>${inh ? "filling with fresh air" : exh ? "emptying" : "steady"}</b><br>Blood colour: <span style="color:#8b6cf0">dark purple (low O₂)</span> → <span style="color:#ff4d4d">bright red (O₂-rich)</span><br>Thin wall: <b>one cell thick</b> · ~300 million alveoli`;
+  if (html !== st.last) { st.last = html; $("lgData").innerHTML = html; }
+ });
+ apply(0); setSheet(-0.22);
+ w.controls.target.set(0, 0.8, 0); w.controls.update();
 }
 
 function buildFlower() {
@@ -8614,7 +9061,9 @@ const quizBank = [
  {q: "[Class 9] Which plant tissue transports water and minerals?", opts: ["Phloem", "Xylem", "Parenchyma", "Collenchyma"], ans: 1},
  {q: "[Class 10] According to Ohm's law, current I equals:", opts: ["V × R", "V / R", "R / V", "V + R"], ans: 1},
  {q: "[Class 10] Splitting of white light into seven colours by a prism is called:", opts: ["Diffraction", "Dispersion", "Polarization", "Reflection"], ans: 1},
- {q: "[Class 10] Structural and functional filtration unit of the kidney is the:", opts: ["Neuron", "Nephron", "Alveolus", "Villus"], ans: 1}
+ {q: "[Class 10] Structural and functional filtration unit of the kidney is the:", opts: ["Neuron", "Nephron", "Alveolus", "Villus"], ans: 1},
+ {q: "[Class 7] During inhalation, the diaphragm:", opts: ["Relaxes and moves up", "Contracts and moves down", "Does not move at all", "Moves sideways"], ans: 1},
+ {q: "[Class 10] Exchange of O₂ and CO₂ between air and blood takes place in the:", opts: ["Trachea", "Bronchi", "Alveoli", "Larynx"], ans: 2}
 ];
 
 let qIdx = 0, score = 0, answered = false;
@@ -9926,7 +10375,12 @@ nephron: {t: "ನೆಫ್ರಾನ್ ರಚನೆ", s: [
 dna: {t: "ಡಿಎನ್‌ಎ ಡಬಲ್ ಹೆಲಿಕ್ಸ್ ರಚನೆ", s: [
 "ಮಕ್ಕಳೇ, ಇದು ಡಿಎನ್‌ಎ ಡಬಲ್ ಹೆಲಿಕ್ಸ್. ಇದನ್ನು ತಿರುಗಿಸಿ ಮತ್ತು ಹತ್ತಿರದಿಂದ ನೋಡಿ. ಮೆಟ್ಟಿಲುಗಳಂತಿರುವ ಜೋಡಿಗಳನ್ನು ಗಮನಿಸಿ.",
 "ಡಿಎನ್‌ಎ ಎರಡು ಉದ್ದ ಎಳೆಗಳು ಸುರುಳಿಯಾಗಿ ತಿರುಗಿದ ಏಣಿಯಂತಿದೆ. ಮೆಟ್ಟಿಲುಗಳು ನಾಲ್ಕು ಕ್ಷಾರಗಳಿಂದ ಆದವು: ಎ, ಟಿ, ಜಿ ಮತ್ತು ಸಿ. ಎ ಯಾವಾಗಲೂ ಟಿ ಜೊತೆ, ಜಿ ಯಾವಾಗಲೂ ಸಿ ಜೊತೆ ಜೋಡಿಯಾಗುತ್ತದೆ. ಕ್ಷಾರಗಳ ಅನುಕ್ರಮವೇ ವಂಶವಾಹಿ ಮಾಹಿತಿ ಅಂದರೆ ಜೀನ್. ಇದರಿಂದಲೇ ಮಕ್ಕಳಲ್ಲಿ ತಂದೆತಾಯಿಯರ ಲಕ್ಷಣಗಳು ಬರುತ್ತವೆ.",
-"ಡಿಎನ್‌ಎ ಪರೀಕ್ಷೆಯಿಂದ ಪೊಲೀಸರು ಅಪರಾಧಿಗಳನ್ನು ಪತ್ತೆ ಮಾಡುತ್ತಾರೆ ಮತ್ತು ಪಿತೃತ್ವ ಪರೀಕ್ಷೆ ಮಾಡುತ್ತಾರೆ. ವಂಶಪಾರಂಪರ್ಯ ರೋಗಗಳನ್ನು ಮೊದಲೇ ಪತ್ತೆ ಮಾಡಬಹುದು. ರೈತರಿಗೆ ರೋಗ ನಿರೋಧಕ ಬೆಳೆ ತಳಿಗಳನ್ನು ವಿಜ್ಞಾನಿಗಳು ಅಭಿವೃದ್ಧಿ ಪಡಿಸುತ್ತಾರೆ. ಇನ್ಸುಲಿನ್ ಮತ್ತು ಕೆಲವು ಲಸಿಕೆಗಳ ತಯಾರಿಕೆಯಲ್ಲೂ ಜೆನೆಟಿಕ್ ತಂತ್ರಜ್ಞಾನ ಬಳಕೆಯಾಗುತ್ತದೆ."]}
+"ಡಿಎನ್‌ಎ ಪರೀಕ್ಷೆಯಿಂದ ಪೊಲೀಸರು ಅಪರಾಧಿಗಳನ್ನು ಪತ್ತೆ ಮಾಡುತ್ತಾರೆ ಮತ್ತು ಪಿತೃತ್ವ ಪರೀಕ್ಷೆ ಮಾಡುತ್ತಾರೆ. ವಂಶಪಾರಂಪರ್ಯ ರೋಗಗಳನ್ನು ಮೊದಲೇ ಪತ್ತೆ ಮಾಡಬಹುದು. ರೈತರಿಗೆ ರೋಗ ನಿರೋಧಕ ಬೆಳೆ ತಳಿಗಳನ್ನು ವಿಜ್ಞಾನಿಗಳು ಅಭಿವೃದ್ಧಿ ಪಡಿಸುತ್ತಾರೆ. ಇನ್ಸುಲಿನ್ ಮತ್ತು ಕೆಲವು ಲಸಿಕೆಗಳ ತಯಾರಿಕೆಯಲ್ಲೂ ಜೆನೆಟಿಕ್ ತಂತ್ರಜ್ಞಾನ ಬಳಕೆಯಾಗುತ್ತದೆ."]},
+
+lungs: {t: "ಶ್ವಾಸಕೋಶ ಮಾದರಿ ಮತ್ತು ಉಸಿರಾಟ", s: [
+"ಮಕ್ಕಳೇ, ಇದು ಮಾನವ ಶ್ವಾಸಕೋಶ ಮತ್ತು ಉಸಿರಾಟದ ಮಾದರಿ. ಉಸಿರಾಟದ ವೇಗ ಮತ್ತು ಆಳವನ್ನು ಬದಲಿಸಿ ನೋಡಿ, ಅಥವಾ ನೀವೇ ಉಸಿರೆಳೆಯಿರಿ ಮತ್ತು ಬಿಡಿ. ಮೇಲಿನ ಬಟನ್‌ಗಳಿಂದ ಶ್ವಾಸಕೋಶ, ಬೆಲ್ ಜಾರ್ ಮಾದರಿ ಮತ್ತು ವಾಯುಕೋಶಗಳ ನೋಟಗಳನ್ನು ಬದಲಿಸಿ.",
+"ನಾವು ಉಸಿರೆಳೆದಾಗ ಪಕ್ಕೆಲುಬುಗಳು ಮೇಲಕ್ಕೆ ಮತ್ತು ಹೊರಕ್ಕೆ ಚಲಿಸುತ್ತವೆ. ಡಯಾಫ್ರಾಮ್ ಸಂಕುಚಿತವಾಗಿ ಕೆಳಕ್ಕೆ ಹೋಗಿ ಚಪ್ಪಟೆಯಾಗುತ್ತದೆ. ಆಗ ಎದೆಯ ಕುಹರದ ಗಾತ್ರ ಹೆಚ್ಚಾಗಿ ಒತ್ತಡ ಕಡಿಮೆಯಾಗುತ್ತದೆ, ಗಾಳಿ ಶ್ವಾಸನಾಳ ಮತ್ತು ಶ್ವಾಸನಾಳಿಕೆಗಳ ಮೂಲಕ ಶ್ವಾಸಕೋಶಕ್ಕೆ ನುಗ್ಗುತ್ತದೆ. ಉಸಿರು ಬಿಡುವಾಗ ಡಯಾಫ್ರಾಮ್ ಸಡಿಲವಾಗಿ ಮೇಲಕ್ಕೆ ಬರುತ್ತದೆ, ಪಕ್ಕೆಲುಬುಗಳು ಕೆಳಕ್ಕೆ ಬರುತ್ತವೆ, ಗಾಳಿ ಹೊರಗೆ ಹೋಗುತ್ತದೆ. ಬೆಲ್ ಜಾರ್ ಮಾದರಿಯಲ್ಲಿ ರಬ್ಬರ್ ಹಾಳೆ ಡಯಾಫ್ರಾಮ್, ಬಲೂನ್‌ಗಳು ಶ್ವಾಸಕೋಶಗಳು. ಹಾಳೆಯನ್ನು ಕೆಳಕ್ಕೆ ಎಳೆದರೆ ಬಲೂನ್‌ಗಳು ಉಬ್ಬುತ್ತವೆ. ಶ್ವಾಸಕೋಶದ ಒಳಗೆ ಲಕ್ಷಾಂತರ ಸಣ್ಣ ವಾಯುಕೋಶಗಳಿವೆ. ಅಲ್ಲಿ ಆಮ್ಲಜನಕ ರಕ್ತಕ್ಕೆ ಸೇರುತ್ತದೆ ಮತ್ತು ಇಂಗಾಲದ ಡೈಆಕ್ಸೈಡ್ ರಕ್ತದಿಂದ ಹೊರಬರುತ್ತದೆ.",
+"ಆಳವಾದ ಉಸಿರಾಟ ಮತ್ತು ಪ್ರಾಣಾಯಾಮ ಶ್ವಾಸಕೋಶವನ್ನು ಬಲಪಡಿಸುತ್ತವೆ. ವೈದ್ಯರು ಸ್ಪೈರೋಮೀಟರ್‌ನಿಂದ ಶ್ವಾಸಕೋಶದ ಸಾಮರ್ಥ್ಯ ಅಳೆಯುತ್ತಾರೆ. ಆಸ್ತಮಾ ರೋಗಿಗಳು ಇನ್ಹೇಲರ್ ಬಳಸುತ್ತಾರೆ. ಆಸ್ಪತ್ರೆಯ ವೆಂಟಿಲೇಟರ್ ಯಂತ್ರ ಕೂಡ ಇದೇ ತತ್ವದಿಂದ ಉಸಿರಾಡಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ. ಧೂಮಪಾನ ಮತ್ತು ಧೂಳಿನ ಮಾಲಿನ್ಯ ಶ್ವಾಸಕೋಶಕ್ಕೆ ಹಾನಿ ಮಾಡುತ್ತವೆ, ಆದ್ದರಿಂದ ಧೂಮಪಾನ ಮಾಡಬಾರದು ಮತ್ತು ಧೂಳಿನ ಜಾಗದಲ್ಲಿ ಮಾಸ್ಕ್ ಧರಿಸಬೇಕು. ಈಜುಗಾರರು ಮತ್ತು ಓಟಗಾರರು ಶ್ವಾಸಕೋಶದ ಸಾಮರ್ಥ್ಯ ಹೆಚ್ಚಿಸಲು ತರಬೇತಿ ಪಡೆಯುತ್ತಾರೆ."]}
 };
 
 KN.space = {
