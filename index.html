@@ -538,7 +538,7 @@ html.splash-on,html.splash-on body{overflow:hidden}
   <div class="school-name"><span class="school-mark">🏫</span><span>ಸರಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ ದಾಸರವಾಡಿ<span class="school-caption">ನಮ್ಮ ಶಾಲೆಯ 3D ವಿಜ್ಞಾನ ಪ್ರಯೋಗಾಲಯ</span></span></div>
   <br><span class="pill">NCERT CLASS 6–10 INTERACTIVE 3D CURRICULUM</span>
   <h2>Welcome to the<br>3D Science Universe.</h2>
-  <p>Explore 38 realistic PBR 3D scientific models across Physics, Chemistry, Biology, and Space with live controls, formulas, interactive structure inspectors, and class-wise filtering.</p>
+  <p>Explore 39 realistic PBR 3D scientific models across Physics, Chemistry, Biology, and Space with live controls, formulas, interactive structure inspectors, and class-wise filtering.</p>
   <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:17px">
    <button class="btn primary" onclick="go('physics')">Start Physics Lab →</button>
    <button class="btn" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.2)" onclick="go('space')">Explore 3D Universe</button>
@@ -1905,7 +1905,8 @@ const physicsCatalog = [
  {id: "lens", cls: "10", name: "Convex & Concave Lenses", sub: "NCERT Class 10 · Light – Reflection & Refraction", cam: [0, 2.2, 11.5], build: buildLenses},
  {id: "solenoid", cls: "10", name: "Solenoid & Electromagnet", sub: "NCERT Class 10 · Magnetic Effects of Electric Current", cam: [6.5, 5.2, 9.2], build: buildSolenoid},
  {id: "dcmotor", cls: "10", name: "DC Motor & Generator (Free Electricity)", sub: "NCERT Class 10 · Magnetic Effects of Electric Current · spin the wings to light a bulb, LEDs or a speaker", cam: [4.6, 6.6, 15.4], build: buildDCMotor},
- {id: "freegen", cls: "10", name: "Free Energy Generators", sub: "NCERT Class 10 · Sources of Energy · solar, wind, water, hand, footsteps + myth check", cam: [0.5, 3.2, 11], build: buildFreeGen}
+ {id: "freegen", cls: "10", name: "Free Energy Generators", sub: "NCERT Class 10 · Sources of Energy · solar, wind, water, hand, footsteps + myth check", cam: [0.5, 3.2, 11], build: buildFreeGen},
+ {id: "isro", cls: "9", name: "🚀 ISRO Rocket Launch (LVM3)", sub: "NCERT Class 9 · Laws of Motion & Gravitation · launch, stages, X-ray", cam: [0, 1.6, 12], build: buildIsroRocket}
 ];
 
 // P15: Free Natural Energy Generators
@@ -2050,6 +2051,70 @@ function buildFreeGen() {
   if (on && mode === "solar") flow += run * (.05 + v * .3);
   const wig = mode === "solar" || !on ? 0 : Math.sin(phase * 8) * .04;
   dots.forEach((d, i) => { const t = (((i + .5) / 16 + flow + wig) % 1 + 1) % 1, half = t < .5 ? 1 : 0; d.visible = on; d.position.copy(curves[half].getPointAt(half ? 1 - t * 2 : 2 - t * 2)); });
+ });
+}
+
+// P16: ISRO LVM3 rocket launch (Chandrayaan-3 style, approximate timeline)
+function buildIsroRocket() {
+ const w = scenes.physics, S = w.scene, V = p => new THREE.Vector3(...p);
+ const add = (geo, col, pos, par = S, r = .35, m = .3, ex = {}) => { const o = new THREE.Mesh(geo, material(col, r, m, ex)); o.position.set(...pos); par.add(o); return o; };
+ const C = (a, b, h) => new THREE.CylinderGeometry(a, b, h, 40), B = (x, y, z) => new THREE.BoxGeometry(x, y, z);
+ const grp = par => { const g = new THREE.Group(); par.add(g); return g; };
+ const ground = grp(S), rocket = grp(S); rocket.position.y = 1;
+ add(B(14, .3, 8), 0x4d6b3c, [0, -2.45, 0], ground, .95, 0); add(B(3.6, .25, 3), 0x9ca3af, [0, -2.2, 0], ground, .9, 0);
+ for (let i = 0; i < 12; i++) add(B(.7, .06, .7), 0xb91c1c, [-1.6, -1.85 + i * .5, -.6], ground); for (const x of [-1.95, -1.25]) add(B(.08, 6, .08), 0xdc2626, [x, .9, -.6], ground);
+ const shells = [], fuels = [], parts = [], flames = [];
+ const part = (name, info) => { const g = grp(rocket); g.userData.info = `<strong>${name}</strong><br>${info}`; parts.push(g); return g; };
+ const tank = (g, r, h, x, y, col, fuel, from, to) => { const s = add(C(r, r, h), col, [x, y, 0], g, .3, .2, {transparent: true}); shells.push(s); const f = add(C(r * .75, r * .75, h * .9), fuel, [x, y, 0], g, .6, 0); fuels.push({f, h: h * .9, y, from, to}); add(C(r * 1.02, r * 1.02, .08), 0x1f2937, [x, y + h / 2, 0], g); add(C(r * 1.02, r * 1.02, .08), 0x1f2937, [x, y - h / 2, 0], g); };
+ const flame = (g, x, y, r, len, col, from, to) => { const f = grp(g); f.position.set(x, y, 0); for (const [k, c, o] of [[1, col, .55], [.5, 0xfff7c2, .9]]) { const m = add(new THREE.ConeGeometry(r * k, len * (k + .2), 24, 1, true), c, [0, -len * (k + .2) / 2, 0], f, 1, 0, {transparent: true, opacity: o, emissive: c, emissiveIntensity: 2, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending}); m.rotation.x = Math.PI; m.userData.noShadow = true; } flames.push({f, from, to}); };
+ const boosters = [-1, 1].map(sx => { const g = part("S200 solid boosters (two)", "Solid fuel. They give most of the thrust at lift-off and cannot be switched off. They separate after about 2 minutes."), x = sx * .62;
+  tank(g, .27, 3.7, x, -.55, 0xf8fafc, 0x7c2d12, 0, 127); add(new THREE.ConeGeometry(.27, .6, 32), 0xf8fafc, [x, 1.6, 0], g); add(C(.18, .3, .35), 0x334155, [x, -2.57, 0], g, .3, .8); add(C(.275, .275, .25), 0xea580c, [x, .7, 0], g); flame(g, x, -2.75, .28, 1.8, 0xff7a18, 0, 127); g.userData.sx = sx; return g; });
+ const core = part("L110 liquid core stage", "Two Vikas engines burn liquid fuel. They start at about 108 s, high above the thick air.");
+ tank(core, .34, 2.5, 0, -1.05, 0xf1f5f9, 0xf59e0b, 108, 305); for (const x of [-.14, .14]) { add(C(.07, .14, .28), 0x475569, [x, -2.45, 0], core, .3, .9); flame(core, x, -2.6, .16, 1.3, 0xfb923c, 108, 305); }
+ const cryo = part("C25 cryogenic upper stage", "Burns liquid hydrogen with liquid oxygen, both extremely cold. It gives the final, biggest gain in speed.");
+ tank(cryo, .34, 1.15, 0, .83, 0x1f2937, 0x38bdf8, 307, 954); add(C(.08, .22, .35), 0x94a3b8, [0, .1, 0], cryo, .3, .9); flame(cryo, 0, -.08, .24, 1.1, 0x60a5fa, 307, 954);
+ const sat = part("Payload: spacecraft", "The satellite or spacecraft, for example Chandrayaan-3. Everything below exists to deliver it.");
+ add(B(.36, .42, .36), 0xd4a017, [0, 1.75, 0], sat, .25, .9); for (const x of [-.27, .27]) add(B(.06, .4, .32), 0x1e3a8a, [x, 1.75, 0], sat);
+ const fair = [0, 1].map(i => { const g = part("Payload fairing (nose cover)", "Protects the spacecraft from air friction. It is dropped above about 100 km, where there is almost no air."); const pts = [[.46, 1.42], [.46, 2.2], [.38, 2.55], [.22, 2.85], [.001, 3]].map(p => new THREE.Vector2(...p)); shells.push(add(new THREE.LatheGeometry(pts, 24, i * Math.PI, Math.PI), 0xf8fafc, [0, 0, 0], g, .3, .2, {transparent: true, side: THREE.DoubleSide})); g.userData.sx = i ? -1 : 1; return g; });
+ const flag = ["#ff9933", "#ffffff", "#138808"].map((c, i) => add(B(.3, .07, .02), c, [0, 2.12 - i * .07, .47], fair[0])); label(fair[0], "ISRO · LVM3", [0, 1.65, .75]);
+ const smoke = Array.from({length: 40}, () => { const o = sphere(ground, .3, 0xe5e7eb, [0, -9, 0], 1, 0, {transparent: true, opacity: .45, depthWrite: false}); o.userData.noShadow = true; return o; });
+ const stars = new THREE.Points(new THREE.BufferGeometry().setFromPoints(Array.from({length: 500}, () => V([Math.random() * 40 - 20, Math.random() * 26 - 10, -9]))), new THREE.PointsMaterial({color: 0xffffff, size: .06, transparent: true, opacity: 0})); S.add(stars);
+ const earth = add(new THREE.SphereGeometry(30, 64, 48), 0x1d6fb8, [0, -36, -6], S, .8, 0, {emissive: 0x0b2a4a, emissiveIntensity: .4}); earth.userData.noShadow = true;
+ const K = [[0, 0, 0], [108, 45, 1.5], [127, 62, 1.9], [195, 115, 2.4], [305, 170, 4], [954, 180, 10.2], [970, 180, 10.2]];
+ const EV = [[-10, "Countdown", "All systems are checked."], [0, "Lift-off", "Both S200 boosters fire. Gas rushes down, the rocket is pushed up: Newton’s third law."], [108, "L110 ignition", "The core engines start while the boosters are still attached."], [127, "Boosters separate", "Empty weight is thrown away, so the rest speeds up more easily (a = F ÷ m)."], [195, "Fairing separates", "The air is now too thin to harm the spacecraft."], [305, "L110 separates", "The second stage is empty and falls away."], [307, "C25 ignition", "The cryogenic engine pushes mainly sideways to build orbital speed."], [954, "Engine cut-off", "Required speed reached."], [969, "Spacecraft separates", "It is now in orbit around Earth. Mission success!"]];
+ let t = -10, run = false, speed = 10, xray = false;
+ $("physicsControls").innerHTML = `<div class="control"><label>Mission control</label><button class="btn primary" id="rkGo">🚀 Launch</button><button class="btn" id="rkPause">Pause / Resume</button><button class="btn" id="rkX">🔍 Open X-ray</button></div>
+  <div class="control"><label>Drag to travel through the mission</label><input id="rkT" type="range" min="-10" max="975" value="-10"><label>Speed</label><div style="display:flex;gap:6px">${[1, 10, 30].map(n => `<button class="btn" data-s="${n}">${n}×</button>`).join("")}</div></div>
+  <div class="control"><b id="rkHud" style="color:#38bdf8"></b><div id="rkEv"></div></div>`;
+ const info = html => $("physicsInfo").innerHTML = html;
+ info("<strong>ISRO LVM3 launch</strong><br>Press Launch or drag the timeline. Tap any part of the rocket to learn what it does. Open X-ray to watch the fuel get used up. Times and heights are approximate, based on the Chandrayaan-3 launch.");
+ $("rkGo").onclick = () => { t = -10; run = true; }; $("rkPause").onclick = () => run = !run;
+ $("rkT").oninput = e => { t = +e.target.value; run = false; };
+ $("physicsControls").onclick = e => { const b = e.target.closest("[data-s]"); if (b) speed = +b.dataset.s; };
+ $("rkX").onclick = () => { xray = !xray; shells.forEach(s => { s.material.opacity = xray ? .18 : 1; s.material.depthWrite = !xray; }); $("rkX").textContent = xray ? "Close X-ray" : "🔍 Open X-ray"; };
+ const el = w.renderer.domElement, ray = new THREE.Raycaster(); let start = [0, 0];
+ const down = e => start = [e.clientX, e.clientY];
+ const up = e => { if (Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 8) return; const b = el.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), w.camera); let o = ray.intersectObjects(parts, true)[0]?.object; while (o && !o.userData.info) o = o.parent; if (o) info(o.userData.info); };
+ el.addEventListener("pointerdown", down, true); el.addEventListener("pointerup", up, true);
+ window.__wireCleanup = () => { el.removeEventListener("pointerdown", down, true); el.removeEventListener("pointerup", up, true); $("physicsControls").onclick = null; window.__wireCleanup = null; };
+ let clock = 0;
+ w.animated.push(dt => {
+  if (run && window.running) { clock += dt; t += dt * (t < 3 ? 2 : speed); if (t >= 975) { t = 975; run = false; } }
+  const i = Math.max(1, K.findIndex(k => k[0] >= t) < 0 ? K.length - 1 : K.findIndex(k => k[0] >= t)), a = K[i - 1], b = K[i], u = Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0])));
+  const alt = a[1] + (b[1] - a[1]) * u, vel = a[2] + (b[2] - a[2]) * u;
+  ground.position.y = -Math.min(alt, 12) * 1.3; ground.visible = alt < 8;
+  stars.material.opacity = Math.min(1, alt / 80); earth.visible = alt > 40;
+  rocket.rotation.z = -1.3 * Math.max(0, Math.min(1, (t - 15) / 600));
+  const gone = s => Math.max(0, t - s);
+  boosters.forEach(g => { const d = gone(127); g.position.set(g.userData.sx * d * .08, -d * .12, 0); g.rotation.z = -g.userData.sx * Math.min(d * .02, 1); g.visible = d < 40; });
+  fair.forEach(g => { const d = gone(195); g.position.set(g.userData.sx * d * .1, -d * .08, 0); g.rotation.z = -g.userData.sx * Math.min(d * .03, 1.2); g.visible = d < 40; });
+  const c = gone(305); core.position.y = -c * .12; core.visible = c < 40; sat.position.y = Math.min(gone(969) * .2, 1.2);
+  flames.forEach(o => { o.f.visible = t >= o.from && t < o.to; o.f.scale.y = .85 + Math.random() * .3; });
+  fuels.forEach(o => { const left = Math.max(.001, 1 - Math.max(0, Math.min(1, (t - o.from) / (o.to - o.from)))); o.f.scale.y = left; o.f.position.y = o.y - o.h * (1 - left) / 2; o.f.visible = xray; });
+  smoke.forEach((p, n) => { const q = (n / 40 + clock * .35) % 1, ang = n * 2.4; p.visible = t > -3 && t < 25; p.position.set(Math.cos(ang) * q * 4, -2 + q * (n % 4) * .3, Math.sin(ang) * q * 2.5); p.scale.setScalar(.3 + q * 1.8); });
+  const e = EV.filter(x => t >= x[0]).pop() || EV[0];
+  $("rkT").value = t; $("rkHud").textContent = `${t < 0 ? "T−" + Math.ceil(-t) : "T+" + Math.floor(t)} s · Height ${alt.toFixed(0)} km · Speed ${vel.toFixed(1)} km/s`;
+  if ($("rkEv").dataset.e !== e[1]) { $("rkEv").dataset.e = e[1]; $("rkEv").innerHTML = `<strong>${e[1]}</strong><br>${e[2]}`; }
  });
 }
 
