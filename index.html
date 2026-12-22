@@ -538,7 +538,7 @@ html.splash-on,html.splash-on body{overflow:hidden}
   <div class="school-name"><span class="school-mark">🏫</span><span>ಸರಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ ದಾಸರವಾಡಿ<span class="school-caption">ನಮ್ಮ ಶಾಲೆಯ 3D ವಿಜ್ಞಾನ ಪ್ರಯೋಗಾಲಯ</span></span></div>
   <br><span class="pill">NCERT CLASS 6–10 INTERACTIVE 3D CURRICULUM</span>
   <h2>Welcome to the<br>3D Science Universe.</h2>
-  <p>Explore 37 realistic PBR 3D scientific models across Physics, Chemistry, Biology, and Space with live controls, formulas, interactive structure inspectors, and class-wise filtering.</p>
+  <p>Explore 38 realistic PBR 3D scientific models across Physics, Chemistry, Biology, and Space with live controls, formulas, interactive structure inspectors, and class-wise filtering.</p>
   <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:17px">
    <button class="btn primary" onclick="go('physics')">Start Physics Lab →</button>
    <button class="btn" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.2)" onclick="go('space')">Explore 3D Universe</button>
@@ -1904,8 +1904,154 @@ const physicsCatalog = [
  {id: "prism", cls: "10", name: "Glass Prism Dispersion Lab", sub: "NCERT Class 10 · Human Eye & Colourful World · 9 light sources, 5 glasses, Newton recombination", cam: [1, 8.4, 9.6], build: buildPrismDispersion},
  {id: "lens", cls: "10", name: "Convex & Concave Lenses", sub: "NCERT Class 10 · Light – Reflection & Refraction", cam: [0, 2.2, 11.5], build: buildLenses},
  {id: "solenoid", cls: "10", name: "Solenoid & Electromagnet", sub: "NCERT Class 10 · Magnetic Effects of Electric Current", cam: [6.5, 5.2, 9.2], build: buildSolenoid},
- {id: "dcmotor", cls: "10", name: "DC Motor & Generator (Free Electricity)", sub: "NCERT Class 10 · Magnetic Effects of Electric Current · spin the wings to light a bulb, LEDs or a speaker", cam: [4.6, 6.6, 15.4], build: buildDCMotor}
+ {id: "dcmotor", cls: "10", name: "DC Motor & Generator (Free Electricity)", sub: "NCERT Class 10 · Magnetic Effects of Electric Current · spin the wings to light a bulb, LEDs or a speaker", cam: [4.6, 6.6, 15.4], build: buildDCMotor},
+ {id: "freegen", cls: "10", name: "Free Energy Generators", sub: "NCERT Class 10 · Sources of Energy · solar, wind, water, hand, footsteps + myth check", cam: [0.5, 3.2, 11], build: buildFreeGen}
 ];
+
+// P15: Free Natural Energy Generators
+function buildFreeGen() {
+ const S = scenes.physics.scene, w = scenes.physics, V = p => new THREE.Vector3(...p);
+ const add = (geo, col, pos, par = S, r = .4, m = .3, ex = {}) => { const o = new THREE.Mesh(geo, material(col, r, m, ex)); o.position.set(...pos); par.add(o); return o; };
+ const B = (x, y, z) => new THREE.BoxGeometry(x, y, z), C = (a, b, h) => new THREE.CylinderGeometry(a, b, h, 32);
+ const grp = (x, y, z, par) => { const g = new THREE.Group(); g.position.set(x, y, z); par.add(g); return g; };
+ const rod = (pts, rad, col, par, ex) => { const c = new THREE.CatmullRomCurve3(pts.map(V), false, "catmullrom", .15); add(new THREE.TubeGeometry(c, 80, rad, 10), col, [0, 0, 0], par, .35, .4, ex); return c; };
+ const axisZ = o => (o.rotation.x = Math.PI / 2, o);
+ add(B(11, .25, 5), 0x3f6b45, [0, -1, 0], S, .9, 0);
+ // bulb: holder, two terminals, glass, filament and halo
+ add(C(.42, .5, .8), 0x334155, [3.8, -.45, 0]); add(C(.26, .26, .4), 0xcbd5e1, [3.8, .1, 0], S, .25, .9);
+ const glass = add(new THREE.SphereGeometry(.65, 36, 24), 0xfff7d6, [3.8, .9, 0], S, .05, 0, {transparent: true, opacity: .28, depthWrite: false, emissive: 0xffc533, emissiveIntensity: 0});
+ const fil = rod([[3.65, .25, 0], [3.62, .85, 0], [3.72, 1.05, 0], [3.8, .85, 0], [3.88, 1.05, 0], [3.98, .85, 0], [3.95, .25, 0]], .025, 0x78716c, S, {emissive: 0xffaa00, emissiveIntensity: 0});
+ const filMat = S.children[S.children.length - 1].material;
+ const halo = add(new THREE.SphereGeometry(1, 32, 20), 0xffd75e, [3.8, .9, 0], S, 1, 0, {transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, emissive: 0xffc533, emissiveIntensity: 1});
+ halo.userData.noShadow = true;
+ const lamp = new THREE.PointLight(0xffc44d, 0, 10); lamp.position.set(3.8, 1, .3); S.add(lamp);
+ let model, spin, rotor, shell = [], extra = [], curves = [], dots = [], mode, val = 0, hand = 0, phase = 0, flow = 0, kick = 0, inside = false;
+ const rays = grp(3.8, .9, 0, S);
+ for (let i = 0; i < 16; i++) { const a = grp(0, 0, 0, rays); a.rotation.z = i * Math.PI / 8; const o = add(C(.012, .035, i % 2 ? .55 : .95), 0xffe27a, [0, i % 2 ? 1.1 : 1.3, 0], a, 1, 0, {transparent: true, emissive: 0xffc533, emissiveIntensity: 2, depthWrite: false}); o.userData.noShadow = true; }
+ // generator: casing, magnets, coil on shaft, slip rings, brushes, terminals
+ const generator = () => {
+  add(B(1.9, .3, 1.5), 0x334155, [.8, -.73, 0], model);
+  shell = [axisZ(add(C(.95, .95, 1.3), 0x60a5fa, [.8, .1, 0], model, .15, .3, {transparent: true, depthWrite: false}))];
+  add(B(.28, 1, 1), 0xdc2626, [.08, .1, 0], model); add(B(.28, 1, 1), 0x2563eb, [1.52, .1, 0], model);
+  rotor = grp(.8, .1, 0, model);
+  axisZ(add(C(.07, .07, 2.1), 0xe2e8f0, [0, 0, .1], rotor, .2, .9));
+  for (let i = 0; i < 4; i++) { const z = -.33 + i * .2; rod([[-.45, .28, z], [.45, .28, z], [.45, -.28, z], [-.45, -.28, z], [-.45, .28, z]], .035, 0xf97316, rotor); }
+  for (const z of [-.6, -.78]) { axisZ(add(C(.17, .17, .1), 0xfbbf24, [0, 0, z], rotor, .2, .9)); add(B(.12, .22, .1), 0x111827, [.8, .36, z], model); }
+  label(model, "N magnet · coil · S magnet", [.8, -.55, 1.5]);
+ };
+ const terminals = (a, b) => {
+  sphere(model, .11, 0xef4444, a); sphere(model, .11, 0x111827, b);
+  const red = rod([a, [a[0] + .3, a[1] + .35, .3], [2.6, .5, .6], [3.3, -.15, .5], [3.7, -.05, .25]], .05, 0xdc2626, model);
+  const blk = rod([[3.9, -.05, -.25], [3.3, -.15, -.7], [2.3, .5, -1], [b[0] + .3, b[1] + .35, -.9], b], .05, 0x111827, model);
+  curves = [red, blk];
+  dots = Array.from({length: 16}, () => sphere(model, .075, 0x67e8f9, [0, 0, 0], .2, .1, {emissive: 0x22d3ee, emissiveIntensity: 1}));
+ };
+ const belt = (x, y, z) => {
+  axisZ(add(C(.35, .35, .12), 0xfbbf24, [0, 0, .95 - z], spin, .3, .8)); axisZ(add(C(.25, .25, .12), 0xfbbf24, [0, 0, .95], rotor, .3, .8));
+  const dx = .8 - x, dy = .1 - y, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
+  for (const s of [1, -1]) rod([[x + nx * .35 * s, y + ny * .35 * s, .95], [.8 + nx * .25 * s, .1 + ny * .25 * s, .95]], .035, 0x1f2937, model);
+ };
+ const fromGen = () => terminals([.55, 1.12, -.7], [1.05, 1.12, -.7]);
+ const SRC = {
+  solar: {n: "☀️ Solar", ctl: "Sunlight", chain: "Light → Electricity (DC)", how: "Light frees electrons in the silicon cells. There is no motor or coil. Red is +, black is −.", use: "Rooftop panels, street lamps", max: 100, f: v => v,
+   make() { const t = grp(-1.8, .2, 0, model); t.rotation.x = .55; add(B(3.2, .12, 2.2), 0xcbd5e1, [0, 0, 0], t, .3, .8); for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) add(B(.58, .05, .48), 0x172554, [-1.26 + i * .63, .09, -.8 + j * .53], t, .15, .6); add(C(.1, .1, 1.1), 0x64748b, [-1.8, -.4, 0], model); add(B(.8, .5, .6), 0x1f2937, [.2, -.6, 0], model); rod([[-.4, .1, .4], [0, -.4, .2], [.2, -.5, 0]], .05, 0xdc2626, model); extra = [sphere(model, .45, 0xfde047, [-4, 3, -1], .4, 0, {emissive: 0xfacc15, emissiveIntensity: 1})]; terminals([0, -.3, .2], [.4, -.3, -.2]); }},
+  wind: {n: "🌬 Wind", ctl: "Wind speed", chain: "Wind → Rotation → Electricity (AC)", how: "Blades turn the belt, the belt turns the coil between the magnets, and current is induced. Double the wind gives about 8× the power.", use: "Wind farms in Chitradurga and Gadag", max: 400, f: v => v ** 3,
+   make() { generator(); add(C(.55, .65, .18), 0x9ca3af, [-2.6, -.8, 0], model, .9, 0); add(C(.09, .24, 3.5), 0xf1f5f9, [-2.6, .9, 0], model, .35, .2);
+    axisZ(add(C(.27, .3, .9), 0xf8fafc, [-2.6, 2.7, 0], model, .3, .2)); sphere(model, .27, 0xf8fafc, [-2.6, 2.7, -.45], .3, .2); add(B(.12, .1, .12), 0xef4444, [-2.6, 3.03, -.2], model, .3, 0, {emissive: 0xef4444, emissiveIntensity: 1});
+    spin = grp(-2.6, 2.7, .65, model); axisZ(add(C(.07, .07, .5), 0x94a3b8, [0, 0, -.1], spin)); sphere(spin, .22, 0xe2e8f0, [0, 0, .05], .25, .3).scale.z = 1.6;
+    const sh = new THREE.Shape(); sh.moveTo(-.07, .15); sh.quadraticCurveTo(-.27, .55, -.16, .95); sh.lineTo(-.03, 1.75); sh.quadraticCurveTo(.02, 1.83, .06, 1.73); sh.lineTo(.13, .6); sh.quadraticCurveTo(.12, .3, .07, .15);
+    const bg = new THREE.ExtrudeGeometry(sh, {depth: .025, bevelEnabled: true, bevelSize: .015, bevelThickness: .015, curveSegments: 24}), q = bg.attributes.position;
+    for (let n = 0; n < q.count; n++) { const x = q.getX(n), y = q.getY(n), z = q.getZ(n), t = .55 * (1 - y / 1.83); q.setXYZ(n, x * Math.cos(t) - z * Math.sin(t), y, x * Math.sin(t) + z * Math.cos(t)); }
+    bg.computeVertexNormals();
+    for (let i = 0; i < 3; i++) { const a = grp(0, 0, 0, spin); a.rotation.z = i * 2.094; add(bg.clone(), 0xffffff, [0, 0, 0], a, .3, .15); add(B(.09, .14, .06), 0xdc2626, [.015, 1.68, 0], a); }
+    extra = Array.from({length: 18}, () => { const o = add(B(.015, .015, .7), 0xffffff, [0, 0, 0], model, 1, 0, {transparent: true, opacity: .35, depthWrite: false}); o.userData.noShadow = true; return o; });
+    belt(-2.6, 2.7, .65); fromGen(); }},
+  hydro: {n: "💧 Water", ctl: "Water flow", chain: "Falling water → Rotation → Electricity (AC)", how: "Water pushes the wheel. The belt turns the coil inside the generator.", use: "Shivanasamudra and Jog power stations", max: 500, f: v => v,
+   make() { generator(); add(B(1, 2.8, 1.4), 0x8b8680, [-4.2, .5, 0], model, .95, 0); for (let i = 0; i < 9; i++) sphere(model, .2 + (i % 3) * .08, 0x6b6760, [-3.9 + i * .38, -.82, i % 2 ? 1.1 : -.8], .95, 0);
+    spin = grp(-2.3, .5, .3, model); for (const z of [-.27, .27]) add(new THREE.TorusGeometry(1.1, .07, 12, 56), 0x92400e, [0, 0, z], spin, .85, 0); for (let i = 0; i < 12; i++) { const a = grp(0, 0, 0, spin); a.rotation.z = i * .5236; add(B(.07, 1.1, .1), 0x78350f, [0, .55, 0], a, .85, 0); add(B(.34, .07, .55), 0xb45309, [.1, 1.08, 0], a, .8, 0); }
+    belt(-2.3, .5, .3);
+    const cv = document.createElement("canvas"); cv.width = 256; cv.height = 64; const c = cv.getContext("2d"); c.fillStyle = "#38a3d8"; c.fillRect(0, 0, 256, 64);
+    for (let n = 0; n < 90; n++) { c.fillStyle = `rgba(255,255,255,${.15 + Math.random() * .55})`; c.fillRect(Math.random() * 256, Math.random() * 64, 10 + Math.random() * 50, 1 + Math.random() * 2); }
+    const tex = new THREE.CanvasTexture(cv); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(2, 1);
+    const fall = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[-4.6, 1.97, .3], [-3.75, 1.95, .3], [-3.35, 1.6, .3], [-3.1, .9, .3], [-3, -.55, .3]].map(V)), 60, .13, 16);
+    const stream = add(fall, 0xffffff, [0, 0, 0], model, .08, 0, {map: tex, transparent: true, opacity: .8, depthWrite: false}); stream.scale.z = 2; stream.position.z = -.3;
+    const pool = add(new THREE.PlaneGeometry(3.4, 2.2, 48, 32), 0x1d8fc4, [-2.3, -.66, .1], model, .06, .1, {transparent: true, opacity: .75}); pool.rotation.x = -Math.PI / 2;
+    stream.userData.noShadow = pool.userData.noShadow = true;
+    extra = Array.from({length: 45}, () => sphere(model, .04, 0xe0f7ff, [0, 0, 0], .1, 0, {transparent: true, opacity: .8})); extra.tex = tex; extra.pool = pool; extra.stream = stream;
+    fromGen(); }},
+  crank: {n: "✋ Hand crank", ctl: "Cranking speed", chain: "Muscle energy → Rotation → Electricity (AC)", how: "Your hand turns the big wheel, the belt turns the coil, and current is induced.", use: "Emergency torches, bicycle dynamo", max: 20, f: v => v,
+   make() { generator(); add(B(.3, 1.3, .3), 0x334155, [-2.2, -.25, .4], model); spin = grp(-2.2, .4, .75, model); axisZ(add(C(.7, .7, .1), 0x94a3b8, [0, 0, -.1], spin)); add(B(.2, 1.1, .1), 0xcbd5e1, [0, .45, .35], spin); axisZ(add(C(.13, .13, .45), 0xef4444, [0, .95, .6], spin)); belt(-2.2, .4, .75); fromGen(); }},
+  piezo: {n: "👣 Footsteps", ctl: "Walking speed", chain: "Pressure → Electricity", how: "Squeezed crystals make a voltage. The power is tiny, so it can light only a small LED, shown here in place of the bulb.", use: "Gas lighters, trial energy floors", max: .03, f: v => v,
+   make() { for (let i = 0; i < 3; i++) { add(B(1, .1, 1.4), 0xfbbf24, [-3.2 + i * 1.3, -.8, 0], model); add(B(1, .1, 1.4), 0xa78bfa, [-3.2 + i * 1.3, -.68, 0], model, .2, .1, {transparent: true, opacity: .6}); } extra = [0, 1].map(i => add(B(.45, .3, .9), 0x1f2937, [0, 0, i ? .3 : -.3], model)); terminals([.1, -.65, .5], [.1, -.65, -.5]); extra.push(sphere(model, .22, 0x22c55e, [3.8, .55, .75], .2, 0, {emissive: 0x22c55e, emissiveIntensity: 0})); rod([[3.8, .3, .75], [3.8, -.1, .4]], .03, 0xcbd5e1, model); }},
+  myth: {n: "❓ Magnet machine", ctl: "Starting push", chain: "Your push → Electricity + heat, then it stops", how: "MYTH: magnets cannot keep this wheel running. The bulb glows only from your push, then friction and the load stop it. Move the slider to push again.", use: "Seen in fake “free energy” videos", max: 20, f: () => Math.min(1, kick / 8),
+   make() { generator(); add(C(.12, .2, 1.6), 0x475569, [-2.3, -.1, .2], model); spin = grp(-2.3, .7, .6, model); axisZ(add(C(1, 1, .15), 0x94a3b8, [0, 0, 0], spin)); for (let i = 0; i < 8; i++) add(B(.4, .22, .25), i % 2 ? 0x2563eb : 0xdc2626, [.8 * Math.cos(i * .785), .8 * Math.sin(i * .785), .1], spin).rotation.z = i * .785; belt(-2.3, .7, .6); fromGen(); }}
+ };
+ const cut = () => { shell.forEach(o => o.material.opacity = inside ? .18 : 1); shell.forEach(o => o.material.depthWrite = !inside); $("fgCut").textContent = inside ? "Close X-ray" : "🔍 Open X-ray"; };
+ const show = k => {
+  mode = k; const s = SRC[k];
+  if (model) { S.remove(model); model.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); }
+  model = grp(0, 0, 0, S); spin = rotor = null; shell = []; extra = []; s.make(); finishModel("physics"); kick = val / 12; hand = 0; cut();
+  $("fgBtns").querySelectorAll("button").forEach(b => b.classList.toggle("selected", b.dataset.k === k));
+  $("fgName").textContent = s.ctl; $("fgV").textContent = val + "%";
+  $("physicsInfo").innerHTML = `<strong>${s.n}</strong><br><strong>Energy change:</strong> ${s.chain}<br>${s.how}<br><strong>Real life:</strong> ${s.use}<br><strong>Hands-on:</strong> drag the wheel, blades or crank in circles (solar: drag the sun left or right; footsteps: tap the tiles). Tap the generator for X-ray.<br><strong>Circuit:</strong> source → red wire → bulb → black wire → source. The dots show electrons: one way for DC, back and forth for AC.`;
+ };
+ $("physicsControls").innerHTML = `<div class="control"><label>Choose a source</label><div id="fgBtns" style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${Object.entries(SRC).map(([k, s]) => `<button class="btn" data-k="${k}">${s.n}</button>`).join("")}</div></div>
+  <div class="control"><label id="fgName"></label><input id="fgR" type="range" min="0" max="100" value="0"><b id="fgV"></b><button class="btn" id="fgCut"></button></div>
+  <div class="control"><label>Power made (model values)</label><b id="fgP" style="color:#38bdf8"></b></div>`;
+ $("fgBtns").onclick = e => { const b = e.target.closest("[data-k]"); if (b) show(b.dataset.k); };
+ $("fgR").oninput = e => { val = +e.target.value; kick = val / 12; $("fgV").textContent = val + "%"; };
+ $("fgCut").onclick = () => { inside = !inside; cut(); };
+ // hands-on: drag the wheel, sun or footstep tiles; tap the generator for X-ray
+ const el = w.renderer.domElement, ray = new THREE.Raycaster(); let drag = null;
+ const hit = (e, list) => { const b = el.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), w.camera); return ray.intersectObjects(list.filter(Boolean), true).length > 0; };
+ const angle = e => { const b = el.getBoundingClientRect(), c = spin.getWorldPosition(new THREE.Vector3()).project(w.camera); return Math.atan2((c.y + 1) / 2 * b.height - (b.bottom - e.clientY), b.left + (c.x + 1) / 2 * b.width - e.clientX) ; };
+ const down = e => {
+  if (spin && hit(e, [spin])) drag = {a: angle(e), t: performance.now()};
+  else if (mode === "solar" && hit(e, [extra[0]])) drag = {x: e.clientX, v: val};
+  else if (mode === "piezo" && hit(e, model.children)) { hand = 1; return; }
+  else { if (hit(e, shell)) { inside = !inside; cut(); } return; }
+  w.controls.enabled = false; e.stopImmediatePropagation(); try { el.setPointerCapture(e.pointerId); } catch (_) {}
+ };
+ const move = e => {
+  if (!drag) return;
+  if (drag.x !== undefined) { val = Math.round(Math.max(0, Math.min(100, drag.v + (e.clientX - drag.x) / 2))); $("fgR").value = val; $("fgV").textContent = val + "%"; return; }
+  const a = angle(e), now = performance.now(), d = Math.atan2(Math.sin(a - drag.a), Math.cos(a - drag.a)), om = d / Math.max(.016, (now - drag.t) / 1000);
+  spin.rotation.z += d; if (rotor) rotor.rotation.z += d * 1.4;
+  hand = Math.min(1, Math.abs(om) / 7); if (mode === "myth") kick = Math.min(9, Math.abs(om));
+  drag.a = a; drag.t = now;
+ };
+ const up = () => { if (drag) { drag = null; w.controls.enabled = true; } };
+ el.addEventListener("pointerdown", down, true); el.addEventListener("pointermove", move); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+ window.__wireCleanup = () => { el.removeEventListener("pointerdown", down, true); el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up); w.controls.enabled = true; window.__wireCleanup = null; };
+ show("wind");
+ w.animated.push(dt => {
+  hand *= Math.exp(-dt * 1.2); if (hand < .03) hand = 0;
+  const v = Math.max(val / 100, hand), s = SRC[mode];
+  if (window.running) { phase += dt; if (mode === "myth") kick *= Math.exp(-dt * .35); }
+  const run = window.running ? dt : 0, speed = mode === "myth" ? (kick > .1 ? kick : 0) : drag ? 0 : v * 7;
+  if (spin) spin.rotation.z -= speed * run;
+  if (rotor) rotor.rotation.z -= speed * 1.4 * run;
+  const frac = s.f(v), on = mode === "myth" ? kick > .1 : v > 0, glow = on && mode !== "piezo" ? .25 + .75 * frac : 0;
+  const p = on ? s.max * frac : 0;
+  $("fgP").textContent = p > 0 && p < 1 ? (p * 1000).toFixed(0) + " mW" : p.toFixed(0) + " W";
+  glass.material.emissiveIntensity = glow * 1.6; glass.material.opacity = .28 + glow * .45;
+  filMat.emissiveIntensity = glow * 5; halo.material.opacity = glow * .3; halo.scale.setScalar(.8 + glow * .5); lamp.intensity = glow * 4;
+  rays.visible = glow > 0; rays.scale.setScalar(.6 + glow * .5); rays.children.forEach(a => a.children[0].material.opacity = glow * (.75 + .25 * Math.sin(phase * 6)));
+  if (mode === "solar") extra[0].scale.setScalar(.4 + v);
+  if (mode === "hydro") {
+   extra.stream.visible = v > 0; extra.stream.scale.y = 1; extra.tex.offset.x -= run * (.5 + v * 2.5);
+   const q = extra.pool.geometry.attributes.position;
+   for (let n = 0; n < q.count; n++) { const x = q.getX(n), y = q.getY(n), d = Math.hypot(x + .7, y + .2); q.setZ(n, .015 * Math.sin(x * 5 + phase * 2) + v * .08 * Math.sin(d * 14 - phase * 10) / (1 + d * 2)); }
+   q.needsUpdate = true; extra.pool.geometry.computeVertexNormals();
+   extra.forEach((d, i) => { const t = (i * .137 + phase * 1.6) % 1, a = i * 2.4, r = t * (.25 + (i % 5) * .1); d.visible = i < v * 45; d.position.set(-3 + Math.cos(a) * r, -.6 + 2 * t * (1 - t) * (.4 + v), .3 + Math.sin(a) * r); });
+  }
+  if (mode === "wind") extra.forEach((l, i) => { l.visible = v > 0; l.position.set(-4.2 + (i % 6) * .65, 1.3 + Math.floor(i / 6) * 1.3, 3.5 - ((i * .173 + phase * (.3 + v * 1.5)) % 1) * 5); });
+  if (mode === "piezo") { extra[2].material.emissiveIntensity = on ? .5 + v * 2 : 0; extra.slice(0, 2).forEach((f, i) => { const t = phase * v * 3 + i * Math.PI; f.position.set(-1.9 + Math.sin(t * .4) * 1.3, -.45 + Math.max(0, Math.sin(t)) * .7, i ? .3 : -.3); }); }
+  if (on && mode === "solar") flow += run * (.05 + v * .3);
+  const wig = mode === "solar" || !on ? 0 : Math.sin(phase * 8) * .04;
+  dots.forEach((d, i) => { const t = (((i + .5) / 16 + flow + wig) % 1 + 1) % 1, half = t < .5 ? 1 : 0; d.visible = on; d.position.copy(curves[half].getPointAt(half ? 1 - t * 2 : 2 - t * 2)); });
+ });
+}
 
 function renderPhysicsUI() {
  const filtered = physicsCatalog.filter(x => classFilters.physics === "all" || x.cls === classFilters.physics);
