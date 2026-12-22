@@ -2823,39 +2823,96 @@ function buildNewtonsCradle() {
 
 // P8: Archimedes' Principle (Class 9)
 function buildArchimedes() {
- const w = scenes.physics;
- const beaker = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.7, 3.2, 32, 1, true), new THREE.MeshPhysicalMaterial({color: 0xe0f2fe, transparent: true, opacity: 0.3, side: THREE.DoubleSide}));
- beaker.position.set(0, 1.0, 0); w.scene.add(beaker);
+ const w = scenes.physics, S = w.scene, L = 2.4, V = (x, y, z = 0) => new THREE.Vector3(x, y, z);
+ const add = (geo, mat, x = 0, y = 0, z = 0, p = S) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); p.add(m); return m; };
+ const cyl = (r, h, open = false) => new THREE.CylinderGeometry(r, r, h, 48, 1, open);
+ const glass = new THREE.MeshPhysicalMaterial({color: 0xe0f2fe, roughness: 0.03, clearcoat: 1, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false});
+ const liquid = new THREE.MeshPhysicalMaterial({color: 0x0ea5e9, roughness: 0.08, transparent: true, opacity: 0.4, depthWrite: false});
+ const drop = new THREE.MeshBasicMaterial({color: 0x7dd3fc, transparent: true, opacity: 0.85});
+ const steel = material(0x94a3b8, 0.25, 0.9), dark = material(0x1e293b, 0.4, 0.6);
+ const rim = (r, x, y) => { add(new THREE.TorusGeometry(r, 0.035, 10, 64), steel, x, y).rotation.x = Math.PI / 2; };
+ // live text sprite
+ const tag = (x, y, z, color) => {
+  const c = document.createElement("canvas"), g = c.getContext("2d"); c.width = 512; c.height = 96;
+  const t = new THREE.CanvasTexture(c), s = new THREE.Sprite(new THREE.SpriteMaterial({map: t, depthTest: false}));
+  s.position.set(x, y, z); s.scale.set(2.2, 0.41, 1); S.add(s);
+  let old = "";
+  return text => { if (text === old) return; old = text; g.clearRect(0, 0, 512, 96); g.fillStyle = "rgba(8,14,28,.85)"; g.fillRect(0, 8, 512, 80); g.fillStyle = color; g.font = "bold 40px Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 256, 50); t.needsUpdate = true; };
+ };
 
- const fluid = new THREE.Mesh(new THREE.CylinderGeometry(1.64, 1.64, 2.2, 32), new THREE.MeshPhysicalMaterial({color: 0x0ea5e9, transparent: true, opacity: 0.58}));
- fluid.position.set(0, 0.5, 0); w.scene.add(fluid);
+ // overflow (eureka) can with spout
+ add(cyl(1.3, 2.7, true), glass, 0, 1.35); add(cyl(1.3, 0.08), dark, 0, 0); rim(1.3, 0, 2.7);
+ add(cyl(1.26, L - 0.05), liquid, 0, L / 2 + 0.02);
+ const surf = add(new THREE.CircleGeometry(1.26, 48), drop.clone(), 0, L); surf.rotation.x = -Math.PI / 2; surf.material.opacity = 0.25;
+ createCylinderBetween(S, [1.25, L, 0], [2.05, L - 0.2, 0], 0.09, steel);
+ // collecting beaker on a weighing scale
+ add(new THREE.BoxGeometry(1.7, 0.3, 1.4), dark, 2.35, 0.1);
+ add(cyl(0.6, 1.3, true), glass, 2.35, 0.9); rim(0.6, 2.35, 1.55);
+ const caught = add(cyl(0.57, 1), liquid, 2.35, 0.26);
+ const scaleTag = tag(2.5, -0.35, 1, "#7dd3fc");
+ // stand, spring balance and string
+ createCylinderBetween(S, [-2.1, 0, 0], [-2.1, 5.3, 0], 0.07, steel);
+ createCylinderBetween(S, [-2.1, 5.3, 0], [0, 5.3, 0], 0.06, steel);
+ add(new THREE.BoxGeometry(1.2, 0.12, 1), dark, -2.1, 0);
+ add(new THREE.BoxGeometry(0.5, 1.1, 0.2), material(0xfbbf24, 0.3, 0.6), 0, 4.65);
+ for (let i = 0; i <= 8; i++) add(new THREE.BoxGeometry(i % 4 ? 0.14 : 0.24, 0.015, 0.01), dark, 0, 5.05 - i * 0.1, 0.11);
+ const pointer = add(new THREE.BoxGeometry(0.36, 0.05, 0.04), material(0xdc2626), 0, 5.05, 0.13);
+ const springTag = tag(1.5, 4.8, 0, "#fde047");
+ const string = add(cyl(0.015, 1), material(0xf8fafc));
+ const block = add(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial(), 0, 3);
+ block.castShadow = true;
+ add(new THREE.TorusGeometry(0.1, 0.025, 8, 24), steel, 0, 0.58, 0, block);
+ // force arrows
+ const arrow = (dy, c) => { const a = new THREE.ArrowHelper(V(0, dy, 0), V(0, 0, 0), 1, c, 0.22, 0.16); S.add(a); return a; };
+ const aW = arrow(-1, 0xf87171), aB = arrow(1, 0x38bdf8), aT = arrow(1, 0xfde047);
+ const bubbles = Array.from({length: 18}, () => add(new THREE.SphereGeometry(0.035, 8, 6), drop, 0, -9));
+ const drops = Array.from({length: 7}, () => add(new THREE.SphereGeometry(0.05, 8, 6), drop, 0, -9));
 
- const block = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 1.1), material(0xef4444, 0.3, 0.6));
- block.position.set(0, 2.2, 0); block.castShadow = true; w.scene.add(block);
- label(w.scene, "Metal Block (10 N)", [0, 3.1, 0], "#fca5a5");
-
- objects.depth = 0.2; objects.fluidDens = 1.0;
+ const MATS = {metal: ["Metal block", 2, 0xef4444, 0.6], wood: ["Wood", 0.6, 0xb7793f, 0], ice: ["Ice", 0.92, 0xcffafe, 0.1], alu: ["Aluminium", 2.7, 0xcbd5e1, 0.9], iron: ["Iron", 7.8, 0x64748b, 0.9]};
+ const FLUIDS = {water: ["Water", 1, 0x0ea5e9], kero: ["Kerosene", 0.8, 0xfde68a], brine: ["Salt water", 1.2, 0x2dd4bf], gly: ["Glycerine", 1.26, 0xc4b5fd], hg: ["Mercury", 13.6, 0xd1d5db]};
+ const opts = o => Object.entries(o).map(([k, a]) => `<option value="${k}">${a[0]} (${a[1]} g/cm³)</option>`).join("");
  $("physicsControls").innerHTML = `
-  <div class="control"><label>Immersion depth</label><input id="aDepth" type="range" min="0" max="1" step="0.05" value="0.2"><b id="aDepthV">20% Submerged</b></div>
-  <div class="control"><label>Fluid density (ρ)</label><input id="aDens" type="range" min="0.8" max="1.5" step="0.1" value="1.0"><b id="aDensV">1.0 g/cm³ (Water)</b></div>
-  <div class="control"><label>Forces</label><b id="aBuoy" style="color:#38bdf8">F_b = 1.0 N | W_app = 9.0 N</b></div>`;
- const updateArch = () => {
-  const f = objects.depth;
-  $("aDepthV").textContent = Math.round(f * 100) + "% Submerged";
-  block.position.y = 2.15 - f * 1.45;
-  fluid.position.y = 0.5 + f * 0.28;
-  const fb = (f * 5 * objects.fluidDens).toFixed(1);
-  const wapp = Math.max(0, 10 - fb).toFixed(1);
-  $("aBuoy").textContent = `F_b = ${fb} N | W_app = ${wapp} N`;
+  <div class="control"><label>Lower the block</label><input id="aDepth" type="range" min="0" max="1" step="0.01" value="0"><button class="btn" id="aAuto">▶ Auto dip</button></div>
+  <div class="control"><label>Block material</label><select id="aMat" class="btn" style="width:100%">${opts(MATS)}</select></div>
+  <div class="control"><label>Liquid</label><select id="aFl" class="btn" style="width:100%">${opts(FLUIDS)}</select></div>
+  <div class="control" style="grid-column:1/-1" id="aOut"></div>`;
+
+ let target = 0, s = 0, auto = false, mat = MATS.metal, fl = FLUIDS.water, last = "", prevF = 0, pour = 0;
+ const stop = () => { auto = false; $("aAuto").textContent = "▶ Auto dip"; };
+ $("aDepth").oninput = e => { stop(); target = +e.target.value; };
+ $("aAuto").onclick = () => { auto = !auto; $("aAuto").textContent = auto ? "⏸ Pause" : "▶ Auto dip"; };
+ $("aMat").onchange = e => { mat = MATS[e.target.value]; };
+ $("aFl").onchange = e => { fl = FLUIDS[e.target.value]; };
+
+ const frame = (dt, t) => {
+  if (auto) { target = (1 - Math.cos(t * 0.6)) / 2; $("aDepth").value = target; }
+  s += (target - s) * Math.min(1, dt * 5);
+  const floatF = mat[1] / fl[1];
+  const bottom = Math.max(L + 0.25 - s * 1.75, floatF < 1 ? L - floatF : -9);
+  const f = THREE.MathUtils.clamp(L - bottom, 0, 1);
+  const W = 5 * mat[1], Fb = 5 * fl[1] * f, T = Math.max(0, W - Fb), floating = f > 0 && T < 0.01;
+  const y = bottom + 0.5 + (floating ? Math.sin(t * 2) * 0.02 : 0);
+  block.position.y = y; block.material.color.setHex(mat[2]); block.material.metalness = mat[3]; block.material.roughness = 0.35;
+  liquid.color.setHex(fl[2]); drop.color.setHex(fl[2]);
+  // string is taut while it carries weight, and sags once the block floats
+  const end = floating ? y + 0.75 : y + 0.65;
+  string.visible = !floating; string.scale.y = 4.1 - end; string.position.y = (4.1 + end) / 2;
+  pointer.position.y = 5.05 - 0.8 * T / W;
+  const h = Math.max(0.01, f * 0.88); caught.scale.y = h; caught.position.y = 0.26 + h / 2;
+  const len = n => 0.3 + 1.3 * Math.min(1, n / W);
+  aW.position.set(-0.2, y, 0.65); aW.setLength(1.6, 0.22, 0.16);
+  aB.position.set(0.2, y, 0.65); aB.visible = Fb > 0.05; aB.setLength(len(Fb) + 0.3, 0.22, 0.16);
+  aT.position.set(0, y + 0.55, 0.65); aT.visible = T > 0.05; aT.setLength(len(T), 0.18, 0.12);
+  if (f - prevF > 0.001) pour = 0.6; else pour -= dt; prevF = f;
+  drops.forEach((d, i) => { const k = (t * 1.6 + i / 7) % 1; d.visible = pour > 0; d.position.set(2.05 + k * 0.25, L - 0.2 - k * k * (L - 0.45 - h), 0); });
+  bubbles.forEach((b, i) => { const k = (t * (0.15 + i % 4 * 0.04) + i * 0.137) % 1; b.visible = f > 0; b.position.set(Math.cos(i * 2.4) * (0.65 + i % 3 * 0.15), 0.15 + k * (L - 0.2), Math.sin(i * 2.4) * (0.65 + i % 3 * 0.15)); });
+  surf.scale.setScalar(1 + (pour > 0 ? Math.sin(t * 14) * 0.008 : 0));
+  springTag(`Spring: ${T.toFixed(1)} N`); scaleTag(`Displaced: ${Fb.toFixed(1)} N`);
+  const out = `<b>Weight ${W.toFixed(1)} N</b> · <span style="color:#38bdf8">Buoyant force ${Fb.toFixed(1)} N</span> · Apparent weight ${T.toFixed(1)} N<br>${Math.round(f * 100)}% submerged · ${floating ? "Floating: buoyant force = weight" : floatF > 1 ? "Denser than the liquid: it will sink if released" : floatF === 1 ? "Same density as the liquid" : "Less dense than the liquid: lower it to see it float"}`;
+  if (out !== last) $("aOut").innerHTML = last = out;
  };
- $("aDepth").oninput = e => { objects.depth = +e.target.value; updateArch(); };
- $("aDens").oninput = e => {
-  objects.fluidDens = +e.target.value;
-  $("aDensV").textContent = `${objects.fluidDens.toFixed(1)} g/cm³ (${objects.fluidDens > 1.1 ? "Brine" : "Water"})`;
-  updateArch();
- };
+ w.animated.push(frame); frame(0, 0);
  $("physicsInfo").innerHTML = "<strong>Archimedes' Principle (Class 9):</strong> When a body is partially or wholly immersed in a fluid, it experiences an upward <strong>buoyant force</strong> equal to the weight of the fluid displaced by it.";
- updateArch();
 }
 
 // P9: Ohm's Law Electric Circuit (Class 10) - realistic bench with toolbox
@@ -3984,72 +4041,113 @@ function buildPrismDispersion() {
 
 // P11: Convex & Concave Lenses (Class 10)
 function buildLenses() {
- const w = scenes.physics;
- const axisLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-5.2, 1.4, 0), new THREE.Vector3(5.2, 1.4, 0)]), new THREE.LineBasicMaterial({color: 0x475569}));
- w.scene.add(axisLine);
+ const w = scenes.physics, S = w.scene, Y = 1.4, V = (x, y, z = 0) => new THREE.Vector3(x, y, z);
+ const glow = (c, o = 1) => new THREE.MeshBasicMaterial({color: c, transparent: true, opacity: o});
+ const add = (geo, mat, x, y, z = 0, p = S) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); p.add(m); return m; };
+ const st = {type: "convex", f: 1.6, u: 3.2, h: 0.9, play: false, dir: -1};
 
- const objArrow = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.55, 16), material(0xfacc15, 0.3, 0.1));
- objArrow.position.set(-3.2, 2.2, 0); w.scene.add(objArrow);
- const objStem = createCylinderBetween(w.scene, [-3.2, 1.4, 0], [-3.2, 2.2, 0], 0.04, material(0xfacc15));
- const objLbl = label(w.scene, "Object", [-3.2, 2.85, 0], "#fde047");
+ // optical bench, scale marks and lens stand
+ add(new THREE.BoxGeometry(12, 0.16, 0.7), material(0x334155, 0.35, 0.8), 0, -0.6);
+ for (let x = -5.5; x <= 5.5; x += 0.5) add(new THREE.BoxGeometry(0.025, 0.02, x % 1 ? 0.2 : 0.45), glow(0xcbd5e1), x, -0.51);
+ add(new THREE.CylinderGeometry(0.07, 0.07, 0.7, 16), material(0x94a3b8, 0.25, 0.9), 0, -0.22);
+ add(new THREE.BoxGeometry(12, 0.012, 0.012), glow(0x64748b), 0, Y);
 
- const lensMat = new THREE.MeshPhysicalMaterial({color: 0x7dd3fc, transmission: 0.85, transparent: true, opacity: 0.7, roughness: 0.05, ior: 1.5});
- const lensGroup = new THREE.Group();
- lensGroup.position.set(0, 1.4, 0);
- const convexMesh = new THREE.Mesh(new THREE.SphereGeometry(1.7, 32, 24), lensMat);
- convexMesh.scale.set(0.28, 1.0, 0.35);
- const concaveMesh = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.25, 32), lensMat);
- concaveMesh.rotation.z = Math.PI / 2;
- concaveMesh.visible = false;
- lensGroup.add(convexMesh, concaveMesh);
- w.scene.add(lensGroup);
+ // glass lens with a true curved profile
+ const lens = new THREE.Group(); lens.position.set(0, Y, 0); S.add(lens);
+ const glass = new THREE.MeshPhysicalMaterial({color: 0xbae6fd, roughness: 0.02, metalness: 0.05, transparent: true, opacity: 0.38, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false});
+ const R = 1.5;
+ const shape = convex => {
+  const pts = [], t = r => convex ? 0.03 + 0.28 * (1 - (r / R) ** 2) : 0.06 + 0.24 * (r / R) ** 2;
+  for (let i = 0; i <= 20; i++) pts.push(new THREE.Vector2(R * i / 20, -t(R * i / 20)));
+  for (let i = 20; i >= 0; i--) pts.push(new THREE.Vector2(R * i / 20, t(R * i / 20)));
+  const g = new THREE.LatheGeometry(pts, 64); g.rotateZ(Math.PI / 2); return g;
+ };
+ const geos = {convex: shape(true), concave: shape(false)};
+ const body = add(geos.convex, glass, 0, 0, 0, lens);
+ add(new THREE.TorusGeometry(R + 0.04, 0.05, 12, 80), material(0x64748b, 0.2, 0.9), 0, 0, 0, lens).rotation.y = Math.PI / 2;
 
- const imgArrow = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.55, 16), material(0x4ade80, 0.3, 0.1));
- w.scene.add(imgArrow);
- const imgStem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1, 12), material(0x4ade80));
- w.scene.add(imgStem);
+ // candle object and its image
+ const candle = ghost => {
+  const g = new THREE.Group(), mat = c => new THREE.MeshStandardMaterial({color: c, emissive: c, emissiveIntensity: 0.3, transparent: ghost, opacity: ghost ? 0.65 : 1});
+  add(new THREE.CylinderGeometry(0.13, 0.13, 0.68, 24), mat(0xfef3c7), 0, 0.34, 0, g);
+  const fl = new THREE.Group(); fl.position.y = 0.72; g.add(fl);
+  add(new THREE.SphereGeometry(0.1, 16, 12), glow(0xfb923c, ghost ? 0.6 : 0.95), 0, 0.08, 0, fl);
+  add(new THREE.ConeGeometry(0.098, 0.2, 16), glow(0xfacc15, ghost ? 0.6 : 0.95), 0, 0.2, 0, fl);
+  S.add(g); return {g, fl};
+ };
+ const obj = candle(false), img = candle(true);
+ const objL = label(S, "Object", [0, 0, 0], "#fde047"), imgL = label(S, "Image", [0, 0, 0], "#4ade80");
+ const marks = [["F₁", -1], ["2F₁", -2], ["F₂", 1], ["2F₂", 2]].map(([n, k]) =>
+  ({k, d: add(new THREE.SphereGeometry(0.07, 16, 12), glow(0xf8fafc), 0, Y), l: label(S, n, [0, 0.2, 0.5], "#e2e8f0")}));
 
- const ray1 = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({color: 0xf472b6}));
- const ray2 = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({color: 0x38bdf8}));
- w.scene.add(ray1, ray2);
+ // three principal rays, moving light pulses and dashed virtual extensions
+ const rays = [0xf472b6, 0x38bdf8, 0xa3e635].map(c => {
+  const seg = () => createCylinderBetween(S, [0, 0, 0], [1, 0, 0], 0.022, glow(c, 0.9));
+  const dash = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({color: c, dashSize: 0.14, gapSize: 0.1}));
+  S.add(dash);
+  return {a: seg(), b: seg(), dash, dots: [0, 1, 2].map(() => add(new THREE.SphereGeometry(0.06, 10, 8), glow(0xffffff), 0, 0)), path: null};
+ });
 
- objects.lensType = "convex"; objects.focal = 1.6; objects.objDist = 3.2;
  $("physicsControls").innerHTML = `
   <div class="control"><label>Lens type</label><button class="btn" id="lTypeBtn" style="width:100%">Convex (Converging)</button></div>
-  <div class="control"><label>Focal length (f)</label><input id="lFocal" type="range" min="1.0" max="2.6" step="0.1" value="1.6"><b id="lFocalV">1.6 m</b></div>
-  <div class="control"><label>Object distance (|u|)</label><input id="lObjU" type="range" min="1.8" max="4.5" step="0.1" value="3.2"><b id="lObjUV">3.2 m</b></div>`;
+  <div class="control"><label>Focal length (f)</label><input id="lFocal" type="range" min="1.0" max="2.4" step="0.1" value="1.6"><b id="lFocalV"></b></div>
+  <div class="control"><label>Object distance (|u|)</label><input id="lObjU" type="range" min="0.6" max="5" step="0.1" value="3.2"><b id="lObjUV"></b></div>
+  <div class="control"><label>Object height</label><input id="lObjH" type="range" min="0.4" max="1.2" step="0.1" value="0.9"><b id="lObjHV"></b></div>
+  <div class="control" style="grid-column:1/-1"><label>Quick positions</label><div style="display:flex;gap:6px;flex-wrap:wrap">
+   ${["Beyond 2F:2.7", "At 2F:2", "F to 2F:1.5", "At F:1", "Inside F:0.55"].map(s => `<button class="btn" data-k="${s.split(":")[1]}">${s.split(":")[0]}</button>`).join("")}
+   <button class="btn" id="lPlay">▶ Move object</button></div></div>
+  <div class="control" style="grid-column:1/-1" id="lOut" aria-live="polite"></div>`;
 
- const updateLens = () => {
-  const u = -objects.objDist;
-  objArrow.position.set(u, 2.2, 0);
-  objLbl.position.set(u, 2.85, 0);
-  updateCylinderBetween(objStem, [u, 1.4, 0], [u, 2.2, 0]);
-
-  const f = objects.lensType === "convex" ? objects.focal : -objects.focal;
-  const denom = u + f;
-  const v = Math.abs(denom) < 0.15 ? 4.5 : THREE.MathUtils.clamp((u * f) / denom, -4.5, 4.5);
-  const mag = THREE.MathUtils.clamp(v / u, -1.6, 1.4);
-  const imgH = 1.4 + mag * 0.8;
-
-  imgArrow.position.set(v, imgH, 0);
-  imgArrow.rotation.z = mag < 0 ? Math.PI : 0;
-  updateCylinderBetween(imgStem, [v, 1.4, 0], [v, imgH, 0]);
-
-  ray1.geometry.setFromPoints([new THREE.Vector3(u, 2.2, 0), new THREE.Vector3(0, 2.2, 0), new THREE.Vector3(v, imgH, 0)]);
-  ray2.geometry.setFromPoints([new THREE.Vector3(u, 2.2, 0), new THREE.Vector3(0, 1.4, 0), new THREE.Vector3(v, imgH, 0)]);
+ const update = () => {
+  const convex = st.type === "convex", f = convex ? st.f : -st.f, u = -st.u, h = st.h;
+  const inf = Math.abs(u + f) < 0.05, v = inf ? Infinity : u * f / (u + f), m = v / u;
+  const shown = !inf && Math.abs(v) <= 6;
+  body.geometry = geos[st.type]; body.scale.x = 1.6 / st.f;
+  obj.g.position.set(u, Y, 0); obj.g.scale.setScalar(h); objL.position.set(u, Y - 0.45, 0.6);
+  img.g.visible = imgL.visible = shown;
+  if (shown) { img.g.position.set(v, Y, 0); img.g.scale.set(Math.abs(m * h), m * h, Math.abs(m * h)); imgL.position.set(v, Y + (m < 0 ? 0.45 : m * h + 0.35), 0.6); }
+  marks.forEach(o => { o.d.position.x = o.l.position.x = o.k * st.f; });
+  // height at the lens and outgoing slope for each ray
+  [[h, -h / f], [0, h / u], [inf ? 99 : m * h, 0]].forEach(([y0, k], i) => {
+   const r = rays[i], ok = Math.abs(y0) <= R;
+   r.a.visible = r.b.visible = ok; r.dots.forEach(d => d.visible = ok); r.dash.visible = ok && v < 0 && shown;
+   if (!ok) { r.path = null; return; }
+   const p = [V(u, Y + h), V(0, Y + y0), V(6, Y + y0 + k * 6)];
+   updateCylinderBetween(r.a, p[0].toArray(), p[1].toArray()); updateCylinderBetween(r.b, p[1].toArray(), p[2].toArray());
+   r.path = p;
+   if (r.dash.visible) { r.dash.geometry.setFromPoints([p[1], V(v, Y + m * h)]); r.dash.computeLineDistances(); }
+  });
+  $("lFocalV").textContent = st.f.toFixed(1) + " m"; $("lObjUV").textContent = st.u.toFixed(1) + " m"; $("lObjHV").textContent = h.toFixed(1) + " m";
+  const size = Math.abs(Math.abs(m) - 1) < 0.03 ? "same size" : Math.abs(m) > 1 ? "magnified" : "diminished";
+  $("lOut").innerHTML = inf ? "<b>Image at infinity</b> · outgoing rays are parallel" :
+   `<b>v = ${v.toFixed(2)} m</b> &nbsp; <b>m = ${m.toFixed(2)}</b><br>${v > 0 ? "Real, inverted" : "Virtual, erect"}, ${size}${shown ? "" : " (too far away to show on the bench)"}`;
  };
 
+ w.animated.push((dt, t) => {
+  [obj, img].forEach((c, i) => c.fl.scale.set(1, 1 + 0.12 * Math.sin(t * 11 + i) + 0.06 * Math.sin(t * 23), 1));
+  rays.forEach(r => r.path && r.dots.forEach((d, i) => {
+   const p = r.path, a = p[0].distanceTo(p[1]), b = p[1].distanceTo(p[2]), s = ((t * 0.25 + i / 3) % 1) * (a + b);
+   s < a ? d.position.lerpVectors(p[0], p[1], s / a) : d.position.lerpVectors(p[1], p[2], (s - a) / b);
+  }));
+  if (!st.play) return;
+  st.u += st.dir * dt * 0.6;
+  if (st.u < 0.6 || st.u > 5) { st.dir *= -1; st.u = THREE.MathUtils.clamp(st.u, 0.6, 5); }
+  $("lObjU").value = st.u; update();
+ });
+
+ const stop = () => { st.play = false; $("lPlay").textContent = "▶ Move object"; };
  $("lTypeBtn").onclick = () => {
-  objects.lensType = objects.lensType === "convex" ? "concave" : "convex";
-  $("lTypeBtn").textContent = objects.lensType === "convex" ? "Convex (Converging)" : "Concave (Diverging)";
-  convexMesh.visible = objects.lensType === "convex";
-  concaveMesh.visible = objects.lensType === "concave";
-  updateLens();
+  st.type = st.type === "convex" ? "concave" : "convex";
+  $("lTypeBtn").textContent = st.type === "convex" ? "Convex (Converging)" : "Concave (Diverging)";
+  update();
  };
- $("lFocal").oninput = e => { objects.focal = +e.target.value; $("lFocalV").textContent = (+e.target.value).toFixed(1) + " m"; updateLens(); };
- $("lObjU").oninput = e => { objects.objDist = +e.target.value; $("lObjUV").textContent = (+e.target.value).toFixed(1) + " m"; updateLens(); };
- $("physicsInfo").innerHTML = "<strong>Lens Formula (Class 10):</strong> <strong>1/f = 1/v − 1/u</strong>. A <strong>convex lens</strong> converges parallel rays to a focus; a <strong>concave lens</strong> diverges rays.";
- updateLens();
+ $("lFocal").oninput = e => { st.f = +e.target.value; update(); };
+ $("lObjU").oninput = e => { stop(); st.u = +e.target.value; update(); };
+ $("lObjH").oninput = e => { st.h = +e.target.value; update(); };
+ $("physicsControls").querySelectorAll("[data-k]").forEach(b => b.onclick = () => { stop(); st.u = Math.min(5, +b.dataset.k * st.f); $("lObjU").value = st.u; update(); });
+ $("lPlay").onclick = () => { st.play = !st.play; $("lPlay").textContent = st.play ? "⏸ Pause" : "▶ Move object"; };
+ $("physicsInfo").innerHTML = "<strong>Lens Formula (Class 10):</strong> <strong>1/v − 1/u = 1/f</strong>, magnification <strong>m = v/u</strong>. A <strong>convex lens</strong> converges parallel rays to a focus; a <strong>concave lens</strong> diverges them.";
+ update();
 }
 
 // P12: Solenoid & Electromagnet (Class 10)
