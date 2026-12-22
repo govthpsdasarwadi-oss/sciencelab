@@ -793,7 +793,7 @@ html.splash-on,html.splash-on body{overflow:hidden}
  <div class="card">
   <h2>ಸರಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ ದಾಸರವಾಡಿ</h2>
   <h3 style="margin-top:8px">About the 3D Science Lab</h3>
-  <p class="info">An interactive 3D learning environment built with Three.js r170 (WebGL), physically based rendering (PBR), procedural textures, and real-time environment lighting. The 38 models are designed to make abstract concepts in NCERT Class 6–10 Physics, Chemistry, Biology, and Astronomy tangible and intuitive.</p>
+  <p class="info">An interactive 3D learning environment built with Three.js r170 (WebGL), physically based rendering (PBR), procedural textures, and real-time environment lighting. The 39 models are designed to make abstract concepts in NCERT Class 6–10 Physics, Chemistry, Biology, and Astronomy tangible and intuitive.</p>
   <p class="info">Note: Simulations are educational visual models scaled for clarity rather than strict laboratory measurement instruments.</p>
  </div>
 </section>
@@ -1907,7 +1907,8 @@ const physicsCatalog = [
  {id: "dcmotor", cls: "10", name: "DC Motor & Generator (Free Electricity)", sub: "NCERT Class 10 · Magnetic Effects of Electric Current · spin the wings to light a bulb, LEDs or a speaker", cam: [4.6, 6.6, 15.4], build: buildDCMotor},
  {id: "freegen", cls: "10", name: "Free Energy Generators", sub: "NCERT Class 10 · Sources of Energy · solar, wind, water, hand, footsteps + myth check", cam: [0.5, 3.2, 11], build: buildFreeGen},
  {id: "isro", cls: "9", name: "🚀 ISRO Rocket Launch (LVM3)", sub: "NCERT Class 9 · Laws of Motion & Gravitation · launch, stages, X-ray", cam: [0, 1.6, 12], build: buildIsroRocket},
- {id: "himalaya", cls: "7", name: "🏔️ How the Himalaya Were Built", sub: "NCERT Class 7 Geography · plate collision, fold mountains, timeline, X-ray", cam: [0, 4, 12.5], build: buildHimalaya}
+ {id: "himalaya", cls: "7", name: "🏔️ How the Himalaya Were Built", sub: "NCERT Class 7 Geography · plate collision, fold mountains, timeline, X-ray", cam: [0, 4, 12.5], build: buildHimalaya},
+ {id: "density", cls: "9", name: "🧊 Density: Float or Sink", sub: "NCERT Class 9 · mass, volume, density and real-life examples", cam: [0, 2.2, 10.5], build: buildDensity}
 ];
 
 // P15: Free Natural Energy Generators
@@ -2266,6 +2267,57 @@ function buildHimalaya() {
   $("hmT").value = t; $("hmHud").textContent = t > -.5 ? "Today" : `${(-t).toFixed(0)} million years ago`;
   if ($("hmEv").dataset.e !== ev[1]) { $("hmEv").dataset.e = ev[1]; $("hmEv").innerHTML = `<strong>${ev[1]}</strong><br>${ev[2]}`; }
  });
+}
+
+// Density: float or sink, with real-life examples
+function buildDensity() {
+ const w = scenes.physics, S = w.scene;
+ const mesh = (geo, o, par = S) => { const m = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial(o)); par.add(m); return m; };
+ // name, density (g/cm³), colour, metalness, roughness, real-life example
+ const O = {
+  cork: ["Cork", .24, 0xc89b6a, 0, .9, "Life rings and fishing floats use very light materials so they stay on top."],
+  wood: ["Wood (pine)", .6, 0x9a6232, 0, .7, "Logs can be floated down a river to a sawmill."],
+  ice: ["Ice", .92, 0xd9f3ff, 0, .08, "Icebergs float with about 90% hidden under the sea."],
+  egg: ["Fresh egg", 1.07, 0xf3e3c8, 0, .5, "A fresh egg sinks in plain water but floats in very salty water. People float easily in the Dead Sea for the same reason."],
+  stone: ["Stone", 2.7, 0x7b7f86, 0, 1, "Stones settle at the bottom of rivers."],
+  iron: ["Iron block", 7.87, 0x6b7280, .9, .35, "A solid iron anchor sinks fast and holds a ship in place."],
+  ship: ["Iron boat (hollow)", .79, 0xb91c1c, .5, .45, "The same iron as the block, shaped with air inside. Its average density is less than water, so huge ships float."]};
+ const L = {water: ["Water", 1, 0x38bdf8, .3], salt: ["Very salty water", 1.2, 0x5eead4, .36], oil: ["Cooking oil", .91, 0xfacc15, .42], mercury: ["Mercury (poisonous, never touch)", 13.6, 0xcbd5e1, .85]};
+ const bottom = -1.2, top = 1.3;
+ const table = mesh(new THREE.BoxGeometry(7, .2, 3.4), {color: 0x6b4a2f, roughness: .7}); table.position.y = bottom - .17;
+ const glass = mesh(new THREE.BoxGeometry(4.2, 3.2, 2), {color: 0xffffff, transparent: true, opacity: .1, roughness: .02, clearcoat: 1, depthWrite: false}); glass.position.y = bottom + 1.55;
+ glass.add(new THREE.LineSegments(new THREE.EdgesGeometry(glass.geometry), new THREE.LineBasicMaterial({color: 0xbfdbfe})));
+ const wg = new THREE.BoxGeometry(4.1, top - bottom, 1.9, 60, 1, 24), water = mesh(wg, {transparent: true, roughness: .05, depthWrite: false, clearcoat: 1}); water.position.y = (top + bottom) / 2; water.renderOrder = 2;
+ const base = wg.attributes.position.array.slice();
+ const holder = new THREE.Group(); S.add(holder);
+ const tag = new THREE.Group(); S.add(tag);
+ let obj = "wood", liq = "water", y = 2.6, v = 0, clock = 0, splash = 0, wet = false;
+ function shape(k) { const [, , color, metalness, roughness] = O[k], o = {color, metalness, roughness, transparent: k === "ice", opacity: k === "ice" ? .75 : 1};
+  if (k === "egg") { const m = mesh(new THREE.SphereGeometry(.36, 40, 32), o, holder); m.scale.y = 1.3; }
+  else if (k === "stone") { mesh(new THREE.DodecahedronGeometry(.47, 1), {...o, flatShading: true}, holder); }
+  else if (k === "ship") { const side = new THREE.Shape([[-.8, .2], [.85, .2], [.55, -.3], [-.55, -.3]].map(q => new THREE.Vector2(...q))); const m = mesh(new THREE.ExtrudeGeometry(side, {depth: .7, bevelEnabled: false}), o, holder); m.position.z = -.35;
+   mesh(new THREE.BoxGeometry(.5, .28, .4), {color: 0xf8fafc}, holder).position.y = .34; mesh(new THREE.CylinderGeometry(.08, .08, .3, 20), {color: 0x111827}, holder).position.set(.08, .6, 0); }
+  else mesh(new THREE.BoxGeometry(.7, .7, .7), o, holder); }
+ function drop() { holder.clear(); shape(obj); y = 2.6; v = 0; wet = false;
+  const [name, d, , , , life] = O[obj], [ln, ld, lc, lo] = L[liq], floats = d < ld;
+  water.material.color.set(lc); water.material.opacity = lo; water.material.metalness = liq === "mercury" ? .9 : 0;
+  tag.clear(); label(tag, `${name}: ${d} g/cm³`, [0, 3.35, 0], "#fde047"); label(tag, floats ? "FLOATS" : "SINKS", [2.9, .9, 0], floats ? "#4ade80" : "#f87171");
+  $("physicsInfo").innerHTML = `<strong>Density = mass ÷ volume</strong><br>${name}: ${Math.round(d * (obj === "ship" ? 1000 : 100))} g ÷ ${obj === "ship" ? 1000 : 100} cm³ = <b>${d} g/cm³</b><br>${ln}: <b>${ld} g/cm³</b><br>It <b>${floats ? "floats" : "sinks"}</b> because it is ${floats ? "less" : "more"} dense than the liquid.${floats ? ` About ${Math.round(d / ld * 100)}% of its ${obj === "ship" ? "total volume" : "volume"} is under the surface.` : ""}<br><br><strong>Real life:</strong> ${life}`; }
+ const buttons = (set, key) => Object.entries(set).map(([k, a]) => `<button class="btn" data-${key}="${k}">${a[0]}</button>`).join("");
+ $("physicsControls").innerHTML = `<div class="control"><label>1. Pick a liquid</label>${buttons(L, "l")}</div><div class="control"><label>2. Drop an object</label>${buttons(O, "o")}</div><div class="control"><b>Think first: will it float or sink?</b><br>Each block is 100 cm³. The boat takes up 1000 cm³ and is made from the iron of one iron block (about 790 g).</div>`;
+ $("physicsControls").onclick = e => { const b = e.target.closest("[data-l],[data-o]"); if (!b) return; if (b.dataset.l) liq = b.dataset.l; else obj = b.dataset.o; drop(); };
+ window.__wireCleanup = () => { $("physicsControls").onclick = null; window.__wireCleanup = null; };
+ drop();
+ w.animated.push(dt => { if (!window.running) return; dt = Math.min(dt, .033); clock += dt;
+  const d = O[obj][1], ld = L[liq][1], h = obj === "egg" ? .94 : obj === "ship" ? .5 : .7, low = obj === "ship" ? -.3 : -h / 2;
+  let inside = false;
+  for (let n = 0; n < 10; n++) { const step = dt / 10, under = Math.max(0, Math.min(1, (top - (y + low)) / h)); inside = under > 0;
+   v += (-6 + 6 * under * ld / d) * step; if (inside) v *= Math.exp(-(2.8 + (ld > 5 ? 4 : 0)) * step); y += v * step;
+   if (y + low < bottom) { y = bottom - low; v = 0; } }
+  if (inside && !wet) { wet = true; splash = 1; } splash *= Math.exp(-1.3 * dt);
+  holder.position.y = y; holder.rotation.z = d < ld && wet ? Math.sin(clock * 2) * .04 : 0;
+  const p = wg.attributes.position; for (let i = 0; i < p.count; i++) if (base[i * 3 + 1] > 0) { const x = base[i * 3], z = base[i * 3 + 2]; p.setY(i, base[i * 3 + 1] + Math.sin(x * 4 + clock * 2) * Math.cos(z * 3 + clock) * .015 + splash * .12 * Math.sin(Math.hypot(x, z) * 9 - clock * 12) * Math.exp(-Math.hypot(x, z))); }
+  p.needsUpdate = true; wg.computeVertexNormals(); });
 }
 
 function renderPhysicsUI() {
