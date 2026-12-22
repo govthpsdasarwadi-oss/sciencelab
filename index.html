@@ -490,6 +490,119 @@ html.splash-on,html.splash-on body{overflow:hidden}
 })();
 </script>
 
+<style id="gate-css">
+#gate{position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;padding:20px;overflow:auto;background:radial-gradient(120% 90% at 50% 0%,#14204a 0%,#080d19 55%,#04060d 100%);color:#f0f5ff}
+#gate form{width:min(100%,380px);background:#111b2e;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:28px;display:grid;gap:14px;text-align:center}
+#gate h2{font-size:22px}
+#gate label{font-size:13px;color:#9fb0d6}
+#gate input{width:100%;background:#080d19;color:#fff;border:1px solid #33456b;border-radius:10px;padding:13px;font-size:18px;text-align:center}
+#gate button{border:0;border-radius:10px;padding:13px;font-weight:700;color:#fff;background:linear-gradient(120deg,#627dff,#a15bff)}
+#gate .show{font-size:12px;display:flex;gap:6px;justify-content:center;align-items:center}
+#gate .show input{width:auto}
+#gateError{min-height:18px;font-size:13px;color:#ff8fa3}
+#gate form{position:relative;z-index:1;background:rgba(10,20,42,.82);backdrop-filter:blur(10px);border:2px solid transparent;background:linear-gradient(rgba(10,20,42,.9),rgba(10,20,42,.9)) padding-box,conic-gradient(from var(--a),#00e5ff,#7c4dff,#ff4081,#00e676,#00e5ff) border-box;box-shadow:0 0 45px rgba(0,229,255,.3);animation:gateSpin 4s linear infinite}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes gateSpin{to{--a:360deg}}
+#gateBg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+@media (prefers-reduced-motion:reduce){#gate form{animation:none}}
+</style>
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+ <canvas id="gateBg" aria-hidden="true"></canvas>
+ <form id="gateForm" autocomplete="off">
+  <div style="font-size:40px">🔒</div>
+  <h2 id="gateTitle">Science Lab</h2>
+  <label for="gatePass">Enter password to open the lab</label>
+  <input id="gatePass" type="password" inputmode="numeric" required>
+  <label class="show"><input id="gateShow" type="checkbox">Show password</label>
+  <button type="submit">Open Lab</button>
+  <div id="gateError" role="alert"></div>
+ </form>
+</div>
+<script>
+(function(){
+ var PASSWORD='8151004545';
+ var gate=document.getElementById('gate'), input=document.getElementById('gatePass'),
+     error=document.getElementById('gateError');
+ function lock(on){ var a=document.querySelector('.app'); if(a) a.inert=on; }
+ document.addEventListener('DOMContentLoaded',function(){ if(gate.isConnected) lock(true); });
+ new MutationObserver(function(_,o){ if(!document.getElementById('splash')){ input.focus(); o.disconnect(); } })
+  .observe(document.body,{childList:true});
+ gate.addEventListener('keydown',function(e){ e.stopPropagation(); });
+ document.getElementById('gateShow').addEventListener('change',function(e){ input.type=e.target.checked?'text':'password'; });
+ document.getElementById('gateForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  if(input.value.trim()===PASSWORD){
+   lock(false); gate.remove(); window.dispatchEvent(new Event('resize'));
+  }else{
+   error.textContent='Wrong password. Please try again.'; input.value=''; input.focus();
+  }
+ });
+})();
+</script>
+
+<script>
+(function(){
+ var c=document.getElementById('gateBg'), x=c.getContext('2d'), W, H, dots=[], words=[];
+ var still=matchMedia('(prefers-reduced-motion:reduce)').matches, TAU=Math.PI*2;
+ var text=['E = mc²','H₂O','F = ma','π','CO₂','V = IR','DNA','∑','AI','101101','C₆H₁₂O₆','λ'];
+ function size(){
+  var d=Math.min(devicePixelRatio||1,2); W=innerWidth; H=innerHeight;
+  c.width=W*d; c.height=H*d; x.setTransform(d,0,0,d,0,0);
+  dots=[]; for(var i=0;i<Math.min(90,W*H/13000);i++) dots.push({x:Math.random()*W,y:Math.random()*H,u:Math.random()-.5,v:Math.random()-.5});
+  words=text.map(function(t){return {t:t,x:Math.random()*W,y:Math.random()*H,s:.2+Math.random()*.4};});
+ }
+ function ball(px,py,r,col){ x.fillStyle=x.shadowColor=col; x.shadowBlur=14; x.beginPath(); x.arc(px,py,r,0,TAU); x.fill(); x.shadowBlur=0; }
+ function atom(px,py,r,t){
+  x.lineWidth=1.5;
+  for(var i=0;i<3;i++){
+   var a=i*TAU/6+t*.15, e=t*(1.4+i*.3)+i*2;
+   x.strokeStyle='rgba(0,229,255,.45)'; x.beginPath(); x.ellipse(px,py,r,r*.36,a,0,TAU); x.stroke();
+   var u=Math.cos(e)*r, v=Math.sin(e)*r*.36;
+   ball(px+u*Math.cos(a)-v*Math.sin(a), py+u*Math.sin(a)+v*Math.cos(a), 4,'#00e676');
+  }
+  ball(px,py,r*.13,'#ff4081');
+ }
+ function dna(px,t){
+  for(var y=-10;y<H+10;y+=22){
+   var a=y*.025+t*1.5, o=Math.sin(a)*34;
+   x.strokeStyle='rgba(160,140,255,.3)'; x.beginPath(); x.moveTo(px-o,y); x.lineTo(px+o,y); x.stroke();
+   ball(px+o,y,3+Math.cos(a),'#00e5ff'); ball(px-o,y,3-Math.cos(a),'#e040fb');
+  }
+ }
+ function draw(ms){
+  if(!c.isConnected){ return; }
+  var t=(ms||0)/1000, R=Math.min(W,H);
+  x.clearRect(0,0,W,H);
+  // moving tech grid floor
+  x.lineWidth=1; x.strokeStyle='rgba(90,120,255,.25)';
+  var h=H*.68, i;
+  for(i=-12;i<=12;i++){ x.beginPath(); x.moveTo(W/2+i*W*.02,h); x.lineTo(W/2+i*W*.2,H); x.stroke(); }
+  for(i=0;i<10;i++){ var k=((i+t*.6)%10)/10, y=h+(H-h)*k*k; x.beginPath(); x.moveTo(0,y); x.lineTo(W,y); x.stroke(); }
+  // neural network
+  dots.forEach(function(p,n){
+   if(!still){ p.x=(p.x+p.u+W)%W; p.y=(p.y+p.v+H)%H; }
+   for(var j=n+1;j<dots.length;j++){
+    var q=dots[j], l=Math.hypot(p.x-q.x,p.y-q.y);
+    if(l<120){ x.strokeStyle='rgba(0,200,255,'+(.35*(1-l/120))+')'; x.beginPath(); x.moveTo(p.x,p.y); x.lineTo(q.x,q.y); x.stroke(); }
+   }
+   ball(p.x,p.y,1.8,'#8fdcff');
+  });
+  x.font='600 17px system-ui,sans-serif'; x.fillStyle='rgba(170,200,255,.55)';
+  words.forEach(function(w){ if(!still){ w.y-=w.s; if(w.y<-20){ w.y=H+20; w.x=Math.random()*W; } } x.fillText(w.t,w.x,w.y); });
+  dna(W*.07,t); dna(W*.93,t+2);
+  atom(W*.22,H*.2,R*.12,t); atom(W*.8,H*.78,R*.1,t+3);
+  // planet with orbiting moon
+  var px=W*.81, py=H*.18, r=R*.055, m=t*.8;
+  ball(px,py,r,'#5b6cff');
+  x.strokeStyle='rgba(255,200,90,.7)'; x.lineWidth=3; x.beginPath(); x.ellipse(px,py,r*1.8,r*.5,-.3,0,TAU); x.stroke();
+  ball(px+Math.cos(m)*r*2.5,py+Math.sin(m)*r*1.2,5,'#ffe082');
+  if(!still) requestAnimationFrame(draw);
+ }
+ function redo(){ if(!c.isConnected){ removeEventListener('resize',redo); return; } size(); if(still) draw(); }
+ size(); addEventListener('resize',redo); draw();
+})();
+</script>
+
 <div class="scrim" id="scrim"></div>
 <div class="app">
 
