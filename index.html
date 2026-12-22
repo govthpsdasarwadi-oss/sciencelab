@@ -454,7 +454,7 @@ html.splash-on,html.splash-on body{overflow:hidden}
  <div class="stage">
   <div class="school"><span>ಸರಕಾರಿ</span><span>ಹಿರಿಯ</span><span>ಪ್ರಾಥಮಿಕ</span><span>ಶಾಲೆ</span><span>ದಾಸರವಾಡಿ</span></div>
   <div class="rule"></div>
-  <div class="welcome">ವಿಜ್ಞಾನ ಪ್ರಯೋಗಾಲಯಕ್ಕೆ ಸ್ವಾಗತ</div>
+  <div class="welcome">AI ವಿಜ್ಞಾನ ಪ್ರಯೋಗಾಲಯಕ್ಕೆ ಸ್ವಾಗತ</div>
  </div>
  <div class="hint" id="splashHint">Opening Science Lab…</div>
  <div class="bar"><i id="splashBar"></i></div>
@@ -10674,6 +10674,66 @@ addEventListener("pagehide", () => Engine.stop());
 if ("speechSynthesis" in window) { try { speechSynthesis.getVoices(); } catch (e) {} }
 window.knNarrator = {stopAll, narrators, Engine};
 
+})();
+</script>
+<!-- Animated science background -->
+<style>
+.sci-bg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.55}
+</style>
+<script>
+(function(){
+ var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ var colors=['#38bdf8','#a78bfa','#34d399','#fbbf24','#f472b6'];
+ function scene(parent){
+  if(!parent) return;
+  var c=document.createElement('canvas'), x=c.getContext('2d'), W, H, items=[], last=0;
+  c.className='sci-bg'; c.setAttribute('aria-hidden','true'); parent.insertBefore(c,parent.firstChild);
+  function size(){
+   var r=Math.min(devicePixelRatio||1,1.5); W=innerWidth; H=innerHeight;
+   c.width=W*r; c.height=H*r; x.setTransform(r,0,0,r,0,0);
+   var n=Math.max(8,Math.min(22,Math.round(W*H/65000))), cols=Math.ceil(Math.sqrt(n*W/H)), rows=Math.ceil(n/cols);
+   items=[];
+   for(var i=0;i<n;i++) items.push({k:i%4, col:colors[i%5], s:18+Math.random()*22,
+    x:(i%cols+.2+Math.random()*.6)*W/cols, y:(Math.floor(i/cols)+.2+Math.random()*.6)*H/rows,
+    v:6+Math.random()*10, p:Math.random()*6.28});
+   if(still) draw(0);
+  }
+  function dot(a,b,r){x.beginPath();x.arc(a,b,r,0,6.29);x.fill()}
+  function line(pts){x.beginPath();pts.forEach(function(p,i){x[i?'lineTo':'moveTo'](p[0],p[1])});x.stroke()}
+  var art=[
+   function atom(s,t){ dot(0,0,s*.18);
+    for(var i=0;i<3;i++){ x.save(); x.rotate(i*1.047);
+     x.beginPath(); x.ellipse(0,0,s,s*.36,0,0,6.29); x.stroke();
+     var a=t*1.6+i*2; dot(Math.cos(a)*s,Math.sin(a)*s*.36,3.5); x.restore(); } },
+   function dna(s,t){
+    for(var i=-6;i<=6;i++){ var y=i*s*.22, a=t*1.4+i*.55, d=Math.sin(a)*s*.6;
+     line([[-d,y],[d,y]]); dot(d,y,3); dot(-d,y,3); } },
+   function flask(s,t){
+    line([[-s*.25,-s],[-s*.25,-s*.3],[-s*.8,s*.8],[s*.8,s*.8],[s*.25,-s*.3],[s*.25,-s]]);
+    var w=Math.sin(t*2)*s*.06;
+    x.globalAlpha=.35; x.beginPath(); x.moveTo(-s*.55,s*.3+w); x.lineTo(s*.55,s*.3-w);
+    x.lineTo(s*.8,s*.8); x.lineTo(-s*.8,s*.8); x.fill(); x.globalAlpha=1;
+    for(var i=0;i<4;i++){ var f=(t*.35+i/4)%1; dot(Math.sin(f*9+i)*s*.15,s*.6-f*s*2,2+f*2); } },
+   function molecule(s,t){ x.rotate(t*.25); var pts=[];
+    for(var i=0;i<=6;i++) pts.push([Math.cos(i*1.047)*s*.8,Math.sin(i*1.047)*s*.8]);
+    line(pts); pts.forEach(function(p){dot(p[0],p[1],4)}); }
+  ];
+  function draw(t){
+   x.clearRect(0,0,W,H); x.lineWidth=1.5;
+   items.forEach(function(o){
+    var y=((o.y-t*o.v)%(H+160)+H+160)%(H+160)-80;
+    x.save(); x.translate(o.x+Math.sin(t*.4+o.p)*18,y);
+    x.strokeStyle=x.fillStyle=o.col; art[o.k](o.s,t+o.p); x.restore();
+   });
+  }
+  function loop(ms){
+   if(!c.isConnected) return;
+   if(ms-last>32 && c.offsetParent!==undefined && c.getClientRects().length){ last=ms; draw(ms/1000); }
+   requestAnimationFrame(loop);
+  }
+  addEventListener('resize',size); size(); if(!still) requestAnimationFrame(loop);
+ }
+ scene(document.getElementById('splash'));
 })();
 </script>
 </body>
