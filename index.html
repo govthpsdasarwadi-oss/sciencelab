@@ -389,6 +389,9 @@ body.light .xp-warn{color:#b45309}
 .kn-open{font-family:'Noto Sans Kannada','Nirmala UI',Tunga,Inter,system-ui,sans-serif}
 @media(max-width:700px){.kn-panel{width:min(272px,82vw);padding:10px}.kn-drawer{top:50px}}
 @media(prefers-reduced-motion:reduce){.kn-drawer{transition:none}}
+.controls.sk-full{position:absolute;left:8px;right:8px;bottom:8px;margin:0;z-index:3;display:flex;flex-wrap:wrap;gap:8px}
+.controls.sk-full .control{flex:1 1 260px;padding:10px}
+.controls.sk-full .btn{margin:0 6px 4px 0;padding:8px 10px;font-size:12px}
 </style>
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -5574,41 +5577,150 @@ function buildFlameZones() {
 }
 
 function buildFractionalDistillation() {
- const w = scenes.chemistry;
- const col = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.15, 4.4, 32, 1, true), new THREE.MeshPhysicalMaterial({color: 0xe2e8f0, transparent: true, opacity: 0.35, side: THREE.DoubleSide}));
- col.position.set(0, 1.3, 0); w.scene.add(col);
+ const w = scenes.chemistry, scene = w.scene, V = (x, y, z) => new THREE.Vector3(x, y, z);
+ const canvasTex = (cw, ch, draw, rx = 1, ry = 1) => { const c = document.createElement("canvas"); c.width = cw; c.height = ch; draw(c.getContext("2d")); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); return t; };
+ const speckle = (base, n, rx, ry, seam) => canvasTex(256, 256, g => { g.fillStyle = base; g.fillRect(0, 0, 256, 256); for (let i = 0; i < n; i++) { g.fillStyle = `rgba(${Math.random() < .5 ? "0,0,0" : "255,255,255"},${Math.random() * .12})`; g.fillRect(Math.random() * 256, Math.random() * 256, 2, seam ? 7 : 2); } if (seam) { g.fillStyle = "rgba(40,45,55,.35)"; g.fillRect(0, 0, 256, 3); g.fillRect(0, 0, 2, 256); for (let x = 8; x < 256; x += 20) { g.beginPath(); g.arc(x, 10, 2.5, 0, 7); g.fill(); } } }, rx, ry);
+ const shellTex = speckle("#c3cad1", 2500, 4, 6, true);
+ const steel = () => material(0xaeb6c0, 0.32, 0.9), dark = () => material(0x2b313a, 0.5, 0.8), yellow = () => material(0xf2b705, 0.45, 0.3), red = () => material(0xb91c1c, 0.35, 0.4);
+ const group = (x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); scene.add(g); return g; };
+ const mesh = (p, geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); p.add(m); return m; };
+ const cyl = (p, r, h, mat, x, y, z, r2 = r, s = 32) => mesh(p, new THREE.CylinderGeometry(r, r2, h, s), mat, x, y, z);
+ const box = (p, a, b, c, mat, x, y, z) => mesh(p, new THREE.BoxGeometry(a, b, c), mat, x, y, z);
+ const ring = (p, r, t, mat, y) => { const m = mesh(p, new THREE.TorusGeometry(r, t, 10, 56), mat, 0, y, 0); m.rotation.x = Math.PI / 2; return m; };
+ const tag = (text, pos, color = "#f1f5f9", s = 0.75) => { const l = label(scene, text, pos, color); l.scale.multiplyScalar(s); return l; };
+ const info = (g, title, text) => { g.userData.onTap = () => { $("chemExtraCard").style.display = "block"; $("chemExtraInfo").innerHTML = `<strong>${title}:</strong> ${text}`; }; };
 
- const trays = [
-  {y: 3.1, name: "Petroleum Gas (<40°C)", col: 0x38bdf8},
-  {y: 2.2, name: "Petrol / Gasoline (~70°C)", col: 0x4ade80},
-  {y: 1.3, name: "Kerosene (~180°C)", col: 0xfacc15},
-  {y: 0.4, name: "Diesel (~260°C)", col: 0xf97316},
-  {y: -0.5, name: "Bitumen Residue (>350°C)", col: 0x475569}
+ // Daylight sky and concrete plant floor
+ scene.background = canvasTex(4, 256, g => { const s = g.createLinearGradient(0, 0, 0, 256); s.addColorStop(0, "#47688f"); s.addColorStop(.65, "#a9c1d6"); s.addColorStop(1, "#d8d6cc"); g.fillStyle = s; g.fillRect(0, 0, 4, 256); });
+ scene.fog = null;
+ const floor = box(scene, 16, .2, 8, material(0xffffff, .95, 0, {map: speckle("#8b8d8a", 6000, 4, 2)}), 0, -.1, 0); floor.userData.noPick = true;
+
+ // Pipes, with flanges and moving liquid beads
+ const flows = [];
+ const pipe = (pts, color, r = .065) => {
+  const P = pts.map(p => V(...p)), g = group(0, 0, 0), m = steel(), path = new THREE.CurvePath();
+  for (let i = 1; i < P.length; i++) {
+   createCylinderBetween(g, pts[i - 1], pts[i], r, m); mesh(g, new THREE.SphereGeometry(r, 14, 10), m, ...pts[i]);
+   const f = createCylinderBetween(g, P[i - 1].clone().lerp(P[i], .48).toArray(), P[i - 1].clone().lerp(P[i], .52).toArray(), r * 1.7, m); f.userData.noShadow = true;
+   path.add(new THREE.LineCurve3(P[i - 1], P[i]));
+  }
+  for (let i = 0; i < 5; i++) { const b = sphere(scene, r * 1.15, color, pts[0], .2, .1, {emissive: color, emissiveIntensity: .35}); b.userData.noPick = true; flows.push({b, path, t: i / 5}); }
+ };
+ const valve = (x, y, z) => { const g = group(x, y, z); cyl(g, .11, .18, dark(), 0, 0, 0).rotation.z = Math.PI / 2; cyl(g, .025, .22, steel(), 0, .15, 0); ring(g, .12, .022, red(), .27); box(g, .24, .02, .02, red(), 0, .27, 0); info(g, "Control valve", "Operators turn this wheel to control how fast a fraction is drawn out."); };
+
+ // Crude oil storage tank and pump
+ const tank = group(-5.7, 0, 0);
+ cyl(tank, .85, 1.8, material(0xe7e9ea, .45, .5, {map: shellTex}), 0, 1, 0);
+ cyl(tank, .08, .25, steel(), 0, 2.02, 0, .87);
+ [.15, 1, 1.88].forEach(y => ring(tank, .86, .025, dark(), y));
+ for (let y = .2; y < 2; y += .18) box(tank, .3, .025, .03, yellow(), 0, y, .93);
+ [-.16, .16].forEach(x => cyl(tank, .02, 2, yellow(), x, 1.1, .93));
+ info(tank, "Crude oil storage tank", "Petroleum (crude oil) is a dark, thick mixture of many hydrocarbons.");
+ tag("Crude Oil Tank", [-5.7, 2.55, 0]);
+ const pump = group(-4.55, 0, .9);
+ box(pump, .7, .12, .45, dark(), 0, .06, 0); cyl(pump, .18, .38, material(0x1d4ed8, .4, .5), -.12, .32, 0).rotation.z = Math.PI / 2;
+ cyl(pump, .2, .14, steel(), .2, .32, 0).rotation.z = Math.PI / 2;
+ info(pump, "Feed pump", "Pushes crude oil from the tank into the furnace.");
+ pipe([[-5.7, .32, .85], [-5.7, .32, .9], [-4.55, .32, .9], [-3.7, .32, .9], [-3.7, .9, .72]], 0x2a1608);
+
+ // Furnace with firebox window and chimney
+ const fur = group(-3.2, 0, 0);
+ const brick = canvasTex(256, 256, g => { g.fillStyle = "#c9b8a6"; g.fillRect(0, 0, 256, 256); for (let r = 0; r < 8; r++) for (let c = -1; c < 4; c++) { g.fillStyle = `hsl(14,55%,${32 + Math.random() * 10}%)`; g.fillRect(c * 72 + (r % 2) * 36, r * 32, 68, 28); } }, 2, 2);
+ box(fur, 1.6, 1.7, 1.4, material(0xffffff, .85, 0, {map: brick}), 0, .95, 0);
+ box(fur, 1.72, .12, 1.52, dark(), 0, 1.86, 0); box(fur, 1.72, .12, 1.52, dark(), 0, .08, 0);
+ box(fur, .86, .66, .06, dark(), 0, .75, .72);
+ box(fur, .72, .52, .02, new THREE.MeshBasicMaterial({color: 0x1a0500}), 0, .75, .76);
+ cyl(fur, .2, 3, material(0x6b7280, .55, .8, {map: shellTex}), -.35, 3.4, -.3, .26);
+ [3.2, 4.7].forEach(y => { const r = ring(fur, .24, .035, red(), y); r.position.set(-.35, y, -.3); });
+ info(fur, "Pipe furnace", "Crude oil flows through coiled tubes and is heated to about 400 °C, so most of it turns into vapour.");
+ tag("Furnace (~400 °C)", [-3.2, 2.35, .75], "#fdba74");
+ const glow = canvasTex(64, 64, g => { const r = g.createRadialGradient(32, 40, 2, 32, 32, 30); r.addColorStop(0, "#fff7c2"); r.addColorStop(.4, "#ff9a1f"); r.addColorStop(1, "rgba(255,40,0,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
+ const sprite = (map, color, additive) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({map, color, transparent: true, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending})); scene.add(s); return s; };
+ const flames = Array.from({length: 9}, (_, i) => { const s = sprite(glow, 0xffffff, true); s.position.set(-3.48 + i * .07, .66, .8); return s; });
+ const puff = canvasTex(64, 64, g => { const r = g.createRadialGradient(32, 32, 2, 32, 32, 30); r.addColorStop(0, "rgba(235,235,235,.8)"); r.addColorStop(1, "rgba(235,235,235,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
+ const smoke = Array.from({length: 10}, (_, i) => ({s: sprite(puff, 0xffffff), t: i / 10}));
+ const fire = new THREE.PointLight(0xff7a1a, 5, 5, 2); fire.position.set(-3.2, .8, 1.3); scene.add(fire);
+ pipe([[-2.4, 1.1, .3], [-1.6, 1.1, .3], [-.8, 1.25, .2]], 0xff6a00, .1);
+
+ // Fractionating column (cutaway)
+ const col = group(0, 0, 0), R = .85;
+ const shellMat = material(0xffffff, .38, .8, {map: shellTex, side: THREE.DoubleSide});
+ const shellGeo = (start, len) => new THREE.CylinderGeometry(R, R, 5.6, 64, 1, true, start, len);
+ mesh(col, shellGeo(.95, Math.PI * 2 - 1.9), shellMat, 0, 3.7, 0);
+ const front = mesh(col, shellGeo(-.95, 1.9), shellMat, 0, 3.7, 0); front.visible = false;
+ mesh(col, new THREE.SphereGeometry(R, 48, 16, 0, Math.PI * 2, 0, Math.PI / 2), shellMat, 0, 6.5, 0).scale.y = .55;
+ cyl(col, R, .7, dark(), 0, .55, 0, 1.05); cyl(col, 1.2, .2, material(0x9ca3af, .9, 0), 0, .1, 0);
+ [.9, 1.75, 6.5].forEach(y => ring(col, R + .02, .05, dark(), y));
+ info(col, "Fractionating column", "A tall steel tower, hot at the bottom and cooler at the top. Vapours rise and each condenses where the temperature falls below its boiling point.");
+ tag("Fractionating Column", [0, 7.45, 0]);
+ // access platforms, railings and ladder
+ [3.1, 5.55].forEach(y => { const p = group(0, y, 0), deck = mesh(p, new THREE.RingGeometry(R, 1.25, 48, 1, Math.PI * .75, Math.PI * 1.5), material(0x4b5563, .6, .7, {side: THREE.DoubleSide})); deck.rotation.x = -Math.PI / 2; for (let i = 0; i <= 12; i++) { const a = Math.PI * .75 + i / 12 * Math.PI * 1.5, x = Math.cos(a) * 1.22, z = -Math.sin(a) * 1.22; cyl(p, .018, .4, yellow(), x, .2, z); if (i) createCylinderBetween(p, [x, .4, z], [Math.cos(a - Math.PI / 8) * 1.22, .4, -Math.sin(a - Math.PI / 8) * 1.22], .022, yellow()); } });
+ const lad = group(0, 0, -1.3); [-.15, .15].forEach(x => cyl(lad, .022, 6, yellow(), x, 3, 0)); for (let y = .25; y < 6; y += .22) box(lad, .3, .025, .025, yellow(), 0, y, 0);
+
+ // Trays, bubble caps and product collection
+ const F = [
+  {y: 6.1, x: 5.6, t: "Petroleum Gas <40 °C", c: 0x7dd3fc, liq: null, use: "LPG fuel for homes and industry."},
+  {y: 5.0, x: 4.55, t: "Petrol 40–170 °C", c: 0xf4a62a, liq: 0xf0a020, use: "Motor fuel, aviation fuel, solvent for dry cleaning."},
+  {y: 4.0, x: 3.55, t: "Kerosene 170–250 °C", c: 0xf5e19a, liq: 0xf3e3a0, use: "Fuel for stoves, lamps and jet aircraft."},
+  {y: 3.0, x: 2.55, t: "Diesel 250–350 °C", c: 0xd97706, liq: 0xb86a0c, use: "Fuel for heavy vehicles and electric generators."},
+  {y: 2.0, x: 1.55, t: "Lube Oil, Wax >350 °C", c: 0x92400e, liq: 0x4a2406, use: "Lubricants; paraffin wax for candles, ointments and vaseline."}
  ];
- trays.forEach(t => {
-  const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.08, 24), material(t.col, 0.3, 0.4, {transparent: true, opacity: 0.8}));
-  plate.position.set(0, t.y, 0); w.scene.add(plate);
-  label(w.scene, t.name, [2.35, t.y, 0], "#e2e8f0");
+ const glass = () => new THREE.MeshPhysicalMaterial({color: 0xffffff, transparent: true, opacity: .22, roughness: .04, clearcoat: 1, envMapIntensity: 2.2, side: THREE.DoubleSide, depthWrite: false});
+ const jars = [];
+ F.forEach((f, i) => {
+  const tray = group(0, f.y - .1, 0);
+  cyl(tray, R - .03, .05, steel(), 0, 0, 0, R - .03, 48);
+  const pool = cyl(tray, R - .08, .04, material(f.c, .1, .2, {transparent: true, opacity: .75}), 0, .045, 0);
+  pool.userData.noShadow = true;
+  for (let k = 0; k < 11; k++) { const a = k * 2.4, d = .18 + (k % 4) * .16, x = Math.cos(a) * d, z = Math.sin(a) * d; cyl(tray, .045, .13, steel(), x, .08, z, .045, 12); mesh(tray, new THREE.SphereGeometry(.085, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), dark(), x, .14, z); }
+  info(tray, f.t, f.use);
+  tag(f.t, [-2, f.y, .5], "#ffffff", .82);
+  pipe([[.8, f.y, .25], [f.x, f.y, .25], [f.x, f.liq ? 1.2 : 1.35, .25]], f.c);
+  valve(Math.max(1.15, f.x - .45), f.y, .25);
+  const j = group(f.x, 0, .25);
+  if (f.liq) {
+   box(j, .75, .1, .75, dark(), 0, .05, 0);
+   cyl(j, .34, .9, glass(), 0, .55, 0).userData.noShadow = true; ring(j, .34, .02, steel(), 1);
+   const l = cyl(j, .31, 1, material(f.liq, .08, 0, {transparent: true, opacity: .88}), 0, .2, 0); jars.push(l);
+  } else {
+   cyl(j, .34, .85, red(), 0, .55, 0); mesh(j, new THREE.SphereGeometry(.34, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), red(), 0, .975, 0);
+   ring(j, .22, .035, red(), 1.33); cyl(j, .07, .14, steel(), 0, 1.33, 0); ring(j, .3, .03, dark(), .13);
+  }
+  info(j, f.t, f.use);
+  tag(f.liq ? f.t.split(/ [\d>]/)[0] : "LPG Cylinder", [f.x, .2, 1.15 + (i % 2) * .5], "#ffffff", .55);
  });
+ pipe([[0, .55, .9], [0, .55, 2], [1, .55, 2]], 0x111111, .1);
+ const drum = group(1.25, 0, 2); cyl(drum, .38, .75, material(0x1f2937, .5, .7), 0, .38, 0); [.18, .55].forEach(y => ring(drum, .39, .025, steel(), y)); cyl(drum, .35, .03, material(0x050505, .1, .3), 0, .76, 0);
+ info(drum, "Bitumen (residue)", "Does not vaporise. Used for road surfacing and paints.");
+ tag("Bitumen Residue", [1.25, 1.15, 2.2], "#ffffff", .6);
 
- const vapors = [];
- for (let i = 0; i < 20; i++) {
-  const v = sphere(w.scene, 0.07, 0xfbbf24, [(Math.random() - 0.5) * 1.2, -0.6 + Math.random() * 3.6, (Math.random() - 0.5) * 1.2], 0.2, 0);
-  vapors.push(v);
- }
+ // Vapour bubbles: each rises to the tray where it condenses
+ const vapors = Array.from({length: 70}, (_, i) => { const f = F[i % 5], a = Math.random() * 7, d = Math.random() * .65; const s = sphere(scene, .035 + Math.random() * .025, f.c, [Math.cos(a) * d, 1.2 + Math.random() * (f.y - 1.3), Math.sin(a) * d], .2, 0, {transparent: true, opacity: .8, emissive: f.c, emissiveIntensity: .5}); s.userData.noPick = s.userData.noShadow = true; return {s, top: f.y}; });
 
+ let heat = true, speed = 1, fill = .15, t = 0;
  $("chemControls").innerHTML = `
-  <div class="control"><label>Temperature gradient</label><b style="color:#f97316">400°C (Bottom) → 40°C (Top)</b></div>
-  <div class="control"><label>Principle</label><b style="color:#38bdf8">Different Boiling Points</b></div>
-  <div class="control"><label>Vapors</label><button class="btn" onclick="setRunning(!window.running)" style="width:100%">Pause / Resume</button></div>`;
- $("chemInfo").innerHTML = "<strong>Fractional Distillation of Petroleum (Class 8):</strong> Crude oil is heated at the base of a fractionating tower; fractions with lower boiling points rise higher before condensing.";
+  <div class="control"><label>Furnace</label><button class="btn" id="fdHeat" style="width:100%">🔥 Turn furnace off</button></div>
+  <div class="control"><label>Column view</label><button class="btn" id="fdCut" style="width:100%">Close the column</button></div>
+  <div class="control"><label>Process speed</label><input type="range" id="fdSpeed" min="0.3" max="2.5" step="0.1" value="1"></div>`;
+ $("fdHeat").onclick = e => { heat = !heat; e.target.textContent = heat ? "🔥 Turn furnace off" : "🔥 Light the furnace"; };
+ $("fdCut").onclick = e => { front.visible = !front.visible; e.target.textContent = front.visible ? "Cut open the column" : "Close the column"; };
+ $("fdSpeed").oninput = e => speed = +e.target.value;
+ $("chemInfo").innerHTML = "<strong>Fractional Distillation of Petroleum (Class 8):</strong> Crude oil is heated in a furnace and the vapours enter the column. Fractions with lower boiling points rise higher before condensing. <strong>Tap any equipment</strong> to learn what it does. Temperatures are approximate; in real refineries the heaviest oils are separated further under vacuum.";
+
+ w.controls.target.set(0, 3, 0);
+ const k = Math.max(1, 1.5 / w.camera.aspect);
+ w.camera.position.set(2.2 * k, 3 + 2.3 * k, 14.5 * k); w.controls.update();
 
  w.animated.push(dt => {
-  if (!window.running) return;
-  vapors.forEach(v => {
-   v.position.y += dt * 1.1;
-   if (v.position.y > 3.2) v.position.y = -0.6;
-  });
+  const d = window.running ? Math.min(dt, .05) * speed : 0; t += d;
+  const on = heat ? 1 : 0;
+  flames.forEach((s, i) => { s.visible = heat; s.scale.set(.2, .3 + .14 * Math.sin(t * 13 + i * 2), 1); });
+  fire.intensity = on * (5 + Math.sin(t * 17));
+  smoke.forEach(p => { p.t = (p.t + d * .18) % 1; p.s.visible = heat; p.s.position.set(-3.55 + p.t * .9, 4.95 + p.t * 1.8, -.3); p.s.scale.setScalar(.3 + p.t); p.s.material.opacity = .6 * (1 - p.t); });
+  vapors.forEach(v => { v.s.visible = heat; v.s.position.y += d * on * .9; if (v.s.position.y > v.top - .08) v.s.position.y = 1.2; });
+  flows.forEach(f => { f.b.visible = heat; f.t = (f.t + d * on * .25) % 1; f.path.getPointAt(f.t, f.b.position); });
+  fill = Math.min(.72, fill + d * on * .012);
+  jars.forEach((l, i) => { const h = fill * (1 - i * .09); l.scale.y = h; l.position.y = .12 + h / 2; });
  });
 }
 
@@ -6923,7 +7035,29 @@ function buildSkeleton() {
  const up = e => { if (Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 8) return; const r = el.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), w.camera);
   const hit = ray.intersectObjects(bones.map(b => b.o), true)[0]; if (!hit) return; picked = bones.find(b => b.o === hit.object.parent); paint(); info(`<strong>${picked.name}</strong><br>${G[picked.g][0]}. ${INFO[picked.g]}`); };
  el.addEventListener("pointerdown", down, true); el.addEventListener("pointerup", up, true);
- window.__heartCleanup = () => { el.removeEventListener("pointerdown", down, true); el.removeEventListener("pointerup", up, true); };
+ // Full screen: bring the slider and automatic buttons inside the viewer, with a button to hide them
+ const viewer = el.closest(".viewer"), box = $("bioControls"), mark = document.createComment("skeleton toolbox");
+ box.before(mark);
+ const hide = document.createElement("button"); hide.style.display = "none"; viewer.querySelector(".viewer-actions").prepend(hide);
+ let hidden = false;
+ const layout = () => {
+  const full = document.fullscreenElement === viewer;
+  if (full) viewer.append(box); else { mark.after(box); hidden = false; }
+  box.classList.toggle("sk-full", full);
+  box.style.display = full && hidden ? "none" : "";
+  hide.style.display = full ? "" : "none";
+  hide.textContent = hidden ? "Show toolbox" : "Hide toolbox";
+  viewer.querySelector(".viewer-label").style.display = viewer.querySelector(".viewer-footer").style.display = full && hidden ? "none" : "";
+  el.style.height = full && !hidden ? `calc(100% - ${box.offsetHeight + 16}px)` : "";
+  viewer.querySelector(".viewer-footer").style.bottom = full && !hidden ? `${box.offsetHeight + 24}px` : "";
+  requestAnimationFrame(resizeAll);
+ };
+ hide.onclick = () => { hidden = !hidden; layout(); };
+ document.addEventListener("fullscreenchange", layout); window.addEventListener("resize", layout);
+ window.__heartCleanup = () => { el.removeEventListener("pointerdown", down, true); el.removeEventListener("pointerup", up, true);
+  document.removeEventListener("fullscreenchange", layout); window.removeEventListener("resize", layout);
+  mark.after(box); mark.remove(); hide.remove(); box.classList.remove("sk-full"); box.style.display = el.style.height = "";
+  viewer.querySelector(".viewer-label").style.display = viewer.querySelector(".viewer-footer").style.display = viewer.querySelector(".viewer-footer").style.bottom = ""; };
  w.animated.push(dt => { if (goal !== p) { p += Math.sign(goal - p) * Math.min(Math.abs(goal - p), dt * .09); $("skS").value = p; } heads.visible = p > .97; cartilage.visible = p < .01;
   order.forEach((b, i) => { let u = Math.max(0, Math.min(1, p * 9 - i / (order.length - 1) * 8)); u = u * u * (3 - 2 * u);
    b.o.position.lerpVectors(b.home, b.to, u); b.o.position.z += Math.sin(u * P) * 1.2; b.o.scale.setScalar(1 + (b.k - 1) * u); }); });
