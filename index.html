@@ -616,7 +616,7 @@ html.splash-on,html.splash-on body{overflow:hidden}
   <div class="nav-label">NCERT 6–10 3D LABS</div>
   <nav class="nav">
    <button class="active" data-page="home">⌂ Overview</button>
-   <button data-page="physics">⚡ Physics 3D (15)</button>
+   <button data-page="physics">⚡ Physics 3D (19)</button>
    <button data-page="chemistry">⚛ Chemistry 3D (10) + Experiments + Lewis Dot</button>
    <button data-page="biology">🧬 Biology 3D (13)</button>
    <button data-page="space">🪐 Space 3D</button>
@@ -2035,6 +2035,7 @@ const physicsCatalog = [
   {id: "prism", cls: "10", name: "Glass Prism Dispersion Lab", sub: "NCERT Class 10 · Human Eye & Colourful World · 9 light sources, 5 glasses, Newton recombination", cam: [1, 8.4, 9.6], build: buildPrismDispersion},
  {id: "lens", cls: "10", name: "Convex & Concave Lenses", sub: "NCERT Class 10 · Light – Reflection & Refraction", cam: [0, 2.2, 11.5], build: buildLenses},
  {id: "solenoid", cls: "10", name: "Solenoid & Electromagnet", sub: "NCERT Class 10 · Magnetic Effects of Electric Current", cam: [6.5, 5.2, 9.2], build: buildSolenoid},
+ {id: "faraday", cls: "10", name: "Faraday's Law Experiment", sub: "NCERT Class 10 · Electromagnetic Induction · drag the magnet", cam: [0, 8.6, 12.2], build: buildFaraday},
  {id: "dcmotor", cls: "10", name: "DC Motor & Generator (Free Electricity)", sub: "NCERT Class 10 · Magnetic Effects of Electric Current · spin the wings to light a bulb, LEDs or a speaker", cam: [4.6, 6.6, 15.4], build: buildDCMotor},
  {id: "freegen", cls: "10", name: "Free Energy Generators", sub: "NCERT Class 10 · Sources of Energy · solar, wind, water, hand, footsteps + myth check", cam: [0.5, 3.2, 11], build: buildFreeGen},
  {id: "isro", cls: "9", name: "🚀 ISRO Rocket Launch (LVM3)", sub: "NCERT Class 9 · Laws of Motion & Gravitation · launch, stages, X-ray", cam: [0, 1.6, 12], build: buildIsroRocket},
@@ -2566,6 +2567,129 @@ function loadPhysicsExp(id) {
  $("sceneSub").textContent = exp.sub;
  exp.build();
  finishModel("physics");
+}
+
+// Faraday's Law of Electromagnetic Induction (Class 10)
+function buildFaraday() {
+ const w = scenes.physics, S = w.scene, Y = 1.3, cv = w.renderer.domElement;
+ const add = (geo, color, pos = [0, 0, 0], par = S, rough = .4, metal = .2) => { const m = new THREE.Mesh(geo, material(color, rough, metal)); m.position.set(...pos); par.add(m); return m; };
+ const box = (x, y, z) => new THREE.BoxGeometry(x, y, z), cyl = (r, h) => new THREE.CylinderGeometry(r, r, h, 32);
+ const grp = (par = S, pos = [0, 0, 0]) => { const g = new THREE.Group(); g.position.set(...pos); par.add(g); return g; };
+ add(box(12.5, .3, 8.6), 0x5b3a22, [0, -.35, .4], S, .65, .05);
+ add(box(1.3, .2, 1.3), 0x1f2937, [0, -.1, 0]); add(cyl(.12, .45), 0x9ca3af, [0, .15, 0], S, .25, .9);
+ const coil = grp(S, [0, Y, 0]);
+ const tube = add(new THREE.CylinderGeometry(.82, .82, 1.5, 48, 1, true), 0xbfdbfe, [0, 0, 0], coil);
+ tube.rotation.z = Math.PI / 2; Object.assign(tube.material, {transparent: true, opacity: .18, side: THREE.DoubleSide, depthWrite: false});
+ [-.78, .78].forEach(x => add(new THREE.TorusGeometry(.93, .06, 12, 48), 0x111827, [x, 0, 0], coil).rotation.y = Math.PI / 2);
+ const turns = grp(coil);
+ // analogue galvanometer
+ const meter = grp(S, [-4.2, 0, -2.8]);
+ add(box(2.8, 2.5, .6), 0x1e293b, [0, 1.05, 0], meter);
+ const dc = document.createElement("canvas"); dc.width = 512; dc.height = 384; const d = dc.getContext("2d");
+ d.fillStyle = "#f8f5ea"; d.fillRect(0, 0, 512, 384); d.strokeStyle = d.fillStyle = "#111"; d.textAlign = "center"; d.font = "bold 24px sans-serif";
+ for (let i = -10; i <= 10; i++) { const a = i / 10, s = Math.sin(a), c = Math.cos(a), r = i % 5 ? 232 : 220; d.lineWidth = i % 5 ? 2 : 5; d.beginPath(); d.moveTo(256 + s * r, 320 - c * r); d.lineTo(256 + s * 250, 320 - c * 250); d.stroke(); if (!(i % 5)) d.fillText(Math.abs(i * 5), 256 + s * 194, 320 - c * 194); }
+ d.fillText("GALVANOMETER (mA)", 256, 365);
+ const tex = new THREE.CanvasTexture(dc); tex.colorSpace = THREE.SRGBColorSpace;
+ const dial = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 1.875), new THREE.MeshBasicMaterial({map: tex})); dial.position.set(0, 1.2, .31); meter.add(dial);
+ const needle = grp(meter, [0, .575, .34]); add(box(.025, 1.15, .02), 0xdc2626, [0, .575, 0], needle); add(cyl(.09, .08), 0x111827, [0, 0, 0], needle).rotation.x = Math.PI / 2;
+ // circuit: coil -> galvanometer -> red post -> device -> black post -> coil
+ const path = pts => { const c = new THREE.CurvePath(), v = pts.map(q => new THREE.Vector3(q[0], q[2] ?? -.12, q[1])); v.slice(1).forEach((b, i) => c.add(new THREE.LineCurve3(v[i], b))); return c; };
+ const dots = [];
+ const wire = (pts, color, dev) => { const c = path(pts), m = add(new THREE.TubeGeometry(c, 160, .045, 8), color, [0, 0, 0], S, .4, .4), d = []; for (let i = 0; i < Math.ceil(c.getLength() * 1.6); i++) { const o = new THREE.Mesh(new THREE.SphereGeometry(.075, 10, 8), new THREE.MeshBasicMaterial({color: 0xfde047})); o.userData.noPick = true; S.add(o); d.push(o); } dots.push({c, m, d, dev, color, u: 0, len: c.getLength()}); };
+ const RED = 0xdc2626, BLK = 0x111827;
+ wire([[-.7, 0, .5], [-1.2, -.5], [-4.8, -.9], [-4.8, -2.45]], RED);
+ wire([[-3.6, -2.45], [-3.6, -1.3], [-1.6, 1.4]], RED);
+ wire([[1.6, 1.4], [1.6, -.4], [.7, 0, .5]], BLK);
+ [["led", -4], ["bulb", 0], ["spk", 4]].forEach(([k, x]) => { wire([[-1.6, 1.4], [x - .6, 2.3], [x - .6, 3.3]], RED, k); wire([[x + .6, 3.3], [x + .6, 2.6], [1.6, 1.4]], BLK, k); add(box(1.7, .16, 1), 0xd1d5db, [x, -.12, 3.3]); [-.6, .6].forEach((dx, n) => add(cyl(.09, .2), n ? BLK : RED, [x + dx, .03, 3.3])); });
+ [[-1.6, RED], [1.6, BLK]].forEach(([x, c]) => add(cyl(.14, .4), c, [x, 0, 1.4]));
+ const halo = (x, y, rgb) => { const h = new THREE.Sprite(new THREE.SpriteMaterial({map: makeGlowSpriteTexture(`rgba(${rgb},1)`, `rgba(${rgb},0)`), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false})); h.position.set(x, y, 3.3); S.add(h); const l = new THREE.PointLight(new THREE.Color(`rgb(${rgb})`), 0, 7); l.position.set(x, y + .2, 3.6); S.add(l); return {h, l}; };
+ const glass = (x, y, r, color) => { const m = add(new THREE.SphereGeometry(r, 32, 24), color, [x, y, 3.3], S, .05, 0); Object.assign(m.material, {transparent: true, opacity: .35, depthWrite: false}); m.material.emissive.set(color); m.material.emissiveIntensity = 0; return m; };
+ // LED bulb
+ add(cyl(.26, .4), 0xe5e7eb, [-4, .16, 3.3]); const ledM = glass(-4, .7, .38, 0xbfe3ff); add(box(.16, .08, .16), 0xfacc15, [-4, .55, 3.3]); const ledG = halo(-4, .7, "150,200,255");
+ // filament bulb
+ add(cyl(.22, .4), 0xa8a29e, [0, .16, 3.3], S, .3, .9); const bulbM = glass(0, .85, .52, 0xffd9a0);
+ [-.15, .15].forEach(dx => add(cyl(.012, .5), 0x9ca3af, [dx, .6, 3.3]));
+ const coilPts = []; for (let i = 0; i <= 120; i++) { const t = i / 120; coilPts.push(new THREE.Vector3(-.15 + .3 * t, .86 + .045 * Math.sin(t * 50), 3.3 + .045 * Math.cos(t * 50))); }
+ const fil = add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(coilPts), 160, .014, 6), 0x57534e); fil.material.emissive.set(0xff7a18); fil.material.emissiveIntensity = 0; const bulbG = halo(0, .86, "255,170,70");
+ // speaker
+ add(box(1.3, 1.3, .6), 0x27272a, [4, .65, 3.1]); add(new THREE.TorusGeometry(.48, .07, 12, 40), 0x71717a, [4, .65, 3.43]);
+ const cone = grp(S, [4, .65, 3.43]); add(new THREE.ConeGeometry(.46, .22, 40, 1, true), 0x3f3f46, [0, 0, -.08], cone, .8, 0).rotation.x = -Math.PI / 2; add(new THREE.SphereGeometry(.13, 20, 16), 0x18181b, [0, 0, -.1], cone);
+ [["Coil", 0, 2.9, 0], ["Galvanometer", -4.2, 2.8, -2.8], ["LED bulb", -4, 1.5, 3.3], ["Filament bulb", 0, 1.75, 3.3], ["Speaker", 4, 1.7, 3.3]].forEach(([t, x, y, z]) => label(S, t, [x, y, z], "#fde68a"));
+ let load = "all", heat = 0, ledP = 0, clock = 0, actx = null, gain = null, osc = null;
+ const connect = k => { load = k; dots.forEach(o => { const on = !o.dev || k === "all" || k === o.dev; o.on = on; o.m.material.color.set(on ? o.color : 0x6b7280); o.m.material.transparent = !on; o.m.material.opacity = on ? 1 : .3; o.m.material.needsUpdate = true; }); };
+ connect("all");
+ const sound = () => { try { if (!actx) { actx = new (window.AudioContext || window.webkitAudioContext)(); osc = actx.createOscillator(); gain = actx.createGain(); gain.gain.value = 0; osc.type = "triangle"; osc.connect(gain); gain.connect(actx.destination); osc.start(); } actx.resume(); } catch (_) {} };
+ window.__spkStop = () => { try { actx && actx.close(); } catch (_) {} actx = null; };
+ // bar magnet with field lines
+ const mag = grp(S, [-3.8, Y, 0]), body = grp(mag);
+ add(box(.9, .48, .48), 0xdc2626, [.45, 0, 0], body, .25, .4); add(box(.9, .48, .48), 0x2563eb, [-.45, 0, 0], body, .25, .4);
+ label(body, "N", [.7, .55, 0], "#fca5a5"); label(body, "S", [-.7, .55, 0], "#93c5fd");
+ const field = grp(mag), lm = new THREE.LineBasicMaterial({color: 0x7dd3fc, transparent: true, opacity: .4});
+ [1.1, 1.8, 2.7].forEach(L => { for (let k = 0; k < 8; k++) { const q = k / 8 * Math.PI * 2, p = []; for (let i = 3; i <= 45; i++) { const t = i / 48 * Math.PI, r = L * Math.sin(t) ** 2, h = r * Math.sin(t); p.push(new THREE.Vector3(r * Math.cos(t), h * Math.cos(q), h * Math.sin(q))); } field.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(p), lm)); } });
+ // induced poles on the coil faces (Lenz's law)
+ const faces = [-1.15, 1.15].map(x => ["N", "S"].map(t => { const g = grp(coil, [x, 1.15, 0]); label(g, t, [0, 0, 0], t === "N" ? "#f87171" : "#60a5fa"); g.visible = false; return g; }));
+ let N = 200, B = 1, pole = 1, spd = 1, x = -3.8, target = -3.8, mode = "hand", ph = 0, drag = false, emf = 0, peak = 0, ang = 0, angV = 0, rows = [];
+ const hist = [];
+ function wind() { turns.children.slice().forEach(m => { turns.remove(m); m.geometry.dispose(); m.material.dispose(); }); const n = Math.round(N / 40) + 2; for (let i = 0; i < n; i++) add(new THREE.TorusGeometry(.86, .038, 10, 48), 0xd97706, [-.68 + 1.36 * i / (n - 1), 0, 0], turns, .28, .9).rotation.y = Math.PI / 2; }
+ const slider = (id, t, min, max, step, val) => `<label>${t}: <b id="${id}V">${val}</b></label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}" style="width:100%">`;
+ $("physicsControls").innerHTML = `<div class="control"><label>Move the magnet</label><button class="btn primary" data-f="push">➡ Push through</button><button class="btn" data-f="osc">🔁 Auto shake</button><button class="btn" data-f="stop">✋ Hold still</button>${slider("fyX", "Position", -4.5, 4.5, .05, -3.8)}</div>
+ <div class="control">${slider("fyN", "Coil turns (N)", 50, 500, 50, 200)}${slider("fyB", "Magnet strength (×)", .5, 3, .5, 1)}${slider("fyS", "Speed (×)", .25, 3, .25, 1)}</div>
+ <div class="control"><label>Connect a device</label><button class="btn" data-l="led">💡 LED bulb</button><button class="btn" data-l="bulb">🔆 Filament bulb</button><button class="btn" data-l="spk">🔊 Speaker</button><button class="btn primary" data-l="all">🔗 All (parallel)</button></div>
+ <div class="control"><label>Tools</label><button class="btn" data-f="flip">🧲 Flip poles</button><button class="btn" data-f="field">〰 Field lines</button><button class="btn" data-f="rec">📝 Record reading</button><button class="btn" data-f="clear">🗑 Clear table</button></div>
+ <div class="control" style="grid-column:1/-1"><label>Oscilloscope: <span style="color:#facc15">EMF</span> and <span style="color:#38bdf8">magnetic flux</span></label><canvas id="fyG" width="600" height="160" style="width:100%;background:#050b16;border-radius:8px"></canvas><div id="fyR" style="margin-top:6px"></div><div id="fyT" style="overflow-x:auto;margin-top:6px"></div></div>`;
+ const table = () => $("fyT").innerHTML = rows.length ? `<table style="width:100%;text-align:center"><tr><th>#</th><th>Turns</th><th>Strength</th><th>Speed (auto)</th><th>Peak EMF</th></tr>${rows.map((r, i) => `<tr><td>${i + 1}</td>${r.map(v => `<td>${v}</td>`).join("")}</tr>`).join("")}</table>` : "Push the magnet, then record the peak EMF. Change one thing and compare.";
+ $("physicsControls").onclick = e => { const k = e.target.closest("[data-l]")?.dataset.l; if (k) { connect(k); if (k === "spk" || k === "all") sound(); $("physicsControls").querySelectorAll("[data-l]").forEach(b => b.classList.toggle("primary", b.dataset.l === k)); return; }
+  const f = e.target.closest("[data-f]")?.dataset.f; if (!f) return;
+  if (f === "push") { mode = "push"; x = target = x < 0 ? -4.5 : 4.5; ph = x < 0 ? 1 : -1; peak = 0; setRunning(true); }
+  if (f === "osc") { mode = "osc"; ph = Math.acos(Math.max(-1, Math.min(1, -x / 3.5))); setRunning(true); }
+  if (f === "stop") { mode = "hand"; target = x; }
+  if (f === "flip") { pole = -pole; body.rotation.y = pole > 0 ? 0 : Math.PI; field.rotation.y = body.rotation.y; hist.length = 0; }
+  if (f === "field") field.visible = !field.visible;
+  if (f === "rec") { rows.push([N, B + "×", spd + "×", (peak * 1000).toFixed(0) + " mV"]); peak = 0; table(); }
+  if (f === "clear") { rows = []; peak = 0; table(); } };
+ const set = (id, fn) => $(id).oninput = e => { const v = +e.target.value; $(id + "V").textContent = v; fn(v); peak = 0; };
+ set("fyX", v => { mode = "hand"; target = v; }); set("fyN", v => { N = v; wind(); }); set("fyB", v => B = v); set("fyS", v => spd = v);
+ $("physicsInfo").innerHTML = `<strong>Faraday's law of electromagnetic induction</strong><br>A changing magnetic flux through a coil induces an EMF: <b>e = −N × ΔΦ/Δt</b><br><b>Lenz's law (the minus sign):</b> the induced current opposes the change that causes it. Watch the N and S that appear on the coil.<br><b>Try:</b> 1) Hold the magnet still inside the coil. 2) Move it faster. 3) Double the turns. 4) Flip the poles.<br><b>Real life:</b> generators, transformers, induction cooktops, wireless chargers.<br><b>Circuit:</b> coil → galvanometer → red post → device → black post → coil. Yellow dots show the current and reverse when it does (they stand for direction, not real electron speed).<br><b>Compare:</b> the LED lights for one direction only, the filament bulb for both, with a slow warm glow, and the speaker vibrates.<br><small>Drag the magnet with your mouse or finger. Values come from a simplified model, and the devices are shown as far more sensitive than real ones.</small>`;
+ const rc = new THREE.Raycaster(), nd = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), hit = new THREE.Vector3(); let off = 0;
+ const ray = e => { const r = cv.getBoundingClientRect(); nd.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); rc.setFromCamera(nd, w.camera); };
+ const down = e => { ray(e); if (!rc.intersectObjects(body.children, true).length || !rc.ray.intersectPlane(plane, hit)) return; drag = true; mode = "hand"; off = x - hit.x; target = x; w.controls.enabled = false; cv.setPointerCapture(e.pointerId); setRunning(true); };
+ const move = e => { if (!drag) return; ray(e); if (rc.ray.intersectPlane(plane, hit)) target = Math.max(-4.5, Math.min(4.5, hit.x + off)); };
+ const up = () => { drag = false; w.controls.enabled = true; };
+ const evs = [["pointerdown", down], ["pointermove", move], ["pointerup", up], ["pointercancel", up]];
+ evs.forEach(([n, f]) => cv.addEventListener(n, f, true));
+ window.__wireCleanup = () => { evs.forEach(([n, f]) => cv.removeEventListener(n, f, true)); w.controls.enabled = true; $("physicsControls").onclick = null; window.__wireCleanup = null; };
+ const flux = p => pole * B * .4e-3 / Math.pow(1 + (p / 1.1) ** 2, 1.5);
+ wind(); table();
+ w.animated.push(dt => { if (!window.running || !(dt > 0)) return; dt = Math.min(dt, .04);
+  const old = x;
+  if (mode === "osc") { ph += dt * 1.7 * spd; x = target = -3.5 * Math.cos(ph); }
+  else if (mode === "push") { x = Math.max(-4.5, Math.min(4.5, x + ph * 4 * spd * dt)); target = x; if (Math.abs(x) === 4.5 && Math.sign(x) === ph) mode = "hand"; }
+  else x += (target - x) * Math.min(1, dt * 14);
+  mag.position.x = x;
+  const raw = -N * (flux(x) - flux(old)) / dt;
+  emf += (raw - emf) * Math.min(1, dt * 18); if (Math.abs(emf) < 1e-4) emf = 0;
+  peak = Math.max(peak, Math.abs(emf));
+  const mA = emf / (5 + N * .02) * 1000;
+  // damped spring needle, like a real moving-coil meter
+  angV += ((Math.max(-1.1, Math.min(1.1, -mA / 50)) - ang) * 140 - angV * 14) * dt; ang += angV * dt; needle.rotation.z = ang;
+  const has = k => load === "all" || load === k, v = Math.abs(emf);
+  // LED conducts one way only and reacts at once; the filament warms and cools slowly
+  ledP += ((has("led") ? Math.max(0, Math.min(1, (emf - .02) * 6)) : 0) - ledP) * Math.min(1, dt * 30);
+  heat += ((has("bulb") ? Math.min(1, v * v / .05) : 0) - heat) * Math.min(1, dt * (v * v / .05 > heat ? 9 : 3.5));
+  ledM.material.emissiveIntensity = ledP * 2.5; ledG.h.material.opacity = ledP; ledG.h.scale.setScalar(1 + ledP * 1.6); ledG.l.intensity = ledP * 9;
+  bulbM.material.emissiveIntensity = heat * 1.1; fil.material.emissiveIntensity = heat * 5; fil.material.emissive.setHSL(.04 + heat * .08, 1, .5); bulbG.h.material.opacity = Math.min(1, heat * 1.2); bulbG.h.scale.setScalar(.8 + heat * 2.2); bulbG.l.intensity = heat * 14;
+  clock += dt; const sv = has("spk") ? Math.min(1, v * 3) : 0; cone.position.z = 3.43 + Math.sin(clock * 90) * .06 * sv;
+  if (gain) { gain.gain.setTargetAtTime(sv * .15, actx.currentTime, .03); osc.frequency.setTargetAtTime(180 + v * 500, actx.currentTime, .03); }
+  dots.forEach(o => { o.u += mA * .06 * dt; const n = o.d.length; o.d.forEach((m, i) => { m.visible = o.on && v > .008; m.position.copy(o.c.getPointAt((((i + o.u * n / o.len) / n) % 1 + 1) % 1)); }); });
+  const on = Math.abs(emf) > .008;
+  faces.forEach((f, i) => { const north = (i === 1) === (emf > 0); f[0].visible = on && north; f[1].visible = on && !north; });
+  $("fyX").value = x; $("fyXV").textContent = x.toFixed(1);
+  $("fyR").innerHTML = `Flux per turn <b>${(flux(x) * 1000).toFixed(3)} mWb</b> | EMF <b>${(emf * 1000).toFixed(0)} mV</b> | Current <b>${mA.toFixed(1)} mA</b> | Peak <b>${(peak * 1000).toFixed(0)} mV</b>`;
+  hist.push([emf, flux(x)]); if (hist.length > 300) hist.shift();
+  const g = $("fyG").getContext("2d"); g.clearRect(0, 0, 600, 160); g.strokeStyle = "#334155"; g.lineWidth = 1; g.beginPath(); g.moveTo(0, 80); g.lineTo(600, 80); g.stroke();
+  const top = Math.max(.1, ...hist.map(h => Math.abs(h[0])));
+  [["#facc15", 0, top], ["#38bdf8", 1, .4e-3 * B]].forEach(([c, k, m]) => { g.strokeStyle = c; g.lineWidth = 2; g.beginPath(); hist.forEach((h, i) => g[i ? "lineTo" : "moveTo"](i * 2, 80 - h[k] / m * 70)); g.stroke(); });
+ });
 }
 
 // P1: Bar Magnet & Compass Field (Class 6)
