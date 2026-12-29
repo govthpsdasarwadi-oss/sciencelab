@@ -712,8 +712,17 @@ isro:["ISRO ರಾಕೆಟ್ ಉಡಾವಣೆ (LVM3)","ರಾಕೆಟ್ �
 himalaya:["ಹಿಮಾಲಯ ಹೇಗೆ ರೂಪುಗೊಂಡಿತು","ಭಾರತದ ಭೂಫಲಕವು ಉತ್ತರಕ್ಕೆ ಚಲಿಸಿ ಯುರೇಷಿಯನ್ ಫಲಕಕ್ಕೆ ಡಿಕ್ಕಿ ಹೊಡೆಯಿತು. ನಡುವಿನ ಶಿಲಾಪದರಗಳು ಮಡಚಿ ಮೇಲೆದ್ದು ಹಿಮಾಲಯವಾಯಿತು.","ಕಾಲರೇಖೆಯನ್ನು ಚಲಿಸಿ ಪರ್ವತಗಳು ಏರುವುದನ್ನು ನೋಡಿ."],
 density:["ಸಾಂದ್ರತೆ: ತೇಲುವುದೋ ಮುಳುಗುವುದೋ","ಸಾಂದ್ರತೆ = ದ್ರವ್ಯರಾಶಿ ÷ ಗಾತ್ರ. ವಸ್ತುವಿನ ಸರಾಸರಿ ಸಾಂದ್ರತೆ ದ್ರವಕ್ಕಿಂತ ಕಡಿಮೆಯಿದ್ದರೆ ತೇಲುತ್ತದೆ, ಹೆಚ್ಚಿದ್ದರೆ ಮುಳುಗುತ್ತದೆ. ಟೊಳ್ಳಾದ ಕಬ್ಬಿಣದ ದೋಣಿ ಗಾಳಿಯಿಂದಾಗಿ ತೇಲುತ್ತದೆ.","ಅದೇ ವಸ್ತುವನ್ನು ನೀರು, ಎಣ್ಣೆ ಮತ್ತು ಉಪ್ಪುನೀರಿನಲ್ಲಿ ಹಾಕಿ ನೋಡಿ."]
 };
-function show(id){const e=K[id],b=document.getElementById('knInfo');b.innerHTML=e?'<strong>'+e[0]+'</strong><br>'+e[1]+'<br><strong>ಮಾಡಿ ನೋಡಿ:</strong> '+e[2]:'';b.style.display=e?'':'none';}
+let cur=null;
+function show(id){cur=id;const b=document.getElementById('knInfo');let e=K[id],own=null;
+try{own=JSON.parse(localStorage.getItem('knEdit:physics:'+id));}catch(x){}
+b.style.display=e?'':'none';b.textContent='';if(!e)return;
+if(own&&own.s){e=[own.t,own.s[1]||own.s[0],e[2]];}
+const h=document.createElement('strong');h.textContent=e[0];
+const t=document.createElement('div');t.textContent=e[1];
+const a=document.createElement('div');a.textContent='ಮಾಡಿ ನೋಡಿ: '+e[2];
+b.append(h,t,a);}
 window.addEventListener('labexp',function(ev){if(ev.detail.lab==='physics')show(ev.detail.id);});
+window.addEventListener('knedit',function(){if(cur)show(cur);});
 })();
 </script>
 </section>
@@ -11152,6 +11161,8 @@ const Engine = {
 
 // ---------- narrator panel (drawer inside a viewer, or inline card) ----------
 const narrators = [];
+const esc = t => String(t).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+function savedText(key) { try { const v = JSON.parse(localStorage.getItem(key)); return v && v.t && Array.isArray(v.s) ? v : null; } catch (e) { return null; } }
 function Narrator(cfg) {
   const n = this; n.cfg = cfg; n.state = "stopped"; n.idx = 0; n.items = []; n.topic = cfg.topic || null;
   const root = document.createElement("div");
@@ -11161,6 +11172,7 @@ function Narrator(cfg) {
     <div class="kn-head"><b class="kn-title"></b></div>${topicSel}
     <div class="kn-ctl"><button class="kn-play" type="button">▶ ಕೇಳಿ</button><button class="kn-stop" type="button" aria-label="ನಿಲ್ಲಿಸಿ">⏹</button>
       <select class="kn-rate" aria-label="ವೇಗ"><option value=".85">ನಿಧಾನ</option><option value="1" selected>ಸಾಮಾನ್ಯ</option><option value="1.2">ವೇಗ</option></select></div>
+    <div class="kn-ctl"><button class="kn-edit" type="button">✏️ ತಿದ್ದು (Edit)</button></div>
     <div class="kn-status" role="status" aria-live="polite"></div>
     <div class="kn-text"></div></div>`;
   root.innerHTML = cfg.inline ? panel : `<button class="kn-tab" type="button" aria-expanded="false" title="ಕನ್ನಡ ವಿವರಣೆ">🎓 ಕನ್ನಡ</button>${panel}`;
@@ -11176,6 +11188,7 @@ function Narrator(cfg) {
   };
   const tab = n.q(".kn-tab");
   if (tab) tab.onclick = () => n.setOpen(!root.classList.contains("open"));
+  n.q(".kn-edit").onclick = () => n.edit();
   cfg.mount(root);
   narrators.push(n);
   n.render();
@@ -11192,7 +11205,7 @@ Narrator.prototype.setTopic = function (t) {
   this.topic = t; this.q(".kn-topic").value = t; this.reset(); this.render();
 };
 Narrator.prototype.render = function () {
-  const n = this, d = (KN[n.cfg.dataLab || n.cfg.lab] || {})[n.key()];
+  const n = this, base = (KN[n.cfg.dataLab || n.cfg.lab] || {})[n.key()], d = base && (savedText(n.editKey()) || base);
   n.items = []; n.secStart = [];
   const txt = n.q(".kn-text"), title = n.q(".kn-title");
   if (!d) { title.textContent = "🎓 ಶಿಕ್ಷಕರ ವಿವರಣೆ"; txt.innerHTML = "<p>ಈ ವಿಷಯಕ್ಕೆ ವಿವರಣೆ ಸದ್ಯ ಲಭ್ಯವಿಲ್ಲ.</p>"; n.status(""); return; }
@@ -11204,11 +11217,31 @@ Narrator.prototype.render = function () {
     if (si === d.s.length - 1) list = list.concat(sentences(BYE));
     n.secStart[si] = n.items.length;
     html += `<div class="kn-sec"><h5 data-s="${si}"><span>${SEC[si] || ""}</span><span class="kn-secgo" aria-hidden="true">▶</span></h5><p>`;
-    list.forEach(s => { html += `<span data-i="${n.items.length}">${s} </span>`; n.items.push(s); });
+    list.forEach(s => { html += `<span data-i="${n.items.length}">${esc(s)} </span>`; n.items.push(s); });
     html += "</p></div>";
   });
   txt.innerHTML = html; txt.scrollTop = 0;
   n.setPlayLabel(); n.status("");
+};
+Narrator.prototype.editKey = function () { return "knEdit:" + (this.cfg.dataLab || this.cfg.lab) + ":" + this.key(); };
+Narrator.prototype.edit = function () {
+  const n = this, key = n.editKey(), base = (KN[n.cfg.dataLab || n.cfg.lab] || {})[n.key()];
+  if (!base) return;
+  stopAll();
+  const d = savedText(key) || base, box = n.q(".kn-text");
+  const area = (v, label, rows) => `<label style="display:block;margin:8px 0 2px"><b>${label}</b></label><textarea rows="${rows}" style="width:100%;box-sizing:border-box;font:inherit;line-height:1.7;padding:6px;border-radius:8px;color:#111;background:#fff">${esc(v)}</textarea>`;
+  box.innerHTML = area(d.t, "ಶೀರ್ಷಿಕೆ", 1) + d.s.map((v, i) => area(v, SEC[i] || "", 5)).join("") + `<div class="kn-ctl"><button type="button" data-e="save">💾 ಉಳಿಸಿ (Save)</button><button type="button" data-e="cancel">ರದ್ದು (Cancel)</button><button type="button" data-e="reset">↺ ಮೂಲ ಪಠ್ಯ (Reset)</button></div>`;
+  box.scrollTop = 0; n.items = [];
+  box.querySelectorAll("[data-e]").forEach(b => b.onclick = ev => {
+    ev.stopPropagation();
+    const act = b.dataset.e; let msg = "";
+    try {
+      if (act === "save") { const v = [...box.querySelectorAll("textarea")].map((t, i) => t.value.trim() || (i ? base.s[i - 1] : base.t)); localStorage.setItem(key, JSON.stringify({t: v[0], s: v.slice(1)})); msg = "ಉಳಿಸಲಾಗಿದೆ ✓"; }
+      if (act === "reset") { if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "ಖಚಿತವೇ? ಮತ್ತೆ ಒತ್ತಿ"; return; } localStorage.removeItem(key); msg = "ಮೂಲ ಪಠ್ಯ ಮರಳಿದೆ"; }
+    } catch (e) { n.status("ಉಳಿಸಲು ಆಗಲಿಲ್ಲ. ಈ ಬ್ರೌಸರ್ ಸಂಗ್ರಹವನ್ನು ತಡೆಯುತ್ತಿದೆ."); return; }
+    narrators.forEach(o => { if (o === n || o.editKey() === key) o.render(); });
+    n.status(msg); window.dispatchEvent(new CustomEvent("knedit"));
+  });
 };
 Narrator.prototype.status = function (m) { this.q(".kn-status").textContent = m || ""; };
 Narrator.prototype.setPlayLabel = function () {
