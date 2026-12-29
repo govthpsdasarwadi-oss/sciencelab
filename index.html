@@ -11188,7 +11188,7 @@ function Narrator(cfg) {
   };
   const tab = n.q(".kn-tab");
   if (tab) tab.onclick = () => n.setOpen(!root.classList.contains("open"));
-  n.q(".kn-edit").onclick = () => n.edit();
+  n.q(".kn-edit").onclick = () => n.askPass();
   cfg.mount(root);
   narrators.push(n);
   n.render();
@@ -11224,6 +11224,19 @@ Narrator.prototype.render = function () {
   n.setPlayLabel(); n.status("");
 };
 Narrator.prototype.editKey = function () { return "knEdit:" + (this.cfg.dataLab || this.cfg.lab) + ":" + this.key(); };
+Narrator.prototype.askPass = function () {
+  const n = this, box = n.q(".kn-text");
+  if (!(KN[n.cfg.dataLab || n.cfg.lab] || {})[n.key()]) return;
+  stopAll(); n.items = [];
+  box.innerHTML = `<label style="display:block;margin:8px 0"><b>🔒 ಪಾಸ್‌ವರ್ಡ್ (Password)</b></label><input type="password" inputmode="numeric" autocomplete="off" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;color:#111;background:#fff"><div class="kn-ctl"><button type="button" data-p="ok">ಸರಿ (OK)</button><button type="button" data-p="no">ರದ್ದು (Cancel)</button></div>`;
+  box.scrollTop = 0;
+  const input = box.querySelector("input");
+  const check = () => { if (input.value === "7019") { n.status(""); n.edit(); } else { n.status("ತಪ್ಪು ಪಾಸ್‌ವರ್ಡ್ (Wrong password)"); input.value = ""; input.focus(); } };
+  box.querySelector('[data-p="ok"]').onclick = e => { e.stopPropagation(); check(); };
+  box.querySelector('[data-p="no"]').onclick = e => { e.stopPropagation(); n.render(); };
+  input.onkeydown = e => { e.stopPropagation(); if (e.key === "Enter") check(); };
+  input.focus();
+};
 Narrator.prototype.edit = function () {
   const n = this, key = n.editKey(), base = (KN[n.cfg.dataLab || n.cfg.lab] || {})[n.key()];
   if (!base) return;
